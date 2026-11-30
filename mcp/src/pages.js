@@ -38,11 +38,11 @@ const shortM = (m) => (m ? m.replace(/ \d{2}(\d{2})$/, "'$1") : m);
 const LATEST_IDX = MONTHS.length - 1;
 
 // ---- page registry ----
-const PAGE_LABEL = { executive: "Executive Summary", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
+const PAGE_LABEL = { executive: "Executive Summary", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
 const PAGE_HASH = {
   "All|executive": "execsummary", "All|overview": "home", "All|selfserve": "selfserve", "All|ffps": "ffps", "All|governance": "governance", "All|rbd": "rbd",
-  "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|review": "hsiabrief",
-  "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|review": "tvbrief", "TV|octreview": "tvoctreview",
+  "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|calls": "hsiacalls", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|review": "hsiabrief",
+  "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|calls": "tvcalls", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|review": "tvbrief", "TV|octreview": "tvoctreview",
   "SHS|overview": "SHS", "SH+|overview": "SH+"
 };
 const PAGES = [
@@ -50,11 +50,13 @@ const PAGES = [
   { product: "All", id: "executive", nav: "Overview › Executive Summary" },
   { product: "HSIA", id: "overview", nav: "HSIA" },
   { product: "HSIA", id: "notes", nav: "HSIA › Notes Analysis" },
+  { product: "HSIA", id: "calls", nav: "HSIA › Call Analysis" },
   { product: "HSIA", id: "sentiment", nav: "HSIA › Customer Sentiment Analysis" },
   { product: "HSIA", id: "cross", nav: "HSIA › Cross Analysis" },
   { product: "TV", id: "overview", nav: "TV" },
   { product: "TV", id: "platforms", nav: "TV › By Platform" },
   { product: "TV", id: "notes", nav: "TV › Notes Analysis" },
+  { product: "TV", id: "calls", nav: "TV › Call Analysis" },
   { product: "TV", id: "sentiment", nav: "TV › Customer Sentiment Analysis" },
   { product: "TV", id: "cross", nav: "TV › Cross Analysis" },
   { product: "TV", id: "octreview", nav: "TV › Oct Review" },
@@ -702,6 +704,56 @@ function notesPage(product) {
   return S;
 }
 
+// ---- Call Analysis (mirrors CallAnalysisPage): call reasons, the issues named in the calls and how the calls ended ----
+// CALLA is a classified sample of call summaries (CPR Data connector), not call volume, so every figure is a share of
+// the classified calls of that product in the month; moves are in basis points.
+function callsPage(product) {
+  const P = CALLA[product], S = [], months = CALLA.months, L = months.length - 1, PV = L - 1, noun = product === "HSIA" ? "Internet" : "TV";
+  const short = months.map((m) => m.slice(0, 3)), latest = months[L];
+  const shareOf = (v) => v.map((x, i) => (P.total[i] ? round((x / P.total[i]) * 100, 1) : null));
+  const bps = (s) => (s[L] != null && s[PV] != null ? Math.round((s[L] - s[PV]) * 100) : null);
+  const reasons = P.reasons.map((r) => ({ ...r, s: shareOf(r.v) }));
+  const issues = P.issues.map((r) => ({ ...r, s: shareOf(r.v) }));
+  const groupNames = [...new Set(reasons.map((r) => r.g))];
+  const groups = groupNames.map((g) => ({ name: g, s: shareOf(months.map((_, i) => reasons.filter((r) => r.g === g).reduce((a, r) => a + r.v[i], 0))) }));
+  const tech = groups.find((g) => g.name === "Technical"), unres = shareOf(P.status.unresolved);
+  const topIssue = [...issues].sort((a, b) => b.v[L] - a.v[L])[0];
+  const shareUnit = `% of classified ${noun} calls`;
+  S.push(sec("cards", "Call analysis KPI cards", "cards", [
+    cardFromN(`${noun} calls analysed`, P.total, { unit: "count", months, note: `${latest} · calls with a classified reason; a sample, not call volume` }),
+    cardFromN("Top call reason", reasons[0].s, { unit: shareUnit, isRate: true, months, note: reasons[0].name }),
+    cardFromN("Technical reasons", tech.s, { unit: shareUnit, isRate: true, months, note: "Connectivity, Wi-Fi, Device and App" }),
+    cardFromN("Top issue named", topIssue.s, { unit: shareUnit, isRate: true, months, note: topIssue.name }),
+    cardFromN("Calls ending unresolved", unres, { unit: shareUnit, isRate: true, months, note: "as classified in the call summary" })
+  ]));
+  S.push(textSec("about", "About", [`${fmtNum(P.total.reduce((x, y) => x + y, 0))} ${noun} calls with a classified reason, ${short[0]} – ${latest}${CALLA.partialLast ? ` (${short[L]} is month to date, to ${CALLA.lastDate})` : ""}. This is a classified sample of calls, not call volume: every figure is a share of the classified ${noun} calls in that month and movements are in basis points, ${short[L]} against ${short[PV]}. Call volumes are on the ${product} overview page (calls offered).`]));
+  const shareCols = (first, extra) => [col("name", first), ...months.map((m) => col(m, m, "%")), col("change", `${short[L]} vs ${short[PV]}`, "bps"), ...(extra || [])];
+  const shareRow = (name, s, more) => { const row = { name }; months.forEach((m, i) => { row[m] = s[i]; }); row.change = bps(s); return Object.assign(row, more || {}); };
+  // 01 call reasons
+  S.push(tableSec("s01-reasons", "01 · Why customers call: call reasons", shareCols("Call reason", [col("group", "Group"), col("calls", `Calls · ${short[L]}`, "count"), col("unresolved", `Unresolved · ${short[L]}`, "%")]),
+    reasons.map((r) => shareRow(r.name, r.s, { group: r.g, calls: r.v[L], unresolved: r.v[L] >= 50 ? round((r.unres[L] / r.v[L]) * 100, 1) : null })), "Share of classified calls by the reason the call summary was classified to, one per call."));
+  S.push(tableSec("s01-groups", "01 · Call reasons by group", shareCols("Group"), groups.map((g) => shareRow(g.name, g.s))));
+  S.push(textSec("s01-notes", "01 · Sources & notes", ["The call reason is the Issue the call summary was classified to, one per call. Technical = Connectivity, Wi-Fi, Device and App; Billing and account = Billing and Cancellation; Orders and setup = Installation and Activation. The unresolved share is not shown for a reason with fewer than 50 calls in the month."]));
+  // 02 issues named in the calls
+  S.push(tableSec("s02-issues", "02 · Issues named in the calls", shareCols("Issue", [col("group", "Group"), col("keyword", "Keyword"), col("calls", `Calls · ${short[L]}`, "count")]),
+    issues.map((r) => shareRow(r.name, r.s, { group: r.g, keyword: `${r.starts ? "starts with " : ""}${r.kw}`, calls: r.v[L] })), "Share of classified calls whose sub-theme contains the keyword. A call can match more than one keyword and many match none."));
+  S.push(textSec("s02-notes", "02 · Sources & notes", ["The issue is read from the Sub Theme of the call summary, a short free-text phrase with many spellings of the same problem, so each issue is counted with one keyword (not case sensitive). A call can match more than one keyword (PVR not recording counts under PVR and Recording) and many calls match none, so the rows do not add to 100%."]));
+  // 03 how the calls ended
+  S.push(tableSec("s03-outcomes", "03 · How the calls ended", shareCols("Outcome in the call summary", [col("calls", `Calls · ${short[L]}`, "count")]),
+    [["Resolved", P.status.resolved], ["Partially resolved", P.status.partial], ["Unresolved", P.status.unresolved]].map(([name, v]) => shareRow(name, shareOf(v), { calls: v[L] }))));
+  S.push(tableSec("s03-unresolved", `03 · Unresolved share by call reason · ${latest}`, [col("name", "Call reason"), col("unresolved", `Unresolved · ${short[L]}`, "%"), col("prior", `Unresolved · ${short[PV]}`, "%"), col("calls", `Calls · ${short[L]}`, "count")],
+    reasons.filter((r) => r.v[L] >= 50).map((r) => ({ name: r.name, unresolved: round((r.unres[L] / r.v[L]) * 100, 1), prior: r.v[PV] ? round((r.unres[PV] / r.v[PV]) * 100, 1) : null, calls: r.v[L] })).sort((a, b) => b.unresolved - a.unresolved)));
+  S.push(textSec("s03-notes", "03 · Sources & notes", ["The outcome is the Status assigned to the call summary (Resolved, Partially Resolved or Unresolved): whether the issue was settled by the end of that call, as read from the transcript. It is not a ticket closure or a first-contact resolution measure. Reasons with fewer than 50 calls in the month are left out."]));
+  // 04 how to read it
+  S.push(textSec("s04-read", "04 · How to read this with the other analyses", [
+    `Calls cover more than faults. Notes Analysis reads trouble tickets, so it is technical by construction. Calls also carry billing, cancellation, moves and orders, which never become a ticket: ${tech.s[L]}% of classified ${noun} calls in ${short[L]} had a technical reason.`,
+    "Same drivers, different unit. Notes Analysis counts tickets, Customer Sentiment counts survey respondents, and this page counts shares of classified calls. Compare direction across them, not size.",
+    "Cross Analysis carries the call lens: each driver in the signal alignment matrix has a call reasons column.",
+    `Source: ${CALLA.source}, read on ${CALLA.pulled} with data to ${CALLA.lastDate}. One row per call with a summary classified to a product, a call reason, a sub-theme and an outcome. ${product === "HSIA" ? "HSIA is the Internet product; wireless home internet calls are excluded." : "TV is the TV product as classified in the call summary."} Only a sample of calls is classified: ${short.map((m, i) => `${fmtNum(CALLA.pool.classified[i])} of ${fmtNum(CALLA.pool.rows[i])} rows in ${m}`).join(", ")}, across all products. It is not call volume and it is not confirmed to be random, so read the mix and its direction, not the counts. Only aggregate counts are kept: no call summaries, customer or agent details.`
+  ]));
+  return S;
+}
+
 // ---- Reliability Program Governance (mirrors GovernancePage): the weekly VP Deacts call ----
 // Topics are the workbook's; the dashboard lets viewers edit a topic in their own browser, and those edits are not served here.
 function governancePage() {
@@ -837,12 +889,12 @@ function crossPage(product) {
     cardFrom3("Non-TELUS-caused visits", fv.map((d) => d.nontelus), { unit: "% of technician determinations", isRate: true, months })
   ]));
   out.push(textSec("about", "About", [isTV
-    ? `Each driver is read across four lenses, comparing ${months[2]} with ${months[1]}: ticket categories (agent), agent comment themes, technician findings on field visits, and customer survey verbatims (Optik TV respondents in the CF&R survey). A driver is confirmed when the direction agrees across sources; movement on a small base or in two lenses only is flagged as emerging.`
-    : `Each driver is read across five lenses, comparing ${months[2]} with ${months[1]}: ticket categories from the notes export (agent), Looker ticket volumes year over year (${LATEST} vs ${LATEST_PRIOR}), agent comment themes, technician findings on field visits, and the customer survey (TELUS Internet respondents in the CF&R survey; figures in brackets are ${SV_M1}). A driver is confirmed when the direction agrees across sources.`]));
+    ? `Each driver is read across four lenses, comparing ${months[2]} with ${months[1]}: ticket categories (agent), agent comment themes, technician findings on field visits, and customer survey verbatims (Optik TV respondents in the CF&R survey). A driver is confirmed when the direction agrees across sources; movement on a small base or in two lenses only is flagged as emerging. The call reasons column adds the share of classified TV calls naming the driver (call summaries from the CPR Data connector, ${months[1].slice(0, 3)} in brackets): it is context from a sample of calls and does not change the verdicts.`
+    : `Each driver is read across five lenses, comparing ${months[2]} with ${months[1]}: ticket categories from the notes export (agent), Looker ticket volumes year over year (${LATEST} vs ${LATEST_PRIOR}), agent comment themes, technician findings on field visits, and the customer survey (TELUS Internet respondents in the CF&R survey; figures in brackets are ${SV_M1}). A driver is confirmed when the direction agrees across sources. The call reasons column adds the share of classified Internet calls naming the driver (call summaries from the CPR Data connector, ${months[1].slice(0, 3)} in brackets): it is context from a sample of calls and does not change the verdicts.`]));
   const mom = `${months[2].slice(0, 3)} vs ${months[1].slice(0, 3)}`;
   out.push(tableSec("s01-matrix", "01 · Signal alignment matrix", isTV
-    ? [col("driver", "Driver"), col("tickets", "Ticket trend"), col("notes", "Agent notes"), col("tech", "Technician findings"), col("voice", "Customer verbatims"), col("verdict", "Verdict")]
-    : [col("driver", "Driver"), col("tickets", `Ticket trend (notes, ${mom})`), col("looker", `Looker volume (${LATEST} vs ${LATEST_PRIOR})`), col("notes", "Agent notes"), col("tech", "Technician findings"), col("voice", "Customer survey"), col("verdict", "Verdict")], MATRIX.map((r) => ({ ...r }))));
+    ? [col("driver", "Driver"), col("tickets", "Ticket trend"), col("notes", "Agent notes"), col("tech", "Technician findings"), col("voice", "Customer verbatims"), col("calls", "Call reasons"), col("verdict", "Verdict")]
+    : [col("driver", "Driver"), col("tickets", `Ticket trend (notes, ${mom})`), col("looker", `Looker volume (${LATEST} vs ${LATEST_PRIOR})`), col("notes", "Agent notes"), col("tech", "Technician findings"), col("voice", "Customer survey"), col("calls", "Call reasons"), col("verdict", "Verdict")], MATRIX.map((r) => ({ ...r }))));
   out.push(listSec("s02-rising", `02 · Consolidated rising drivers · ${mom} ${months[2].slice(-4)}`, rising.map((it, i) => ({ title: `${i + 1}. ${it.name}`, body: it.src }))));
   out.push(listSec("s02-falling", `02 · Consolidated falling drivers · ${mom} ${months[2].slice(-4)}`, falling.map((it, i) => ({ title: `${i + 1}. ${it.name}`, body: it.src }))));
   out.push(listSec("s03-recommendations", "03 · Prioritised recommendations", recItems(isTV ? TV_RECS : HSIA_RECS, product)));
@@ -1211,26 +1263,29 @@ const PAGE_SCOPE = {
   "All|governance": "Weekly VP Deacts call · calendar of topics, takeaways by category and the topics backlog · from the Churn Measurement 2026 workbook",
   "HSIA|overview": "HSIA: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
   "HSIA|notes": `HSIA notes analysis · ${HSA.months[HSA.months.length - 1]} vs ${HSA.months[HSA.months.length - 2]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`,
+  "HSIA|calls": `HSIA call analysis · ${CALLA.months[CALLA.months.length - 1]} vs ${CALLA.months[CALLA.months.length - 2]} · classified call summaries: call reasons, the issues named in the calls and how the calls ended`,
+  "TV|calls": `TV call analysis · ${CALLA.months[CALLA.months.length - 1]} vs ${CALLA.months[CALLA.months.length - 2]} · classified call summaries: call reasons, the issues named in the calls and how the calls ended`,
   "HSIA|sentiment": `CF&R survey, TELUS Internet respondents · ${SV_MOM} ${SV_LAST.slice(-4)} · reliability perception, reasons, resolution, verbatim themes and sentiment`,
-  "HSIA|cross": `HSIA cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × Looker volumes × agent/technician notes × customer survey`,
+  "HSIA|cross": `HSIA cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × Looker volumes × agent/technician notes × customer survey × call reasons`,
   "HSIA|review": "HSIA review · year-over-year ticket drivers (Jan – Sep 2026 vs 2025) read against the latest quarter, agent and technician notes, customer sentiment, and the initiatives in flight",
   "TV|overview": "TV: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
   "TV|platforms": "TV platforms · Optik TV Legacy vs TV Evolution vs Mixed usage: base, tickets, repairs, swaps",
   "TV|notes": `TV notes analysis · ${TVA.months[TVA.months.length - 1]} vs ${TVA.months[TVA.months.length - 2]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`,
   "TV|sentiment": `CF&R survey verbatims, Optik TV respondents · ${SV_MOM} ${SV_LAST.slice(-4)} · themes, TV issue mentions, text sentiment (scores excluded)`,
-  "TV|cross": `TV cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × agent/technician notes × customer verbatims`,
+  "TV|cross": `TV cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × agent/technician notes × customer verbatims × call reasons`,
   "TV|review": `TV review · Aug – Oct 2026 (agent exports to ${TV_REVIEW.asOf}) · TV performance, STB No Boot › Stuck on Initializing against its baseline with the All STBs / One STB split, root causes and the fixes in flight`,
   "TV|octreview": `TV October review · dashboard KPIs to Oct 2026, agent and technician notes to ${OCT_REVIEW.asOf} · TV as a whole, Mediaroom vs OPUS, focus on video quality and STB No Boot`,
   "SHS|overview": "SHS: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
   "SH+|overview": "SH+: calls, tickets, repairs/dispatches, base"
 };
-const FIXED_WINDOW = new Set(["notes", "sentiment", "cross", "review", "octreview", "ffps", "governance", "rbd"]);
+const FIXED_WINDOW = new Set(["notes", "calls", "sentiment", "cross", "review", "octreview", "ffps", "governance", "rbd"]);
 function buildPage(product, id, a, b) {
   switch (id) {
     case "overview": return product === "All" ? homePage(a, b) : overviewPage(product, a, b);
     case "executive": return executivePage(a, b);
     case "platforms": return platformsPage(a, b);
     case "notes": return notesPage(product);
+    case "calls": return callsPage(product);
     case "sentiment": return product === "HSIA" ? hsiaSentimentPage() : tvSentimentPage();
     case "cross": return crossPage(product);
     case "review": return product === "TV" ? tvReviewPage() : reviewPage();
