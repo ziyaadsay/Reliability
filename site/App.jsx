@@ -1353,7 +1353,101 @@ function SankeyChart({ data, T, hover, setHover }) {
   );
 }
 
-function LineChart({ labels, seriesDefs, height = 240, yFmt, colors, T }) {
+// ---------------------------------------------------------------------------
+// Year overlay. Every month chart can switch (off by default) to the current year against the previous
+// year on a Jan to Dec axis. The toggle appears only when both years have at least three months in common.
+// Data that comes through sliceR carries .full (the whole series), so the overlay still has the previous year
+// when the date range is set to the current year only.
+// ---------------------------------------------------------------------------
+const OV_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function ovParse(l) {
+  const m = /^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{4})$/.exec(String(l == null ? "" : l).trim());
+  const mi = m ? OV_MONTHS.findIndex((x) => x.toLowerCase() === m[1].toLowerCase()) : -1;
+  return mi < 0 ? null : { m: mi, y: +m[2] };
+}
+function ovPlan(labels, datas) {
+  const full = datas.length > 0 && datas.every((d) => d && d.full && d.full.length === MONTHS.length);
+  const L = full ? MONTHS : labels, D = full ? datas.map((d) => d.full) : datas;
+  const p = L.map(ovParse);
+  if (!p.length || p.some((x) => !x)) return null;
+  const cur = Math.max(...p.map((x) => x.y)), prev = cur - 1;
+  const months = (y) => new Set(p.filter((x, i) => x.y === y && D.some((d) => d[i] != null)).map((x) => x.m));
+  const a = months(cur), b = months(prev);
+  if ([...a].filter((m) => b.has(m)).length < 3) return null;
+  return { p, D, cur, prev, n: Math.max(...a, ...b) + 1, labels: OV_MONTHS.slice(0, Math.max(...a, ...b) + 1) };
+}
+function ovPick(plan, k, year) {
+  const out = Array(plan.n).fill(null);
+  plan.p.forEach((x, i) => { if (x.y === year && x.m < plan.n && plan.D[k][i] != null) out[x.m] = plan.D[k][i]; });
+  return out;
+}
+function YearToggle({ on, onChange, plan, T, bars }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+      {on && <span style={{ fontSize: 11, color: T.textFaint }}>{bars ? `${plan.cur} darker bars and solid line · ${plan.prev} lighter bars and dashed line` : `${plan.cur} solid · ${plan.prev} dashed`}</span>}
+      <button type="button" aria-pressed={on} onClick={(e) => { e.stopPropagation(); onChange(!on); }} title={`Overlay ${plan.prev} and ${plan.cur} month by month`}
+        style={{ fontSize: 11.5, fontWeight: 600, fontFamily: FONT, cursor: "pointer", borderRadius: 999, padding: "3px 11px", border: `1px solid ${on ? T.heading : T.borderStrong}`, background: on ? T.heading : "transparent", color: on ? "#fff" : T.textMuted }}>
+        {plan.prev} vs {plan.cur}
+      </button>
+    </div>
+  );
+}
+function LineChart(props) {
+  const { labels, seriesDefs, colors } = props;
+  const [on, setOn] = useState(false);
+  const own = seriesDefs.some((s) => s.key === "prior");
+  const plan = own ? null : ovPlan(labels, seriesDefs.map((s) => s.data));
+  let view = props;
+  if (plan && on) {
+    const defs = seriesDefs.flatMap((s, k) => {
+      const col = s.color || colors[s.key], base = s.label || s.key;
+      const cur = { ...s, color: col, label: `${base} ${plan.cur}`, data: ovPick(plan, k, plan.cur) }, prior = ovPick(plan, k, plan.prev);
+      return prior.some((v) => v != null) ? [cur, { ...s, key: `${s.key}-prev`, color: col, dash: "2 4", label: `${base} ${plan.prev}`, data: prior }] : [cur];
+    });
+    view = { ...props, labels: plan.labels, seriesDefs: defs };
+  }
+  return (
+    <div>
+      {plan && <YearToggle on={on} onChange={setOn} plan={plan} T={props.T} />}
+      <LineChartBase {...view} />
+    </div>
+  );
+}
+function ComboChart(props) {
+  const { labels, bar, line } = props;
+  const [on, setOn] = useState(false);
+  const plan = ovPlan(labels, [bar.data, line.data]);
+  let view = props;
+  if (plan && on) {
+    view = { ...props, labels: plan.labels, tooltipExtra: undefined,
+      bar: { ...bar, label: `${bar.label} ${plan.cur}`, data: ovPick(plan, 0, plan.cur) }, bar2: { ...bar, label: `${bar.label} ${plan.prev}`, data: ovPick(plan, 0, plan.prev) },
+      line: { ...line, label: `${line.label} ${plan.cur}`, data: ovPick(plan, 1, plan.cur) }, line2: { ...line, label: `${line.label} ${plan.prev}`, data: ovPick(plan, 1, plan.prev) } };
+  }
+  return (
+    <div>
+      {plan && <YearToggle on={on} onChange={setOn} plan={plan} T={props.T} bars />}
+      <ComboChartBase {...view} />
+    </div>
+  );
+}
+function StackedBarChart(props) {
+  const { labels, stacks } = props;
+  const [on, setOn] = useState(false);
+  const plan = ovPlan(labels, stacks.map((st) => st.data));
+  let view = props;
+  if (plan && on) {
+    view = { ...props, labels: plan.labels, tags: { cur: plan.cur, prev: plan.prev },
+      stacks: stacks.map((st, k) => ({ ...st, data: ovPick(plan, k, plan.cur) })), stacks2: stacks.map((st, k) => ({ ...st, data: ovPick(plan, k, plan.prev) })) };
+  }
+  return (
+    <div>
+      {plan && <YearToggle on={on} onChange={setOn} plan={plan} T={props.T} bars />}
+      <StackedBarChartBase {...view} />
+    </div>
+  );
+}
+
+function LineChartBase({ labels, seriesDefs, height = 240, yFmt, colors, T }) {
   const wrapRef = useRef(null);
   const [hoverI, setHoverI] = useState(null);
   const left = 52, right = 60, top = 14, bottom = 22;
@@ -1463,12 +1557,12 @@ function DeltaText({ d, T, suffix }) {
 
 // Bars (volume, left axis) with a line (rate, right axis) on one chart.
 // bar/line: { label, data, color, fmt }. sharedAxis plots both on the left axis.
-function ComboChart({ labels, bar, line, height = 240, T, tooltipExtra, sharedAxis = false }) {
+function ComboChartBase({ labels, bar, bar2, line, line2, height = 240, T, tooltipExtra, sharedAxis = false }) {
   const wrapRef = useRef(null);
   const [hoverI, setHoverI] = useState(null);
   const left = 56, right = sharedAxis ? 24 : 64, top = 16, bottom = 22;
   const plotW = VIEW_W - left - right, plotH = height - top - bottom;
-  const bVals = bar.data.filter((v) => v != null), lVals = line.data.filter((v) => v != null);
+  const bVals = [...bar.data, ...(bar2 ? bar2.data : [])].filter((v) => v != null), lVals = [...line.data, ...(line2 ? line2.data : [])].filter((v) => v != null);
   const bMax0 = bVals.length ? niceCeil(Math.max(...bVals) * 1.15) : 1;
   const lMax0 = lVals.length ? niceCeil(Math.max(...lVals) * 1.15) : 1;
   const bMax = sharedAxis ? Math.max(bMax0, lMax0) : bMax0;
@@ -1478,7 +1572,7 @@ function ComboChart({ labels, bar, line, height = 240, T, tooltipExtra, sharedAx
   const xCenter = (i) => left + slot * i + slot / 2;
   const yBar = (v) => top + (1 - v / bMax) * plotH;
   const yLine = (v) => top + (1 - v / lMax) * plotH;
-  const bw = Math.max(4, Math.min(30, slot * 0.58));
+  const bw = Math.max(4, Math.min(30, slot * 0.58)) / (bar2 ? 2 : 1);
 
   function handleMove(e) {
     const rect = wrapRef.current.getBoundingClientRect();
@@ -1517,13 +1611,20 @@ function ComboChart({ labels, bar, line, height = 240, T, tooltipExtra, sharedAx
             </text>
           ) : null
         )}
-        {bar.data.map((v, i) => v == null ? null : (
-          <rect key={i} x={xCenter(i) - bw / 2} y={yBar(v)} width={bw} height={Math.max(0, top + plotH - yBar(v))} rx="3"
-            fill={bar.color} opacity={hoverI === i ? 0.75 : 0.38} />
+        {bar2 && bar2.data.map((v, i) => v == null ? null : (
+          <rect key={`p${i}`} x={xCenter(i) - bw} y={yBar(v)} width={bw} height={Math.max(0, top + plotH - yBar(v))} rx="2"
+            fill={bar.color} opacity={hoverI === i ? 0.4 : 0.2} />
         ))}
         {bar.data.map((v, i) => v == null ? null : (
+          <rect key={i} x={bar2 ? xCenter(i) : xCenter(i) - bw / 2} y={yBar(v)} width={bw} height={Math.max(0, top + plotH - yBar(v))} rx="3"
+            fill={bar.color} opacity={hoverI === i ? 0.75 : bar2 ? 0.55 : 0.38} />
+        ))}
+        {!bar2 && bar.data.map((v, i) => v == null ? null : (
           <text key={i} x={xCenter(i)} y={labelPos[i].barY} fontSize="9" fontWeight="600" fill={bar.color} textAnchor="middle" dominantBaseline="middle">{bar.fmt(v)}</text>
         ))}
+        {line2 && (() => { const pts = line2.data.map((v, i) => (v == null ? null : { x: xCenter(i), y: yLine(v) })).filter(Boolean); return pts.length ? (
+          <g><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth="2.5" strokeDasharray="2 4" />
+            {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r="2" fill={line.color} stroke={T.surface} strokeWidth="1" />)}</g>) : null; })()}
         {linePts.length > 0 && (
           <g>
             <path d={"M " + linePts.map((p) => `${p.x},${p.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth="2.5" />
@@ -1544,6 +1645,8 @@ function ComboChart({ labels, bar, line, height = 240, T, tooltipExtra, sharedAx
         }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>{labels[hoverI]}</div>
           {bar.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: bar.color, opacity: 0.6, display: "inline-block" }} />{bar.label}: <b>{bar.fmt(bar.data[hoverI])}</b></div>}
+          {bar2 && bar2.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: bar.color, opacity: 0.3, display: "inline-block" }} />{bar2.label}: <b>{bar2.fmt(bar2.data[hoverI])}</b></div>}
+          {line2 && line2.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: line.color, opacity: 0.5, display: "inline-block" }} />{line2.label}: <b>{line2.fmt(line2.data[hoverI])}</b></div>}
           {line.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: line.color, display: "inline-block" }} />{line.label}: <b>{line.fmt(line.data[hoverI])}</b></div>}
           {tooltipExtra && tooltipExtra(hoverI)}
         </div>
@@ -1553,7 +1656,7 @@ function ComboChart({ labels, bar, line, height = 240, T, tooltipExtra, sharedAx
 }
 
 // Stacked bars: stacks = [{ name, data, color }], one segment per series per month
-function StackedBarChart({ labels, stacks, height = 240, yFmt, T, unit = "tickets" }) {
+function StackedBarChartBase({ labels, stacks, stacks2, tags, height = 240, yFmt, T, unit = "tickets" }) {
   const wrapRef = useRef(null);
   const [hoverI, setHoverI] = useState(null);
   const left = 56, right = 64, top = 16, bottom = 22;
@@ -1561,11 +1664,13 @@ function StackedBarChart({ labels, stacks, height = 240, yFmt, T, unit = "ticket
   const n = Math.max(1, labels.length);
   const totals = labels.map((_, i) => stacks.reduce((a, st) => a + (st.data[i] || 0), 0));
   const hasData = labels.map((_, i) => stacks.some((st) => st.data[i] != null));
-  const max = niceCeil(Math.max(1, ...totals) * 1.12);
+  const totals2 = stacks2 ? labels.map((_, i) => stacks2.reduce((a, st) => a + (st.data[i] || 0), 0)) : null;
+  const hasData2 = stacks2 ? labels.map((_, i) => stacks2.some((st) => st.data[i] != null)) : null;
+  const max = niceCeil(Math.max(1, ...totals, ...(totals2 || [])) * 1.12);
   const slot = plotW / n;
   const xCenter = (i) => left + slot * i + slot / 2;
   const yOf = (v) => top + (1 - v / max) * plotH;
-  const bw = Math.max(4, Math.min(34, slot * 0.6));
+  const bw = Math.max(4, Math.min(34, slot * 0.6)) / (stacks2 ? 2 : 1);
   function handleMove(e) {
     const rect = wrapRef.current.getBoundingClientRect();
     const relX = ((e.clientX - rect.left) / rect.width) * VIEW_W;
@@ -1590,6 +1695,19 @@ function StackedBarChart({ labels, stacks, height = 240, yFmt, T, unit = "ticket
         {labels.map((m, i) => i % xLabelStep === 0 ? (
           <text key={i} x={xCenter(i)} y={height - 6} fontSize="10" fill={T.textMuted} textAnchor="middle">{m.replace(/(\d{4})/, (y) => y.slice(2))}</text>
         ) : null)}
+        {stacks2 && labels.map((_, i) => {
+          if (!hasData2[i]) return null;
+          let acc = 0;
+          return (
+            <g key={`p${i}`} opacity={(hoverI == null || hoverI === i ? 1 : 0.55) * 0.45}>
+              {stacks2.map((st, si) => {
+                const v = st.data[i] || 0; if (v <= 0) return null;
+                const y0 = yOf(acc), y1 = yOf(acc + v); acc += v;
+                return <rect key={si} x={xCenter(i) - bw} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={st.color} opacity={st.opacity == null ? 1 : st.opacity} />;
+              })}
+            </g>
+          );
+        })}
         {labels.map((_, i) => {
           if (!hasData[i]) return null;
           let acc = 0;
@@ -1598,26 +1716,27 @@ function StackedBarChart({ labels, stacks, height = 240, yFmt, T, unit = "ticket
               {stacks.map((st, si) => {
                 const v = st.data[i] || 0; if (v <= 0) return null;
                 const y0 = yOf(acc), y1 = yOf(acc + v); acc += v;
-                return <rect key={si} x={xCenter(i) - bw / 2} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={st.color} opacity={st.opacity == null ? 1 : st.opacity} />;
+                return <rect key={si} x={stacks2 ? xCenter(i) : xCenter(i) - bw / 2} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={st.color} opacity={st.opacity == null ? 1 : st.opacity} />;
               })}
             </g>
           );
         })}
-        {labels.map((_, i) => hasData[i] ? (
+        {!stacks2 && labels.map((_, i) => hasData[i] ? (
           <text key={i} x={xCenter(i)} y={yOf(totals[i]) - 5} fontSize="9" fontWeight="600" fill={T.heading} textAnchor="middle">{yFmt(totals[i])}</text>
         ) : null)}
       </svg>
-      {hoverI != null && hasData[hoverI] && (
+      {hoverI != null && (hasData[hoverI] || (hasData2 && hasData2[hoverI])) && (
         <div style={{
           position: "absolute", top: 6, left: `${tooltipLeft}%`, transform: tooltipAlignRight ? "translateX(-100%)" : "none",
           background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: "8px 10px", fontSize: 12, color: T.text,
           boxShadow: "0 4px 16px rgba(0,0,0,.14)", pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2
         }}>
-          <div style={{ fontWeight: 700, marginBottom: 4 }}>{labels[hoverI]} · {yFmt(totals[hoverI])}{unit ? ` ${unit}` : ""}</div>
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>{labels[hoverI]}{stacks2 ? ` ${tags.cur}` : ""} · {yFmt(totals[hoverI])}{unit ? ` ${unit}` : ""}{stacks2 && totals2[hoverI] > 0 ? <span style={{ fontWeight: 600, color: T.textMuted }}> (vs {yFmt(totals2[hoverI])} in {tags.prev})</span> : null}</div>
           {stacks.map((st, si) => (st.data[hoverI] || 0) > 0 && (
             <div key={si} style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 9, height: 9, borderRadius: 2, background: st.color, opacity: st.opacity == null ? 1 : st.opacity, display: "inline-block" }} />
               {st.name}: <b>{yFmt(st.data[hoverI])}</b><span style={{ color: T.textFaint }}>({(st.data[hoverI] / totals[hoverI] * 100).toFixed(0)}%)</span>
+              {stacks2 && stacks2[si].data[hoverI] > 0 && <span style={{ color: T.textFaint }}> · {tags.prev}: {yFmt(stacks2[si].data[hoverI])}</span>}
             </div>
           ))}
         </div>
@@ -3190,7 +3309,7 @@ export default function ReliabilityScorecards() {
   }, []);
 
   const rangeMonths = MONTHS.slice(fromIdx, toIdx + 1);
-  const sliceR = (arr) => arr.slice(fromIdx, toIdx + 1);
+  const sliceR = (arr) => Object.assign(arr.slice(fromIdx, toIdx + 1), { full: arr }); // .full: the whole series, used by the chart year overlay
   const latestLabel = MONTHS[toIdx];
 
   function toggleTable(id) { setOpenTables((o) => ({ ...o, [id]: !o[id] })); }

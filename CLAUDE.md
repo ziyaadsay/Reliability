@@ -147,3 +147,7 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   (owners parsed from the wording, presenter shown when none is named; the Done tick is browser-local, key `relstrat:rbd:actions:v1`), section 03 the approvals log.
   Refresh by reading the doc (Drive `read_file_content` saves it to a file) and the sheet, writing the sheet as `agenda.json` (list of `{d, x, note, t:[{n, ask, j, p, ab, bc}]}`), then
   `python3 analysis/rbd/gen_rbd_block.py notes.txt agenda.json` and replacing the `const RBD = ` line. The doc marks 10 Dec as canceled while the sheet lists an agenda; the page shows the sheet's items with a note.
+- Month charts (`LineChart`, `ComboChart`, `StackedBarChart` in `site/App.jsx`) have a "2025 vs 2026" year overlay toggle, off by default: current year solid and previous year dashed
+  (lighter bars for combo and stacked charts) on a Jan to Dec axis. It is shown only when both years share at least three months of data; `sliceR` returns the sliced series with `.full` (the whole series) so the
+  overlay still works when the date range is the current year only. The Health Read chart already draws its prior-year line (series key `prior`), so it has no toggle. The notes-analysis, Oct Review and other hand-drawn
+  SVG charts (daily, three-month and 13-month windows) are not overlaid because they do not hold two comparable years.
