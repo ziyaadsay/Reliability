@@ -96,6 +96,14 @@ function cardFromSeries(label, series, { unit, goodWhenDown = true, isRate = fal
   return { label, value: series[li], unit, month: MONTHS[li], mom: li >= 1 ? cardMove(series[li], series[li - 1], goodWhenDown, isRate) : null, yoy: li >= 12 ? cardMove(series[li], series[li - 12], goodWhenDown, isRate) : null };
 }
 // Analysis-page cards: three analysis months, MoM is the last against the previous.
+// Same card, taken from the last two months of the series (the notes analysis carries four months).
+function cardFromN(label, values, { unit, goodWhenDown = true, isRate = false, months, note, perDay } = {}) {
+  const v = values, n = v.length, pd = perDay && perDay.length === n ? perDay : null;
+  // perDay: the last month is month to date, so the move is taken on the per-day figures
+  const mom = pd && v[n - 1] != null && v[n - 2] != null ? cardMove(v[n - 1] / pd[n - 1], v[n - 2] / pd[n - 2], goodWhenDown, isRate) : cardMove(v[n - 1], v[n - 2], goodWhenDown, isRate);
+  const nt = pd ? `${note ? note + " · " : ""}change is per day (month to date)` : note;
+  return { label, value: v[n - 1], unit, month: months ? months[n - 1] : null, mom, yoy: null, ...(nt ? { note: nt } : {}) };
+}
 function cardFrom3(label, values, { unit, goodWhenDown = true, isRate = false, months, note } = {}) {
   const v = values;
   return { label, value: v[2], unit, month: months ? months[2] : null, mom: cardMove(v[2], v[1], goodWhenDown, isRate), yoy: null, ...(note ? { note } : {}) };
@@ -113,13 +121,20 @@ function monthRows(items, months, extra) {
   return items.map((it) => {
     const row = { name: it.name };
     months.forEach((m, i) => { row[m] = it.v[i]; });
-    row.change = it.v[2] != null && it.v[1] != null ? it.v[2] - it.v[1] : null;
-    row.changePct = it.v[1] ? round(((it.v[2] - it.v[1]) / it.v[1]) * 100, 1) : null;
+    const n = it.v.length, a = it.v[n - 1], b = it.v[n - 2], pd = months.perDay; // perDay: the last month is month to date, so compare per day
+    if (pd && n === pd.length) {
+      const x = a / pd[n - 1], y = b / pd[n - 2];
+      row.change = a != null && b != null ? Math.round(x - y) : null;
+      row.changePct = y ? round((x / y - 1) * 100, 1) : null;
+    } else {
+      row.change = a != null && b != null ? a - b : null;
+      row.changePct = b ? round(((a - b) / b) * 100, 1) : null;
+    }
     if (extra) Object.assign(row, extra(it));
     return row;
   });
 }
-const monthCols = (first, months, more = []) => [col("name", first), ...months.map((m) => col(m, m, "count")), col("change", "Change (latest vs prior)", "count"), col("changePct", "Change %", "%"), ...more];
+const monthCols = (first, months, more = []) => [col("name", first), ...months.map((m) => col(m, m, "count")), col("change", months.perDay ? "Change per day (latest vs prior)" : "Change (latest vs prior)", "count"), col("changePct", months.perDay ? "Change % per day" : "Change %", "%"), ...more];
 
 // Product list guard for pages
 function requirePage(product, id) {
@@ -583,24 +598,27 @@ const [SV_M0, SV_M1, SV_M2] = AN_SURVEY_MONTHS, SV_LAST = HSS.months[2], SV_MOM 
 const recItems = (recs, product) => recs.map((r) => ({ title: `${r.pri} · ${r.title}`, body: `Evidence: ${r.evidence} Action: ${r.action}`, meta: { priority: r.pri, tag: r.tag, evidence: r.evidence, action: r.action, initiatives: r.initiatives || [], product } }));
 const moverItems = (rows) => rows.map((r) => ({ title: r.name, body: `${sNum(r.delta)}${r.unit || ""}${r.pct != null ? ` (${sPct(r.pct, 0)})` : ""}`, meta: { values: r.v || null, delta: r.delta, pct: r.pct ?? null } }));
 function notesPage(product) {
-  const A = NOTES_ANALYSIS[product], K = A.tickets, months = A.months, S = [];
+  const A = NOTES_ANALYSIS[product], K = A.tickets, S = [];
+  // The notes window carries one more month than the first three (Aug to Oct): the last may be month to date (A.partialLast, A.days).
+  const months = Object.assign([...A.months], { perDay: A.partialLast ? A.days : null });
+  const NM = months.length, L = NM - 1, PV = NM - 2, months3 = months.slice(0, 3);
   const dAll = K.divergence.all, dF = K.divergence.field;
-  const latest = months[2];
+  const latest = months[L];
   S.push(sec("cards", "Notes analysis KPI cards", "cards", [
-    cardFrom3(`${product} tickets analysed`, K.total, { unit: "count", months, note: `${latest} · agent + technician notes` }),
-    cardFrom3("Field visits", K.closure.map((c) => c.field_visit_pct), { unit: "% of tickets", isRate: true, goodWhenDown: false, months, note: `tickets with a technician determination · ${months[0].slice(0, 3)} ${K.closure[0].field_visit_pct}% · ${months[1].slice(0, 3)} ${K.closure[1].field_visit_pct}%` }),
-    cardFrom3("Education / no-fault closures", dAll.map((d) => d.nofault), { unit: "% of closed tickets", isRate: true, months }),
-    cardFrom3("Categorisation divergence", dAll.map((d) => d.reattribution), { unit: "% (closure domain ≠ agent category, all closures)", isRate: true, months }),
-    cardFrom3("Field-visit divergence", dF.map((d) => d.reattribution), { unit: "% (technician finding ≠ agent category)", isRate: true, months })
+    cardFromN(`${product} tickets analysed`, K.total, { unit: "count", perDay: months.perDay, months, note: `${latest} · agent + technician notes` }),
+    cardFromN("Field visits", K.closure.map((c) => c.field_visit_pct), { unit: "% of tickets", isRate: true, goodWhenDown: false, months, note: `tickets with a technician determination · ${months[PV - 1].slice(0, 3)} ${K.closure[PV - 1].field_visit_pct}% · ${months[PV].slice(0, 3)} ${K.closure[PV].field_visit_pct}%` }),
+    cardFromN("Education / no-fault closures", dAll.map((d) => d.nofault), { unit: "% of closed tickets", isRate: true, months }),
+    cardFromN("Categorisation divergence", dAll.map((d) => d.reattribution), { unit: "% (closure domain ≠ agent category, all closures)", isRate: true, months }),
+    cardFromN("Field-visit divergence", dF.map((d) => d.reattribution), { unit: "% (technician finding ≠ agent category)", isRate: true, months })
   ]));
   S.push(textSec("about", "About", [product === "HSIA"
-    ? `${fmtNum(K.total[0] + K.total[1] + K.total[2])} HSIA tickets, ${months[0].slice(0, 3)} – ${latest}, from the weekly notes exports (the October export runs to the 30th); movements compare ${latest} with ${months[1]}. Agent grouping = Category 1–3 and Agent Notes; closure grouping = Resolution 1–3 and Resolution Text (a technician determination is present on ${K.closure[2].field_visit_pct}% of tickets; ${K.closure[2].no_closure_code_pct}% carry no closure code). Text themes are keyword-classified and indicative.`
-    : `${fmtNum(K.total[0] + K.total[1] + K.total[2])} TV tickets, ${months[0].slice(0, 3)} – ${latest} (the October export runs to the 30th); movements compare ${latest} with ${months[1]}. Agent grouping = Category 1–3 and Agent Notes; closure grouping = Resolution 1–3 and Resolution Text (a technician determination is present on ${K.closure[2].field_visit_pct}% of tickets; the rest are agent closures). Text themes are keyword-classified and indicative.`]));
+    ? `${fmtNum(K.total.reduce((x, y) => x + y, 0))} HSIA tickets, ${months[0].slice(0, 3)} – ${latest}, from the weekly notes exports (${A.partialLast ? `the ${latest.slice(0, 3)} export is month to date, to the end of 30 Nov, a part day, so counts are compared per day` : "every month is complete"}); movements compare ${latest} with ${months[PV]}; the rising and falling sub-category lists still compare ${months[2]} with ${months[1]}. Agent grouping = Category 1–3 and Agent Notes; closure grouping = Resolution 1–3 and Resolution Text (a technician determination is present on ${K.closure[L].field_visit_pct}% of tickets; ${K.closure[L].no_closure_code_pct}% carry no closure code). Text themes are keyword-classified and indicative.`
+    : `${fmtNum(K.total.reduce((x, y) => x + y, 0))} TV tickets, ${months[0].slice(0, 3)} – ${latest} (${A.partialLast ? `the ${latest.slice(0, 3)} export is month to date, to the end of 30 Nov, a part day, so counts are compared per day` : "every month is complete"}); movements compare ${latest} with ${months[PV]}; the rising and falling sub-category lists still compare ${months[2]} with ${months[1]}. Agent grouping = Category 1–3 and Agent Notes; closure grouping = Resolution 1–3 and Resolution Text (a technician determination is present on ${K.closure[L].field_visit_pct}% of tickets; the rest are agent closures). Text themes are keyword-classified and indicative.`]));
   // 01 top issues by agent categorisation
-  if (K.c1) S.push(sec("s01-category1", "01 · Top issues by agent categorisation · Category 1 (agent)", "cards", K.c1.map((c) => cardFrom3(c.name, c.v, { unit: "count", months, note: `${(c.v[2] / K.total[2] * 100).toFixed(1)}% of ${latest} tickets` }))));
-  S.push(tableSec("s01-agent-categories", `01 · Top issues by agent categorisation · ${product === "HSIA" ? "Category 1 › Category 2 (agent)" : "Category 1 (agent)"}`, monthCols("Agent category", months, [col("share", `Share · ${latest}`, "%")]), monthRows(K.agentCat, months, (it) => ({ share: round((it.v[2] / K.total[2]) * 100, 1) }))));
-  S.push(listSec("s01-movers-rising", `01 · Sub-category movers · Rising · ${latest} vs ${months[1]}`, moverItems(K.rising)));
-  S.push(listSec("s01-movers-falling", `01 · Sub-category movers · Falling · ${latest} vs ${months[1]}`, moverItems(K.falling)));
+  if (K.c1) S.push(sec("s01-category1", "01 · Top issues by agent categorisation · Category 1 (agent)", "cards", K.c1.map((c) => cardFromN(c.name, c.v, { unit: "count", perDay: months.perDay, months, note: `${(c.v[L] / K.total[L] * 100).toFixed(1)}% of ${latest} tickets` }))));
+  S.push(tableSec("s01-agent-categories", `01 · Top issues by agent categorisation · ${product === "HSIA" ? "Category 1 › Category 2 (agent)" : "Category 1 (agent)"}`, monthCols("Agent category", months, [col("share", `Share · ${latest}`, "%")]), monthRows(K.agentCat, months, (it) => ({ share: round((it.v[L] / K.total[L]) * 100, 1) }))));
+  S.push(listSec("s01-movers-rising", `01 · Sub-category movers · Rising · ${months[2]} vs ${months[1]}`, moverItems(K.rising)));
+  S.push(listSec("s01-movers-falling", `01 · Sub-category movers · Falling · ${months[2]} vs ${months[1]}`, moverItems(K.falling)));
   S.push(textSec("s01-notes", "01 · Sources & notes", [product === "HSIA"
     ? "Movers rank sub-categories with at least 150 tickets in Sep or Oct by absolute change (Oct vs Sep). October is a broad easing on the access side: Connectivity › No Dataflow › All Devices Affected fell 1,108 tickets (−9.2%), ONT Not Ranged › Alarm Light 443 (−12.0%) and No Sync › No DSL Light 321 (−14.1%). Wi-Fi is the one area still rising: Wireless › Can't Connect › Some Devices Affected is the top riser (+180, +21.4%) and Wireless › Disconnects edged up. Incompatible Equipment and its Connectivity sub-code fell together (3,466 → 3,170, −8.5%)."
     : "Movers rank sub-categories with at least 150 tickets in Sep or Oct by absolute change (Oct vs Sep). The September risers have stopped rising: STB No Boot › Stuck on Initializing eased 182 tickets (−3.5%, with the export ending on 30 Oct), Digital Box › No Boot fell 218 (−9.1%) and Reboot Loop 148 (−13.8%). The October risers are picture quality: Video Issues › Stop/Stuttering/Freezing +431 (+18.7%) and Pixelization +128 (+43.0%), with Channel Issues › Missing Channels +141 (+7.3%)."]));
@@ -610,11 +628,11 @@ function notesPage(product) {
     : "Each agent Category 1 maps to a symptom domain, each closure (Resolution 1–2) to a cause domain. Alignment means the closure domain is one the symptom would predict (STB No Boot closing as STB hardware or connectivity, for example); divergence is everything else, with education / no fault broken out because it is the single largest cause. The all-closures panel scores every closed ticket; the field-visits panel scores only tickets with a written technician determination."]));
   const divRows = (D, isField) => {
     const keys = [["Divergence score (re-attributed)", "reattribution"], ["Aligned with agent category", "alignment"], ["Closed as education / no fault", "nofault"]].concat(isField || product === "HSIA" ? [["Determined non-TELUS caused", "nontelus"]] : []);
-    const rows = keys.map(([label, key]) => { const r = { indicator: label }; months.forEach((m, i) => { r[m] = D[i][key]; }); r.changeBps = Math.round((D[2][key] - D[1][key]) * 100); return r; });
+    const rows = keys.map(([label, key]) => { const r = { indicator: label }; months.forEach((m, i) => { r[m] = D[i][key]; }); r.changeBps = Math.round((D[L][key] - D[PV][key]) * 100); return r; });
     const base = { indicator: isField ? "Field visits" : "Closed tickets" }; months.forEach((m, i) => { base[m] = isField ? D[i].visits : D[i].closed; }); base.changeBps = null;
     return rows.concat([base]);
   };
-  const divCols = [col("indicator", "Indicator"), ...months.map((m) => col(m, m, "%")), col("changeBps", `Δ ${months[2].slice(0, 3)} vs ${months[1].slice(0, 3)}`, "bps")];
+  const divCols = [col("indicator", "Indicator"), ...months.map((m) => col(m, m, "%")), col("changeBps", `Δ ${months[L].slice(0, 3)} vs ${months[PV].slice(0, 3)}`, "bps")];
   S.push(tableSec("s02-all-closures", "02 · Agent vs technician categorisation · All closures (agent or technician)", divCols, divRows(dAll, false)));
   S.push(tableSec("s02-field-visits", "02 · Agent vs technician categorisation · Field visits only (technician determination)", divCols, divRows(dF, true)));
   if (K.domainMix) S.push(tableSec("s02-domain-mix", `02 · Where closures land — agent symptom domain × closure cause domain, all closures, ${latest}`, [col("agentDomain", "Agent domain"), col("closed", "Closed", "count"), ...K.closureDomains.map((h, i) => col(`d${i + 1}`, h, "% of closed"))], K.domainMix.map((r) => { const row = { agentDomain: r.agent, closed: r.n }; r.v.forEach((x, i) => { row[`d${i + 1}`] = r.n ? round((x / r.n) * 100, 0) : null; }); return row; })));
@@ -625,36 +643,36 @@ function notesPage(product) {
     : "Reading the gap: Channel Issues and Recording Issues carry the widest divergence on all closures (87% and 76%), driven by education closures; on field visits, HS & TV Affected (63% aligned) and Recording Issues (65%, technicians most often find STB hardware) are the weakest matches and Digital Box has the highest non-TELUS-caused share (26%)."]));
   // 03 technician closures and fixes
   S.push(tableSec("s03-resolution1", "03 · Technician closures and fixes · Resolution 1 (closure)", monthCols("Resolution 1", months), monthRows(K.techR1, months)));
-  const detTot = K.determination[2][0] + K.determination[2][1];
-  S.push(tableSec("s03-determination", "03 · Technician determination · field visits", [col("determination", "Determination"), ...months.map((m) => col(m, m, "count")), col("share", `${latest} share`, "%")], [["TELUS caused (no fee)", 0], ["Non-TELUS caused (fee applied)", 1]].map(([label, idx]) => { const r = { determination: label }; months.forEach((m, i) => { r[m] = K.determination[i][idx]; }); r.share = round((K.determination[2][idx] / detTot) * 100, 1); return r; }), product === "HSIA"
+  const detTot = K.determination[L][0] + K.determination[L][1];
+  S.push(tableSec("s03-determination", "03 · Technician determination · field visits", [col("determination", "Determination"), ...months.map((m) => col(m, m, "count")), col("share", `${latest} share`, "%")], [["TELUS caused (no fee)", 0], ["Non-TELUS caused (fee applied)", 1]].map(([label, idx]) => { const r = { determination: label }; months.forEach((m, i) => { r[m] = K.determination[i][idx]; }); r.share = round((K.determination[L][idx] / detTot) * 100, 1); return r; }), product === "HSIA"
     ? "Non-TELUS-caused determinations eased again to 12.8% of visits in October (1,608 of 12,585) from 13.4% in September (1,969 of 14,673) and 13.8% in August, while determined visits fell 14.2% with the export ending on 30 Oct. Found OK › Not Required closures kept falling (705 → 452, −35.9%), although Found OK › Avoidable Dispatch rose 27.1% (214 → 272)."
     : "Non-TELUS-caused visits eased to 16.6% of determinations in October from 17.9% in September, still above August's 14.4%, so about one in six dispatches reaches a home where the fault is customer equipment or setup."));
-  S.push(tableSec("s03-fixes", "03 · What technicians fixed (themes in Resolution Text, field visits)", monthCols("Fix theme", months, product === "HSIA" ? [col("shareOfVisits", `Share of visits · ${latest}`, "%")] : []), monthRows(K.fixes, months, product === "HSIA" ? (it) => ({ shareOfVisits: round((it.v[2] / dF[2].visits) * 100, 1) }) : undefined)));
-  S.push(listSec("s03-closure-rising", `03 · Closure movers (Resolution 1 › Resolution 2) · Rising · ${latest} vs ${months[1]}`, moverItems(K.techRising)));
-  S.push(listSec("s03-closure-falling", `03 · Closure movers (Resolution 1 › Resolution 2) · Falling · ${latest} vs ${months[1]}`, moverItems(K.techFalling)));
+  S.push(tableSec("s03-fixes", "03 · What technicians fixed (themes in Resolution Text, field visits)", monthCols("Fix theme", months, product === "HSIA" ? [col("shareOfVisits", `Share of visits · ${latest}`, "%")] : []), monthRows(K.fixes, months, product === "HSIA" ? (it) => ({ shareOfVisits: round((it.v[L] / dF[L].visits) * 100, 1) }) : undefined)));
+  S.push(listSec("s03-closure-rising", `03 · Closure movers (Resolution 1 › Resolution 2) · Rising · ${months[2]} vs ${months[1]}`, moverItems(K.techRising)));
+  S.push(listSec("s03-closure-falling", `03 · Closure movers (Resolution 1 › Resolution 2) · Falling · ${months[2]} vs ${months[1]}`, moverItems(K.techFalling)));
   if (product === "HSIA") S.push(textSec("s03-notes", "03 · Sources & notes", ["Fibre work (ONT, light level, splice) is still the largest field fix at 33% of visits and Wi-Fi / Boost placement the second at 29%; both fell about 11% in volume with the smaller October export, and modem replacements fell 19%. Closures moved the same way: Education › HSIA −6.5%, HSIA › Modem/Gateway −14.7%, GPON › Inside Premise Equipment −8.8%, GPON › Outside Plant −12.8% and Found OK › Not Required −35.9%. The few risers are hardware-specific or back-office: Boost Wi-Fi 6 (+28.5%), Found OK › Avoidable Dispatch (+27.1%), NetCracker › Stuck (+10.0%) and Connectivity › Modem/Gateway (+1.6%)."]));
   // 04 what agents are writing
-  S.push(textSec("s04-about", "04 · What agents are writing", [`Themes are keyword-classified from what the agent wrote (the call flow notes and dispatch comments); the InSight payload, links and templates are excluded, and a negated mention such as \"no outage\" is not counted. Agent-written text was found on ${fmtNum(K.commentCoverage[2])} of ${fmtNum(K.total[2])} ${latest} tickets; counts are tickets whose text mentions the theme. ${months[0]} is blank because that month's export has not been re-parsed with this method.`]));
+  S.push(textSec("s04-about", "04 · What agents are writing", [`Themes are keyword-classified from what the agent wrote (the call flow notes and dispatch comments); the InSight payload, links and templates are excluded, and a negated mention such as \"no outage\" is not counted. Agent-written text was found on ${fmtNum(K.commentCoverage[L])} of ${fmtNum(K.total[L])} ${latest} tickets; counts are tickets whose text mentions the theme. ${months[0]} is blank because that month's export has not been re-parsed with this method.`]));
   S.push(tableSec("s04-themes", "04 · Theme in agent comments", monthCols("Theme", months), monthRows(K.themes, months)));
   S.push(tableSec("s04-devices", "04 · Equipment mentioned in notes", monthCols("Device", months), monthRows(K.devices, months)));
   if (K.platform) S.push(tableSec("s04-platform", "04 · Platform mentioned in notes", monthCols("Platform", months), monthRows(K.platform, months), "Mediaroom mentions fell 8% in October (VIP5662W PVR −12%, VIP5602W wireless STB −8%) and OPUS mentions fell 5%, so both platforms eased with the smaller notes base while Legacy still carries two thirds of TV tickets. Platform and equipment mentions are counted in what the agent wrote only. The InSight payload lists the customer's STBs on most TV tickets, which had put 4K STB and TV+ mentions at several times their real rate; OPUS is now counted from text mentions alone (it also used to count the Optik Evolution closure code)."));
   if (K.access) S.push(tableSec("s04-access", "04 · Access technology mentioned in notes", monthCols("Access", months), monthRows(K.access, months), "Fibre-related mentions (ONT, PureFibre, GPON) fell 4.5% and copper / DSL mentions fell 12.5% in October, tracking the drop in No Sync › No DSL Light tickets (−14.1%). Among Wi-Fi hardware, Boost Wi-Fi 7 (BV3) mentions kept rising (+7.1%) while Boost Wi-Fi 6 (−10.1%) and the older Wi-Fi Hub (−9.3%) both fell back; legacy Actiontec modem mentions fell 9.9%. Mentions are counted in what the agent wrote only: the InSight payload names the ONT and PureFibre on most fibre tickets, which had made ONT mentions look like 65% of October tickets (22% in the agent's own text)."));
   // 05 InSight payload vs what the agent called out (mirrors the dashboard section)
   if (K.insight) {
-    const I = K.insight, cv = I.coverage[2], pv = I.coverage[1], sh = (a, b) => (b ? round((a / b) * 100, 1) : null);
-    S.push(textSec("s05-insight", "05 · InSight checks vs what agents called out", [`Agent notes mix two kinds of text: what the agent wrote, and the InSight payload (service checks, provisioning and optical levels pasted in by the tool). The payload is read separately so that a check result such as "ONT Is Up" is never counted as the agent describing a fault. InSight was on ${sh(cv.insight, cv.tickets)}% of ${latest} ${product} tickets (${sh(pv.insight, pv.tickets)}% in ${months[1]}), agent-written text on ${sh(cv.agent, cv.tickets)}% and both on ${sh(cv.both, cv.tickets)}%. On ${sh(cv.quoted, cv.tickets)}% of tickets the agent also quoted InSight check results inside their own text; those phrases are taken out of the themes and counted here instead.`]));
+    const I = K.insight, cv = I.coverage[L], pv = I.coverage[PV], sh = (a, b) => (b ? round((a / b) * 100, 1) : null);
+    S.push(textSec("s05-insight", "05 · InSight checks vs what agents called out", [`Agent notes mix two kinds of text: what the agent wrote, and the InSight payload (service checks, provisioning and optical levels pasted in by the tool). The payload is read separately so that a check result such as "ONT Is Up" is never counted as the agent describing a fault. InSight was on ${sh(cv.insight, cv.tickets)}% of ${latest} ${product} tickets (${sh(pv.insight, pv.tickets)}% in ${months[PV]}), agent-written text on ${sh(cv.agent, cv.tickets)}% and both on ${sh(cv.both, cv.tickets)}%. On ${sh(cv.quoted, cv.tickets)}% of tickets the agent also quoted InSight check results inside their own text; those phrases are taken out of the themes and counted here instead.`]));
     S.push(tableSec("s05-insight-findings", "05 · What InSight showed (share of tickets whose payload carries the check)", [col("name", "InSight check"), ...months.map((m) => col(m, m, "%")), col("tickets", `Tickets with the check · ${latest}`, "count")],
-      I.findings.map((f) => { const r = { name: f.name }; months.forEach((m, i) => { r[m] = f.v[i]; }); r.tickets = f.n[2]; return r; })));
-    S.push(tableSec("s05-insight-vs-agent", "05 · What the agent called out against what InSight showed", [col("name", "Agent called out"), col("check", "InSight check"), col("tickets", `Tickets · ${latest}`, "count"), col("showsPrior", `InSight shows it · ${months[1]}`, "%"), col("shows", `InSight shows it · ${latest}`, "%"), col("clear", `InSight clear · ${latest}`, "%")],
-      I.themeVs.map((t) => { const a = t.v[1], b = t.v[2]; return { name: t.theme, check: t.check, tickets: b ? b[0] : null, showsPrior: a ? sh(a[1], a[0]) : null, shows: b ? sh(b[1], b[0]) : null, clear: b ? sh(b[2], b[0]) : null }; }),
+      I.findings.map((f) => { const r = { name: f.name }; months.forEach((m, i) => { r[m] = f.v[i]; }); r.tickets = f.n[L]; return r; })));
+    S.push(tableSec("s05-insight-vs-agent", "05 · What the agent called out against what InSight showed", [col("name", "Agent called out"), col("check", "InSight check"), col("tickets", `Tickets · ${latest}`, "count"), col("showsPrior", `InSight shows it · ${months[PV]}`, "%"), col("shows", `InSight shows it · ${latest}`, "%"), col("clear", `InSight clear · ${latest}`, "%")],
+      I.themeVs.map((t) => { const a = t.v[PV], b = t.v[L]; return { name: t.theme, check: t.check, tickets: b ? b[0] : null, showsPrior: a ? sh(a[1], a[0]) : null, shows: b ? sh(b[1], b[0]) : null, clear: b ? sh(b[2], b[0]) : null }; }),
       `Tickets where the agent's own text raises the theme and the payload carries the matching check. "InSight shows it" is the share where the check is raised; "InSight clear" is the share where the check ran and found nothing. A high clear share means the agent called out an issue the tool did not flag: the agent is describing the customer's symptom, or the cause sits outside what InSight checks. The optical Rx window is -27 to -8 dBm with marginal below -25 dBm, a working assumption to confirm with the access team.`));
   }
   // 06 outside plant and ONT health (HSIA only; mirrors the dashboard section)
   if (product === "HSIA") {
     const O = HSIA_OSP, D = O.days, N = O.network, pdv = (v, n = D) => v.map((x, i) => round(x / n[i], 1));
     const sym = (n) => O.symptoms.find((x) => x.name === n);
-    const mcols = (first, unit) => [col("name", first), ...months.map((m) => col(m, m, unit)), col("vsPrior", `${months[2].slice(0, 3)} vs ${months[1].slice(0, 3)}`, unit === "%" ? "pts" : "%"), col("vsFirst", `${months[2].slice(0, 3)} vs ${months[0].slice(0, 3)}`, unit === "%" ? "pts" : "%")];
-    const mrow = (name, v, pts) => { const r = { name }; months.forEach((m, i) => { r[m] = v[i]; }); r.vsPrior = pts ? round(v[2] - v[1], 2) : v[1] ? round((v[2] / v[1] - 1) * 100, 1) : null; r.vsFirst = pts ? round(v[2] - v[0], 2) : v[0] ? round((v[2] / v[0] - 1) * 100, 1) : null; return r; };
+    const mcols = (first, unit) => [col("name", first), ...months3.map((m) => col(m, m, unit)), col("vsPrior", `${months3[2].slice(0, 3)} vs ${months3[1].slice(0, 3)}`, unit === "%" ? "pts" : "%"), col("vsFirst", `${months3[2].slice(0, 3)} vs ${months3[0].slice(0, 3)}`, unit === "%" ? "pts" : "%")];
+    const mrow = (name, v, pts) => { const r = { name }; months3.forEach((m, i) => { r[m] = v[i]; }); r.vsPrior = pts ? round(v[2] - v[1], 2) : v[1] ? round((v[2] / v[1] - 1) * 100, 1) : null; r.vsFirst = pts ? round(v[2] - v[0], 2) : v[0] ? round((v[2] / v[0] - 1) * 100, 1) : null; return r; };
     S.push(textSec("s06-osp", "06 · Outside plant and ONT health", [`Scope is everything up to and including the ONT: feeder and distribution fibre, FDH and splitter, drop, light level and the ONT, with the copper plant and the drop wire alongside. It reads the same ${fmtNum(O.tickets.reduce((a, b) => a + b, 0))} tickets three ways: what the agent reported, what InSight showed (ONT state, network events, optical levels) and what the technician fixed. Months are compared per day because the notes export ends on ${O.lastDate}; closures are compared on tickets created on days 1 to ${O.closeDays}, because the latest tickets have not closed yet.`]));
     S.push(listSec("s06-osp-flags", "06 · Worth flagging", HSIA_OSP_FLAGS.map((f) => ({ title: `${f.sev} · ${f.title}`, body: f.body })), "Hand-written read of the figures below for the latest window."));
     S.push(tableSec("s06-osp-network", "06 · How the network performed (tickets per day unless stated)", mcols("Measure"), [
@@ -666,9 +684,9 @@ function notesPage(product) {
       "Lower is better on every row. Year over year (Looker, full months): ONT Not Ranged 5,892 in October against 7,312 a year earlier (-19%)."));
     S.push(tableSec("s06-osp-closures", `06 · What technicians fixed (tickets per day, created on days 1 to ${O.closeDays})`, mcols("Closure"), O.closures.map((c) => mrow(c.name.trim(), pdv(c.v, [O.closeDays, O.closeDays, O.closeDays])))));
     S.push(tableSec("s06-osp-weekly", "06 · Weekly trend (weeks with five or more days of data)", [col("week", "Week starting"), col("days", "Days", "count"), col("ontNotRangedPerDay", "ONT Not Ranged per day", "count"), col("ontDownShare", "ONT down, % of ONT-checked tickets", "%")], O.weekly.map((w) => ({ week: w.week, days: w.days, ontNotRangedPerDay: w.ontNotRangedPerDay, ontDownShare: w.ontDownShare }))));
-    S.push(tableSec("s06-osp-events", `06 · Network events (8 or more ONT-down tickets on one FDH in a day). Events per month: ${months.map((m, i) => `${m} ${O.eventCount[i]}`).join(", ")}`, [col("date", "Date"), col("fdh", "FDH"), col("tickets", "ONT-down tickets", "count"), col("flagged", "With an event flag", "count")], O.topEvents));
-    S.push(tableSec("s06-osp-chronic", `06 · Chronic FDHs (${O.chronic.count} FDHs, ${round(O.chronic.share * 100, 0)}% of ONT-down tickets)`, [col("fdh", "FDH"), ...months.map((m) => col(m, m, "count")), col("vsFirst", "Last vs first month, per day", "%")], O.chronic.top.map((c) => { const r = { fdh: c.fdh }; months.forEach((m, i) => { r[m] = c.v[i]; }); r.vsFirst = c.v[0] ? round((c.v[2] / D[2] / (c.v[0] / D[0]) - 1) * 100, 1) : null; return r; }), "Twelve or more ONT-down tickets in every month, event days excluded."));
-    S.push(tableSec("s06-osp-models", "06 · ONT model: % of ONT-checked tickets with the ONT down", [col("model", "ONT"), ...months.map((m) => col(m, m, "%")), col("n", `Tickets · ${months[2]}`, "count")], O.models.map((m) => { const r = { model: m.model }; months.forEach((mm, i) => { r[mm] = m.v[i]; }); r.n = m.n; return r; })));
+    S.push(tableSec("s06-osp-events", `06 · Network events (8 or more ONT-down tickets on one FDH in a day). Events per month: ${months3.map((m, i) => `${m} ${O.eventCount[i]}`).join(", ")}`, [col("date", "Date"), col("fdh", "FDH"), col("tickets", "ONT-down tickets", "count"), col("flagged", "With an event flag", "count")], O.topEvents));
+    S.push(tableSec("s06-osp-chronic", `06 · Chronic FDHs (${O.chronic.count} FDHs, ${round(O.chronic.share * 100, 0)}% of ONT-down tickets)`, [col("fdh", "FDH"), ...months3.map((m) => col(m, m, "count")), col("vsFirst", "Last vs first month, per day", "%")], O.chronic.top.map((c) => { const r = { fdh: c.fdh }; months3.forEach((m, i) => { r[m] = c.v[i]; }); r.vsFirst = c.v[0] ? round((c.v[2] / D[2] / (c.v[0] / D[0]) - 1) * 100, 1) : null; return r; }), "Twelve or more ONT-down tickets in every month, event days excluded."));
+    S.push(tableSec("s06-osp-models", "06 · ONT model: % of ONT-checked tickets with the ONT down", [col("model", "ONT"), ...months3.map((m) => col(m, m, "%")), col("n", `Tickets · ${months3[2]}`, "count")], O.models.map((m) => { const r = { model: m.model }; months3.forEach((mm, i) => { r[mm] = m.v[i]; }); r.n = m.n; return r; })));
   }
   // 05 resolution analysis: root cause identified -> fix applied
   {
@@ -1192,13 +1210,13 @@ const PAGE_SCOPE = {
   "All|rbd": "Weekly Reliability by Design forum (Thursdays) · launch approvals, meeting notes, sign-offs and the action item register · from the RbD summary notes and agenda sheet",
   "All|governance": "Weekly VP Deacts call · calendar of topics, takeaways by category and the topics backlog · from the Churn Measurement 2026 workbook",
   "HSIA|overview": "HSIA: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
-  "HSIA|notes": `HSIA notes analysis · ${HSA.months[2]} vs ${HSA.months[1]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`,
+  "HSIA|notes": `HSIA notes analysis · ${HSA.months[HSA.months.length - 1]} vs ${HSA.months[HSA.months.length - 2]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`,
   "HSIA|sentiment": `CF&R survey, TELUS Internet respondents · ${SV_MOM} ${SV_LAST.slice(-4)} · reliability perception, reasons, resolution, verbatim themes and sentiment`,
   "HSIA|cross": `HSIA cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × Looker volumes × agent/technician notes × customer survey`,
   "HSIA|review": "HSIA review · year-over-year ticket drivers (Jan – Sep 2026 vs 2025) read against the latest quarter, agent and technician notes, customer sentiment, and the initiatives in flight",
   "TV|overview": "TV: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
   "TV|platforms": "TV platforms · Optik TV Legacy vs TV Evolution vs Mixed usage: base, tickets, repairs, swaps",
-  "TV|notes": `TV notes analysis · ${TVA.months[2]} vs ${TVA.months[1]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`,
+  "TV|notes": `TV notes analysis · ${TVA.months[TVA.months.length - 1]} vs ${TVA.months[TVA.months.length - 2]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`,
   "TV|sentiment": `CF&R survey verbatims, Optik TV respondents · ${SV_MOM} ${SV_LAST.slice(-4)} · themes, TV issue mentions, text sentiment (scores excluded)`,
   "TV|cross": `TV cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × agent/technician notes × customer verbatims`,
   "TV|review": `TV review · Aug – Oct 2026 (agent exports to ${TV_REVIEW.asOf}) · TV performance, STB No Boot › Stuck on Initializing against its baseline with the All STBs / One STB split, root causes and the fixes in flight`,

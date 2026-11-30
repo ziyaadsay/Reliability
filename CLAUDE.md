@@ -111,6 +111,12 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   section (`insightSection`, `insight` in `HSA` and `TVA`) shows what InSight showed and compares it with each agent theme. The Aug 2026
   series in those tables are blank (not re-parsed); roll the window forward from the next export with `analyze_*notes.py` then
   `gen_*_block.py`, which fill the whole window.
+  The TV and HSIA Notes Analysis tables carry four months (Aug to Nov 2026). November was added without the Sep and Oct raw exports:
+  `analysis/common/append_month.py` takes the block already in App.jsx and a one-month `analyze_*notes.py` run (MONTHS = ['2026-11'])
+  and adds the column; November is month to date (`TVA.days` / `HSA.days`, `partialLast`), so the column header carries a `*` and the change
+  column compares per day (`Move`, `MonthHeader`, `AN_DAYS`). The rising and falling sub-category cards, the Cross Analysis pages, the outside plant section
+  and the Health Read notes sentence still read Oct against Sep (`AN_MONTHS` is the first three months). When the November export is final, re-run it
+  with the full number of days (30) and set `partialLast` to false (remove it from the block) so the column is compared as a whole month.
 - The Health Read has no "Additional Monthly Context" section. That context (headline, main reason, tickets, repairs, calls, top issues) opens in a
   pop-up when a KPI card is clicked (`TileRow` with `sc`, `popup` state kind "kpi", `MonthlyNarrative({ sc, contextOnly: true })`); calls cards show the
   calls context, ticket cards the main reason, tickets and top issues, repair cards the repairs context, and churn, base and B2B cards the headline only. The MCP
