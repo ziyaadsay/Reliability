@@ -8,6 +8,7 @@ MONTHS = [that month]) and adds the month as one more column.
 
   python3 append_month.py hsia prev_hsa.json hsia_notes_analysis.json 2026-11 29.18 > new_hsa.json
   python3 append_month.py tv   prev_tva.json notes_analysis.json      2026-11 29.17 > new_tva.json
+  python3 append_month.py tv   prev_tva.json notes_analysis.json      2026-11 30 final > new_tva.json   (month complete)
 
 prev_*.json is the constant from App.jsx as JSON ({months, tickets, ...}). The last argument is the number of
 days the new month covers (a partial month: whole days plus the fraction the last day is of an average day).
@@ -23,6 +24,7 @@ MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'No
 DAYS_IN = {1: 31, 2: 28, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
 
 kind, prev_p, ana_p, month, days = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5])
+FINAL = len(sys.argv) > 6 and sys.argv[6] == 'final'   # the month is complete: compare whole months, no month-to-date marker
 P = json.load(open(prev_p))
 N = json.load(open(ana_p))
 assert N['months'] == [month], N['months']
@@ -37,6 +39,8 @@ def per_day_pct(prev_v, new_v):
     a, b = prev_v, new_v
     if not a or a <= 0 or b is None:
         return None
+    if FINAL:
+        return round((b / a - 1) * 100, 1)
     return round(((b / days) / (a / prev_days[-1]) - 1) * 100, 1)
 
 
@@ -59,7 +63,10 @@ def add_rows(rows, tbl, where, skip_pct=False):
 # ---- headline series
 P['months'] = P['months'] + [f"{MON[int(month[5:7]) - 1]} {month[:4]}"]
 P['days'] = prev_days + [round(days, 2)]
-P['partialLast'] = True
+if FINAL:
+    P.pop('partialLast', None)
+else:
+    P['partialLast'] = True
 T['total'] = list(T['total']) + [N['total'][month]]
 
 if kind == 'hsia':
