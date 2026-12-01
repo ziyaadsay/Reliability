@@ -116,6 +116,13 @@ function seriesData(a, b, defs) {
   return { months: MONTHS.slice(a, b + 1), series };
 }
 const seriesSec = (id, title, a, b, defs, note) => sec(id, title, "series", seriesData(a, b, defs), note);
+// Looker series run one month past the KPI months (LOOKER_MONTHS): when the range ends at the latest KPI month they also carry that month.
+const lookerEnd = (b) => (b === MONTHS.length - 1 ? LOOKER_MONTHS.length - 1 : b);
+const seriesSecL = (id, title, a, b, defs, note) => {
+  const e = lookerEnd(b), series = {};
+  for (const d of defs) if (d.values) series[d.key] = { label: d.label, unit: d.unit || "count", values: d.values.slice(a, e + 1) };
+  return sec(id, title, "series", { months: LOOKER_MONTHS.slice(a, e + 1), series }, note);
+};
 // Three-month analysis table rows: name, each month, change and %.
 function monthRows(items, months, extra) {
   return items.map((it) => {
@@ -258,7 +265,7 @@ function healthRead(sc, i, a) {
   const yoyT = (a26, a25) => (a25 ? sPct(((a26 - a25) / a25) * 100) : null);
   let topIssues = [];
   if (sc === "All") topIssues = PRODUCTS.filter((p) => LOOKER[p] && LOOKER[p].topIssues.length).map((p) => ({ ...LOOKER[p].topIssues[0], p })).sort((x, y) => y.a26 - x.a26).slice(0, 3).map((t) => ({ title: `${t.p} · ${t.issue}`, body: `${t.a26.toLocaleString("en-CA")} tickets${yoyT(t.a26, t.a25) ? ` (${yoyT(t.a26, t.a25)} YoY)` : ""}`, meta: { product: t.p, tickets: t.a26, priorYear: t.a25 || null } }));
-  else if (LOOKER[sc]) topIssues = LOOKER[sc].topIssues.slice(0, 3).map((t) => ({ title: t.issue, body: `${t.a26.toLocaleString("en-CA")} tickets${yoyT(t.a26, t.a25) ? ` (${yoyT(t.a26, t.a25)} YoY)` : ""}`, meta: { tickets: t.a26, priorYear: t.a25 || null } }));
+  else if (LOOKER[sc]) topIssues = LOOKER[sc].topIssues.slice(0, 3).map((t) => ({ title: t.issue, body: `${t.a26.toLocaleString("en-CA")} tickets${yoyT(t.a26, t.a25) ? ` (${yoyT(t.a26, t.a25)} YoY)` : ""}`, meta: { tickets: t.a26, priorYear: t.a25 || null, month: LOOKER_LATEST } }));
 
   // lenses: one per metric, in the dashboard's switcher order
   const defs = healthMetricDefs(sc, i);
@@ -381,14 +388,14 @@ function issueRow(product, r) {
   const themes = issueThemes(product, r.issue), cov = initiativesByTheme(product, themes, r.issue);
   return { issue: r.issue, group: r.grp, ...(product === "HSIA" ? { painPoint: hsiaPainPoint(r.issue) } : {}), latest: r.a26, priorMonth: r.prev ?? null, priorYear: r.a25 || null, momDelta: r.prev != null ? r.a26 - r.prev : null, momPct: r.prev ? round(((r.a26 - r.prev) / r.prev) * 100, 1) : null, yoyDelta: r.a25 ? r.a26 - r.a25 : null, yoyPct: r.a25 ? round(((r.a26 - r.a25) / r.a25) * 100, 1) : null, newIn2026: !r.a25, initiativeThemes: themes, initiativeCoverage: cov.length, coveringInitiatives: cov.map((c) => c.name) };
 }
-const ISSUE_COLS = (product) => [col("issue", "Issue (Category › Sub-category)"), col("group", "Recurring-issue group"), ...(product === "HSIA" ? [col("painPoint", "Customer pain point")] : []), col("latest", LATEST_SHORT, "count"), col("priorMonth", LATEST_PREV_SHORT, "count"), col("priorYear", LATEST_PRIOR_SHORT, "count"), col("momDelta", "MoM", "count"), col("momPct", "MoM %", "%"), col("yoyDelta", "YoY", "count"), col("yoyPct", "YoY %", "%"), col("newIn2026", "New in 2026"), col("initiativeThemes", "Initiative theme"), col("initiativeCoverage", "Initiative coverage (count)"), col("coveringInitiatives", "Covering initiatives")];
+const ISSUE_COLS = (product) => [col("issue", "Issue (Category › Sub-category)"), col("group", "Recurring-issue group"), ...(product === "HSIA" ? [col("painPoint", "Customer pain point")] : []), col("latest", LOOKER_SHORT, "count"), col("priorMonth", LOOKER_PREV_SHORT, "count"), col("priorYear", LOOKER_PRIOR_SHORT, "count"), col("momDelta", "MoM", "count"), col("momPct", "MoM %", "%"), col("yoyDelta", "YoY", "count"), col("yoyPct", "YoY %", "%"), col("newIn2026", "New in 2026"), col("initiativeThemes", "Initiative theme"), col("initiativeCoverage", "Initiative coverage (count)"), col("coveringInitiatives", "Covering initiatives")];
 function ticketIssueSections(product, prefix, n) {
   const L = LOOKER[product];
   const t = (s) => `${n} · Ticket issues & movers · ${s}`;
   const out = [
-    listSec(`${prefix}-rising`, t(`Top rising issues · ${LATEST_MOM}`), L.rising.map((r) => ({ title: r.issue, body: `${sNum(r.delta)} MoM (${sPct(r.prev ? (r.delta / r.prev) * 100 : null)})${product === "HSIA" ? ` · ${hsiaPainPoint(r.issue)}` : ""}`, meta: issueRow(product, r) }))),
-    listSec(`${prefix}-falling`, t(`Top falling issues · ${LATEST_MOM}`), L.falling.map((r) => ({ title: r.issue, body: `${sNum(r.delta)} MoM (${sPct(r.prev ? (r.delta / r.prev) * 100 : null)})${product === "HSIA" ? ` · ${hsiaPainPoint(r.issue)}` : ""}`, meta: issueRow(product, r) }))),
-    tableSec(`${prefix}-top-issues`, t(`Top issues by ticket volume — ${LATEST}`), ISSUE_COLS(product), L.topIssues.map((r) => issueRow(product, r)), `Looker ticket categories from the Churn Measurement 2026 workbook; each issue is mapped to the theme(s) used by the product's initiatives and coverage counts the initiatives carrying those themes${product === "SHS" ? " (SHS themes are the pillar sub-themes from the workbook)" : ""}. MoM compares ${LATEST} against the prior month; YoY compares ${LATEST} against ${LATEST_PRIOR}. Rising and falling issues are the largest month-over-month volume movers among issues with 100+ tickets.`)
+    listSec(`${prefix}-rising`, t(`Top rising issues · ${LOOKER_MOM}`), L.rising.map((r) => ({ title: r.issue, body: `${sNum(r.delta)} MoM (${sPct(r.prev ? (r.delta / r.prev) * 100 : null)})${product === "HSIA" ? ` · ${hsiaPainPoint(r.issue)}` : ""}`, meta: issueRow(product, r) }))),
+    listSec(`${prefix}-falling`, t(`Top falling issues · ${LOOKER_MOM}`), L.falling.map((r) => ({ title: r.issue, body: `${sNum(r.delta)} MoM (${sPct(r.prev ? (r.delta / r.prev) * 100 : null)})${product === "HSIA" ? ` · ${hsiaPainPoint(r.issue)}` : ""}`, meta: issueRow(product, r) }))),
+    tableSec(`${prefix}-top-issues`, t(`Top issues by ticket volume — ${LOOKER_LATEST}`), ISSUE_COLS(product), L.topIssues.map((r) => issueRow(product, r)), `Looker ticket categories from the Churn Measurement 2026 workbook; each issue is mapped to the theme(s) used by the product's initiatives and coverage counts the initiatives carrying those themes${product === "SHS" ? " (SHS themes are the pillar sub-themes from the workbook)" : ""}. MoM compares ${LATEST} against the prior month; YoY compares ${LATEST} against ${LATEST_PRIOR}. Rising and falling issues are the largest month-over-month volume movers among issues with 100+ tickets.`)
   ];
   if (product === "HSIA") out.push(listSec(`${prefix}-pain-points`, t("Customer pain points · how Looker ticket types are grouped (hsia_ticket_recategorization tab)"), HSIA_PAIN_POINTS.map((pp) => ({ title: pp.name, body: pp.types }))));
   return out;
@@ -418,8 +425,8 @@ function overviewPage(product, a, b) {
   S.push(seriesSec(`s${tn}-tickets`, `${tn} · Tickets — volume (bars) and rate (line, per 100 subs)`, a, b, [{ key: "ticketVolume", label: "Ticket volume", values: DATA.ticketVolume[product] }, { key: "ticketRate", label: "Ticket rate", unit: "per 100 subscribers", values: DATA.ticketRate[product] }], product === "SH+" ? "SH+ ticket volume from Jan 2025 and ticket rate from Jul 2025 (SH+ reliability KPIs workbook)." : "Ticket volume on the left axis, ticket rate on the right axis (Reliability Deact KPIs tab)."));
   const L = LOOKER[product];
   if (L) {
-    const risers = Object.entries(L.risers || {}).filter(([m]) => { const k = MONTHS.indexOf(m); return k >= a && k <= b; }).map(([m, r]) => ({ month: m, issue: r.issue, pct: r.pct, from: r.from, to: r.to }));
-    S.push(seriesSec(`s${tn}-categories`, `${tn} · ${L.catSource === "recategorization" ? `Ticket volume by customer pain point — largest ${L.topCat.name}` : `Looker ticket volume by category — top category ${L.topCat.name}`}`, a, b, [{ key: "total", label: "Total", values: L.monthlyTotal }, ...L.cats.map((c, k) => ({ key: `cat${k + 1}`, label: c.name, values: c.series }))], L.catSource === "recategorization" ? `hsia_ticket_recategorization tab, Churn Measurement 2026 workbook. Looker ticket types rolled up to customer pain points; ${L.topCat.name} sits at the base of each bar.` : `Looker ticket categories, Churn Measurement 2026 workbook. The five largest Category 1 groups (by ${LATEST} volume) with the remainder as other categories.`));
+    const risers = Object.entries(L.risers || {}).filter(([m]) => { const k = LOOKER_MONTHS.indexOf(m); return k >= a && k <= lookerEnd(b); }).map(([m, r]) => ({ month: m, issue: r.issue, pct: r.pct, from: r.from, to: r.to }));
+    S.push(seriesSecL(`s${tn}-categories`, `${tn} · ${L.catSource === "recategorization" ? `Ticket volume by customer pain point — largest ${L.topCat.name}` : `Looker ticket volume by category — top category ${L.topCat.name}`}`, a, b, [{ key: "total", label: "Total", values: L.monthlyTotal }, ...L.cats.map((c, k) => ({ key: `cat${k + 1}`, label: c.name, values: c.series }))], L.catSource === "recategorization" ? `hsia_ticket_recategorization tab, Churn Measurement 2026 workbook. Looker ticket types rolled up to customer pain points; ${L.topCat.name} sits at the base of each bar.` : `Looker ticket categories, Churn Measurement 2026 workbook. The five largest Category 1 groups (by ${LATEST} volume) with the remainder as other categories.`));
     S.push(tableSec(`s${tn}-biggest-riser`, `${tn} · Biggest riser vs prior month (chart tooltip, 2026)`, [col("month", "Month"), col("issue", "Issue"), col("pct", "Rise %", "%"), col("from", "From", "count"), col("to", "To", "count")], risers, "Biggest month-over-month % riser among Looker Category 1 › 2 issues with 100+ tickets in the prior month."));
     ticketIssueSections(product, `s${num()}-issues`, String(n).padStart(2, "0")).forEach((s) => S.push(s));
   }
@@ -449,7 +456,7 @@ function homePage(a, b) {
     { label: "Self-serve resolved sessions", value: res.latest, unit: "count", month: res.month, mom: res.mom, yoy: res.yoy, target: res.target, vsTarget: res.vsTarget, note: "Sweepr workflows" },
     { label: "Self-serve deacts saved", value: dea.latest, unit: "count", month: dea.month, mom: dea.mom, yoy: dea.yoy, note: "Sweepr workflows" });
   S.push(sec("cards", "01 · Executive summary · All products at a glance", "cards", cards, "Self-serve cards carry target and vsTarget in addition to the standard fields."));
-  S.push(listSec("top-issues", `01 · Top ticket issue per product — ${LATEST_SHORT}`, PRODUCTS.filter((p) => LOOKER[p]).map((p) => { const t = LOOKER[p].topIssues[0]; return { title: `${p} · ${t.issue}`, body: `${t.a26.toLocaleString("en-CA")} tickets${t.a25 != null ? ` · ${sPct(((t.a26 - t.a25) / t.a25) * 100)} YoY` : ""}`, meta: { product: p, tickets: t.a26, priorYear: t.a25 || null, worse: t.a25 != null && t.a26 > t.a25 } }; })));
+  S.push(listSec("top-issues", `01 · Top ticket issue per product — ${LOOKER_SHORT}`, PRODUCTS.filter((p) => LOOKER[p]).map((p) => { const t = LOOKER[p].topIssues[0]; return { title: `${p} · ${t.issue}`, body: `${t.a26.toLocaleString("en-CA")} tickets${t.a25 != null ? ` · ${sPct(((t.a26 - t.a25) / t.a25) * 100)} YoY` : ""}`, meta: { product: p, tickets: t.a26, priorYear: t.a25 || null, worse: t.a25 != null && t.a26 > t.a25 } }; })));
   S.push(textSec("how-to-read", "01 · How to read this", [`Comparisons are year-over-year at the end of the selected range. Latest reported month: ${LATEST} for calls, tickets, repairs and base; churn (go/national RGU) is reported through ${CHURN_THRU}. All-product rates are blended: total volume over total subscriber base (churn: base-weighted mean); calls are HSIA + TV + SHS contacts offered. SH+ is reported separately and is not yet included in the All rollup.`, `Annual churn: HSIA ${DATA.annualChurn.HSIA.y2026.toFixed(2)}% 2026 YTD vs ${DATA.annualChurn.HSIA.y2025.toFixed(2)}% 2025 · TV ${DATA.annualChurn.TV.y2026.toFixed(2)}% vs ${DATA.annualChurn.TV.y2025.toFixed(2)}% · SHS ${DATA.annualChurn.SHS.y2026.toFixed(2)}% vs ${DATA.annualChurn.SHS.y2025.toFixed(2)}%.`]));
   healthSections("All", upTo, a, b, "s02-health").forEach((s) => S.push({ ...s, title: `02 · Health Read — ${latestLabel} · ${s.title}` }));
   // 03 scorecard
@@ -480,12 +487,12 @@ function executivePage(a, b) {
   const upTo = b, month = MONTHS[b];
   const S = [];
   PRODUCTS.forEach((p) => S.push(sec(`slide1-${p}`, `Slide 1 · KPI scorecard · ${month} · ${p}`, "cards", kpiCards(p, upTo), "The slide shows the latest value and the YoY move for each KPI.")));
-  const asOf = LATEST_SHORT, compare = LATEST_MOM;
+  const asOf = LOOKER_SHORT, compare = LOOKER_MOM;
   PRODUCTS.filter((p) => LOOKER[p]).forEach((p) => {
     const L = LOOKER[p], t = L.topIssues[0], worse = t.a25 != null && t.a26 > t.a25;
     const mv = (r) => ({ title: r.issue, body: `${sNum(r.delta)} (${sPct(r.prev ? (r.delta / r.prev) * 100 : null)}) · ${compare}`, meta: { delta: r.delta, latest: r.a26, priorMonth: r.prev } });
     S.push(listSec(`slide2-${p}-top-issue`, `Slide 2 · Top ticket issues and movers · ${asOf} · ${p} · top ticket issue`, [{ title: t.issue, body: `${t.a26.toLocaleString("en-CA")} tickets · ${t.a25 != null ? `${sPct(((t.a26 - t.a25) / t.a25) * 100)} YoY` : "new in 2026"}`, meta: { tickets: t.a26, priorYear: t.a25 || null, read: worse ? "unfavourable" : "favourable" } }]));
-    S.push(sec(`slide2-${p}-trend`, `Slide 2 · ${p} · ${L.topCat.name} tickets (${L.catSource === "recategorization" ? "recategorized" : "Looker"})`, "series", { months: MONTHS, series: { topCat: { label: L.topCat.name, unit: "count", values: L.topCat.series } } }, `Sparkline ${MONTHS[0]} – ${LATEST}; the slide always shows the full window.`));
+    S.push(sec(`slide2-${p}-trend`, `Slide 2 · ${p} · ${L.topCat.name} tickets (${L.catSource === "recategorization" ? "recategorized" : "Looker"})`, "series", { months: LOOKER_MONTHS, series: { topCat: { label: L.topCat.name, unit: "count", values: L.topCat.series } } }, `Sparkline ${MONTHS[0]} – ${LATEST}; the slide always shows the full window.`));
     S.push(listSec(`slide2-${p}-rising`, `Slide 2 · ${p} · Rising · ${compare}`, L.rising.slice(0, 3).map(mv)));
     S.push(listSec(`slide2-${p}-falling`, `Slide 2 · ${p} · Falling · ${compare}`, L.falling.slice(0, 3).map(mv)));
   });
@@ -943,7 +950,7 @@ function reviewPage() {
     { title: "The NH20A v1.18.07 firmware (1.7× lift) and Boost Wi-Fi 7 (1.8×) need a device-team review." }]));
   out.push(listSec("s4-working", "4. Working", [
     { title: `Severely degraded fibre fell from ${fibre[0].toFixed(1)}% to ${fibre[2].toFixed(1)}% of repairs and GPON severely degraded lines fell ${aPct(O.gponAugSep[2].pct)} from August to September, in line with the GPON campaigns.` },
-    { title: `ONT Not Ranged tickets fell ${aPct(pctChange(LOOKER.HSIA.topIssues[3].a26, LOOKER.HSIA.topIssues[3].a25), 0)} year over year and ${aPct(K.agentCat.find((c) => c.name === "Connectivity › ONT Not Ranged").pct)} month over month.` },
+    { title: `ONT Not Ranged tickets fell ${aPct(pctChange(HSIA_REVIEW_ONT.a26, HSIA_REVIEW_ONT.a25), 0)} year over year and ${aPct(K.agentCat.find((c) => c.name === "Connectivity › ONT Not Ranged").pct)} month over month.` },
     { title: `The post-order ticket rate eased from ${O.rate30[0]}% to ${O.rate30[1]}%, so the order effect per order is not getting worse even as volume grows.` },
     { title: `A smaller share of tickets reaches a truck: ${((q.rv / q.tv) * 100).toFixed(1)} dispatches per 100 tickets against ${((qy.rv / qy.tv) * 100).toFixed(1)} in ${prevRange}.` }]));
   // 5
