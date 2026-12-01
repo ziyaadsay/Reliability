@@ -158,6 +158,14 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   (owners parsed from the wording, presenter shown when none is named; the Done tick is browser-local, key `relstrat:rbd:actions:v1`), section 03 the approvals log.
   Refresh by reading the doc (Drive `read_file_content` saves it to a file) and the sheet, writing the sheet as `agenda.json` (list of `{d, x, note, t:[{n, ask, j, p, ab, bc}]}`), then
   `python3 analysis/rbd/gen_rbd_block.py notes.txt agenda.json` and replacing the `const RBD = ` line. The doc marks 10 Dec as canceled while the sheet lists an agenda; the page shows the sheet's items with a note.
+- **Call Analysis** (HSIA `hsiacalls`, TV `tvcalls`, `CallAnalysisPage(key)`, `CALLA` in `site/App.jsx`; MCP page `calls`) sits directly below Notes Analysis in each
+  product's menu and is part of the analysis group (notes, calls, customer sentiment, cross analysis). It comes from the CPR Data connector's "Call transcript summary"
+  datasource: call reasons (the Issue), the issues named in the calls (one keyword per issue on the free-text Sub Theme) and how the calls ended (Status). Only a sample of
+  calls is classified, so it is not call volume: the pages show shares of classified calls with moves in bps, never counts as volume. HSIA is the Internet product (wHSIA
+  excluded). The window follows the notes window (Aug to Nov 2026, Nov to 29 Nov). Refresh with the queries in `analysis/calls/README.md`, update `calls_raw.json` and run
+  `gen_calls_block.py --write`. The Cross Analysis matrices carry a hand-written "Call reasons" column (`calls` on each `MATRIX` row, Oct vs Sep); it is context and
+  does not change the verdicts.
+- The menu has a divider above Friction Free Program (`divider: true` on `ffps` in `navItems`) as well as above Archive.
 - Month charts (`LineChart`, `ComboChart`, `StackedBarChart` in `site/App.jsx`) have a "2025 vs 2026" year overlay toggle, off by default: current year solid and previous year dashed
   (lighter bars for combo and stacked charts) on a Jan to Dec axis. It is shown only when both years share at least three months of data; `sliceR` returns the sliced series with `.full` (the whole series) so the
   overlay still works when the date range is the current year only. The Health Read chart already draws its prior-year line (series key `prior`), so it has no toggle. The notes-analysis, Oct Review and other hand-drawn

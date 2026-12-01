@@ -49,6 +49,10 @@ function tableDisplay(page, product, s) {
       if (id === "domain-mix") return { as: "heatmap", label: "agentDomain", cells: cols.filter((c) => /^d\d$/.test(c)), scale: "0-100" };
       if (/^by-category/.test(id)) return tbl(s, wide);
       return tbl(s);
+    case "calls":
+      if (/^(reasons|groups|issues|outcomes)$/.test(id)) return trendTable("name", CALLA.months, "change");
+      if (id === "unresolved") return { as: "bars", label: "name", value: "unresolved", sort: "as-is", alsoAs: "table" };
+      return tbl(s);
     case "sentiment":
       if (id === "polarity") return { as: "stacked-bars", orient: "months", label: "polarity", stack: SV, alsoAs: "table" };
       if (id === "by-contact") return { as: "bars", label: "group", value: SV[2], sort: "as-is", alsoAs: "table" };
@@ -108,6 +112,7 @@ function displayFor(page, product, s) {
 const PRODUCT_GROUP_TITLE = (month) => ({ health: `Health Read — ${month}`, calls: "Calls", tickets: "Tickets", categories: "Tickets", "biggest-riser": "Tickets", issues: "Ticket issues & movers", repairs: "Repairs / Dispatches", "fibre-spotlight": "Repairs / Dispatches", churn: "Churn", b2b: "Voice of Customer (B2B)", initiatives: "Initiatives", timeline: "Initiative timeline" });
 const NOTES_GROUPS = (product) => ({ 1: "Top issues by agent categorisation", 2: "Agent vs technician categorisation", 3: "Technician closures and fixes", 4: "What agents are writing", 5: "InSight checks vs what agents called out", ...(product === "HSIA" ? { 6: "Outside plant and ONT health", 7: "Resolution Analysis", 8: "Recommendations" } : { 6: "Resolution Analysis", 7: "Recommendations" }) });
 const SENTIMENT_GROUPS = { HSIA: { 1: "Perceived reliability", 2: "What drives a poor reliability rating", 3: "Performance against importance", 4: "Experience in the past month, resolution and switching", 5: "Verbatim sentiment and themes", 6: "Issue descriptions and digital support", 7: "What customers said", 8: "Recommendations" }, TV: { 1: "Verbatim sentiment", 2: "Themes in customer verbatims", 3: "TV issues customers describe", 4: "Digital support (chatbot) verbatims", 5: "Recommendations" } };
+const CALLS_GROUPS = { 1: "Why customers call: call reasons", 2: "Issues named in the calls", 3: "How the calls ended", 4: "How to read this with the other analyses" };
 const CROSS_GROUPS = { 1: "Signal alignment matrix", 2: "Consolidated rising and falling drivers", 3: "Prioritised recommendations" };
 const PLATFORM_GROUPS = { 1: "Subscriber base", 2: "Tickets", 3: "Repairs / Dispatches", 4: "Repair swaps", 5: "Mixed usage" };
 const SELFSERVE_GROUPS = { 1: "Resolved sessions vs target", 2: "Resolution rates", 3: "Customer experience", 4: "Churn impact" };
@@ -142,6 +147,7 @@ function groupDefs(page, product, sections, asOfMonth) {
     }
     case "platforms": return byNumber(PLATFORM_GROUPS, (n) => n <= 1);
     case "notes": return byNumber(NOTES_GROUPS(product), () => false);
+    case "calls": return byNumber(CALLS_GROUPS, () => false);
     case "sentiment": return byNumber(SENTIMENT_GROUPS[product], () => false);
     case "cross": return byNumber(CROSS_GROUPS, () => false);
     case "selfserve": return byNumber(SELFSERVE_GROUPS, (n) => n <= 1);
