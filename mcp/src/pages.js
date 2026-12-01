@@ -38,11 +38,11 @@ const shortM = (m) => (m ? m.replace(/ \d{2}(\d{2})$/, "'$1") : m);
 const LATEST_IDX = MONTHS.length - 1;
 
 // ---- page registry ----
-const PAGE_LABEL = { executive: "Executive Summary", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
+const PAGE_LABEL = { executive: "Executive Summary", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", soireview: "Stuck on Initializing Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
 const PAGE_HASH = {
   "All|executive": "execsummary", "All|overview": "home", "All|selfserve": "selfserve", "All|ffps": "ffps", "All|governance": "governance", "All|rbd": "rbd",
   "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|calls": "hsiacalls", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|review": "hsiabrief",
-  "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|calls": "tvcalls", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|review": "tvbrief", "TV|octreview": "tvoctreview",
+  "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|calls": "tvcalls", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|review": "tvbrief", "TV|octreview": "tvoctreview", "TV|soireview": "tvsoireview",
   "SHS|overview": "SHS", "SH+|overview": "SH+"
 };
 const PAGES = [
@@ -60,6 +60,7 @@ const PAGES = [
   { product: "TV", id: "sentiment", nav: "TV › Customer Sentiment Analysis" },
   { product: "TV", id: "cross", nav: "TV › Cross Analysis" },
   { product: "TV", id: "octreview", nav: "TV › Oct Review" },
+  { product: "TV", id: "soireview", nav: "TV › Stuck on Initializing Review" },
   { product: "SHS", id: "overview", nav: "SHS" },
   { product: "SH+", id: "overview", nav: "SH+" },
   { product: "All", id: "selfserve", nav: "Self-serve" },
@@ -1253,6 +1254,60 @@ function tvOctReviewPage() {
   return out;
 }
 
+// TV › Stuck on Initializing Review (Jul to Nov 2026): SOI_REVIEW (figures) and SOI_CONTEXT (hand-written reading).
+function tvSoiReviewPage() {
+  const R = SOI_REVIEW, X = SOI_CONTEXT, out = [];
+  const sum = (arr) => arr.reduce((x, y) => x + (y || 0), 0);
+  const ms = R.months.map((m) => m.slice(0, 3).toLowerCase()), N = ms.length;
+  const mcols = (first, unit) => [col("name", first), ...R.months.map((m, i) => col(ms[i], m, unit))];
+  const row = (name, arr, f = (v) => v) => Object.fromEntries([["name", name], ...ms.map((k, i) => [k, f(arr[i], i)])]);
+  const share = (a, b) => a.map((v, i) => round((v / b[i]) * 100, 1));
+  const L = R.looker, l0 = L.months.indexOf(R.months[0]), lTot = L.one.map((v, i) => v + L.all[i] + L.multi[i]);
+  const lk = (arr) => arr.slice(l0, l0 + N), ly = (arr) => arr.slice(l0 - 12, l0 - 12 + N);
+  const S = R.stuck, SD = R.stuckDisp, C = R.calls, P = R.repeat, cN = sum(C.n);
+  out.push(textSec("short", "In short", X.short.map((s) => `${s.t} ${s.d}`), X.headline));
+  out.push(tableSec("tickets-looker", "Stuck on Initializing tickets by Category 3 (Looker, Optik TV Legacy)", mcols("Category 3", "count"), [
+    row("All STBs Affected", lk(L.all)), row("One STB Affected", lk(L.one)), row("Multiple STBs Affected", lk(L.multi)), row("Stuck on Initializing, all three", lk(lTot)), row("Same month of 2025, all three", ly(lTot)), row("All STBs Affected, same month of 2025", ly(L.all))
+  ], "All three Category 3 rows are counted. Full months."));
+  out.push(sec("tickets-monthly", "Stuck on Initializing tickets a month by Category 3, Jan 2025 to Nov 2026 (Looker)", "series", { months: L.months, series: [{ name: "All STBs Affected", data: L.all }, { name: "One STB Affected", data: L.one }, { name: "Multiple STBs Affected", data: L.multi }] }));
+  out.push(sec("tickets-daily", "Tickets a day, 1 Jul to 30 Nov 2026 (ticket exports)", "series", { months: R.daily.stuck.map((_, i) => new Date(Date.parse(R.daily.start + "T00:00:00Z") + i * 864e5).toISOString().slice(0, 10)), series: [{ name: "Stuck on Initializing", data: R.daily.stuck }, { name: "All STBs Affected", data: R.daily.all }, { name: "One STB Affected", data: R.daily.one }, { name: "Dispatched", data: R.daily.disp }] }, "The October export ends on the 30th, so 31 October is not reported."));
+  out.push(tableSec("no-boot", "STB No Boot sub-categories (ticket exports)", mcols("Sub-category", "count"), [...R.noBoot.subs.map((x) => row(x.name, x.v)), row("STB No Boot total", R.noBoot.total)], "October runs to the 30th."));
+  out.push(tableSec("dispatches", "Tickets and dispatches (ticket exports)", mcols("Measure"), [
+    row("All STBs Affected: tickets", S.all), row("All STBs Affected: dispatched", SD.all), row("All STBs Affected: share dispatched %", share(SD.all, S.all)),
+    row("One STB Affected: tickets", S.one), row("One STB Affected: dispatched", SD.one), row("One STB Affected: share dispatched %", share(SD.one, S.one)),
+    row("Multiple STBs Affected: tickets", S.multi), row("Multiple STBs Affected: dispatched", SD.multi), row("Multiple STBs Affected: share dispatched %", share(SD.multi, S.multi)),
+    row("Stuck on Initializing: tickets", S.total), row("Stuck on Initializing: dispatched", SD.total), row("Stuck on Initializing: share dispatched %", share(SD.total, S.total)),
+    row("All TV tickets", R.tickets), row("All TV tickets: dispatched", R.dispatched), row("All TV tickets: share dispatched %", share(R.dispatched, R.tickets))
+  ], "Dispatched means a work order was created: the dispatch flag in the October and November exports, the work order entry in the ticket log for July to September."));
+  out.push(tableSec("technician", "Technician visits on dispatched Stuck tickets", mcols("Measure", "count"), [row("Visits with a determination", R.tech.n), row("TELUS caused", R.tech.telus), row("Non-TELUS caused", R.tech.nonTelus), ...R.tech.fix.map(([n, v]) => row(`Fix: ${n}`, v))], "Fix classified by the first action named in the technician's fix line; indicative."));
+  out.push(tableSec("outcome", "How the ticket ended (share of Stuck tickets, %)", mcols("Outcome", "%"), [...R.outcome.map((o) => row(o.name, share(o.v, S.total))), row("All STBs Affected: reboot or power cycle, no dispatch or swap", share(R.outcome[0].all, S.all)), row("One STB Affected: reboot or power cycle, no dispatch or swap", share(R.outcome[0].one, S.one))], "Keyword-matched from the agent's own text and the resolution text; indicative."));
+  out.push(tableSec("themes", "Named in the agent or resolution text (share of Stuck tickets, %)", mcols("Theme", "%"), R.themes.map((t) => row(t.name, share(t.v, S.total))), "A ticket can match more than one theme."));
+  out.push(tableSec("closure-codes", "Closure codes, tickets not dispatched", mcols("Resolution 1 › 2 › 3", "count"), R.resCodes.map(([n, v]) => row(n.replace("(none) › - › -", "No closure code"), v))));
+  out.push(tableSec("repeat", "Repeat tickets by customer, Sep to Nov 2026", [col("name", "Measure"), col("sep", "Sep 2026"), col("oct", "Oct 2026"), col("nov", "Nov 2026")], [
+    { name: "Stuck tickets", sep: P.n[0], oct: P.n[1], nov: P.n[2] },
+    { name: "Preceded by a Stuck ticket within 30 days", sep: P.prev30[0], oct: P.prev30[1], nov: P.prev30[2] },
+    { name: "Preceded by a Stuck ticket within 30 days, %", sep: round((P.prev30[0] / P.n[0]) * 100, 1), oct: round((P.prev30[1] / P.n[1]) * 100, 1), nov: round((P.prev30[2] / P.n[2]) * 100, 1) },
+    { name: "Preceded by a Stuck ticket within 7 days", sep: P.prev7[0], oct: P.prev7[1], nov: P.prev7[2] },
+    { name: "Preceded by any TV ticket within 30 days", sep: P.prevAnyTV30[0], oct: P.prevAnyTV30[1], nov: P.prevAnyTV30[2] },
+    { name: "Dispatched tickets followed by another Stuck ticket within 30 days, %", sep: round((P.next30disp[0] / P.baseDisp[0]) * 100, 1), oct: round((P.next30disp[1] / P.baseDisp[1]) * 100, 1), nov: null },
+    { name: "Remote tickets followed by another Stuck ticket within 30 days, %", sep: round((P.next30nodisp[0] / P.baseNoDisp[0]) * 100, 1), oct: round((P.next30nodisp[1] / P.baseNoDisp[1]) * 100, 1), nov: null }
+  ], `${fmtNum(P.tickets)} Stuck tickets from ${fmtNum(P.customers)} customers; ${fmtNum(P.customers - P.dist[0])} customers have two or more and hold ${fmtNum(P.ticketsFromRepeat)} of the tickets. September has a short look-back; July and August exports have no customer identifier.`));
+  out.push(tableSec("repeat-gaps", "Days between a customer's Stuck tickets, Sep to Nov 2026", [col("name", "Interval"), col("count", "Repeat intervals", "count")], P.gaps.map(([name, count]) => ({ name, count }))));
+  out.push(tableSec("calls", "Initializing calls in the classified call sample", mcols("Measure"), [row("Initializing calls", C.n), row("Classified TV calls", C.pool), row("Share of classified TV calls %", share(C.n, C.pool)), row("Resolved", C.status.Resolved), row("Partially resolved", C.status["Partially Resolved"]), row("Unresolved", C.status.Unresolved)], "Only a sample of calls is classified and the sample grows over the period: shares of classified calls, never call volume."));
+  out.push(tableSec("call-symptoms", "Symptoms the customer describes (initializing calls, Jul to Nov 2026)", [col("name", "Symptom"), col("calls", "Calls", "count"), col("share", "Share", "%")], C.symptoms.map(([name, v]) => ({ name, calls: sum(v), share: round((sum(v) / cN) * 100, 0) })), `${fmtNum(cN)} calls; a call can describe more than one symptom.`));
+  out.push(tableSec("call-actions", "What the agent did (initializing calls, Jul to Nov 2026)", [col("name", "Action"), col("calls", "Calls", "count"), col("share", "Share", "%")], C.actions.map(([name, v]) => ({ name, calls: sum(v), share: round((sum(v) / cN) * 100, 0) }))));
+  out.push(textSec("repeat-callers", "Repeat callers", [`${fmtNum(C.repeat.recurLanguage)} of ${fmtNum(cN)} initializing calls (${round((C.repeat.recurLanguage / cN) * 100, 0)}%) say the problem keeps coming back or that the customer called before. By customer identifier, ${C.repeat.twoPlus} of ${fmtNum(C.repeat.customers)} customers has two initializing calls in the sample and ${C.repeat.otherTv30} have another classified TV call within 30 days. The call sample is too thin to count repeat callers by customer; the ticket-based repeat rate is the measure to use.`]));
+  out.push(tableSec("causes", `Root cause: where it stands on ${R.asOf}`, [col("name", "Hypothesis"), col("status", "Status"), col("evidence", "Evidence"), col("next", "Next")], X.causes));
+  out.push(tableSec("timeline", "Timeline", [col("when", "When"), col("what", "What happened")], X.timeline.map(([when, what]) => ({ when, what }))));
+  out.push(tableSec("actions", "What is being done", [col("name", "Action"), col("status", "Status"), col("owner", "Owner"), col("when", "When"), col("detail", "Detail")], X.actions));
+  out.push(listSec("december-test", "Reading the December holdback: what this review suggests", X.dec.map((s) => ({ title: s.t, body: s.d }))));
+  out.push(textSec("footer", "Sources and method", [
+    "Tickets by month: Churn Measurement 2026 workbook, TV Looker Ticket Categories tab (Look 2154), the three Category 3 rows under Optik TV (Legacy) › STB No Boot › Stuck on Initializing. Dispatches, notes, closure codes and repeats: the weekly TV note exports, 1 July to 30 November 2026 (the October export ends on the 30th). Calls: CPR Data connector, Call transcript summary datasource, TV product.",
+    "Only aggregates are kept; no customer details are retained. Free text is keyword-matched, so shares are indicative. Context comes from the archived TV Review, the STB No Boot interlocks, and the T3200M CloudCheck Agent Holdback plan of 17 November 2026; the main firmware nights may start on 3 December instead of 7 December."
+  ]));
+  return out;
+}
+
 // ---- list_pages / get_page ----
 const PAGE_SCOPE = {
   "All|overview": `Overview home page, All scope: KPI cards, Health Read, scorecard, recurring issues, initiatives by pillar, initiative timeline`,
@@ -1275,10 +1330,11 @@ const PAGE_SCOPE = {
   "TV|cross": `TV cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × agent/technician notes × customer verbatims × call reasons`,
   "TV|review": `TV review · Aug – Oct 2026 (agent exports to ${TV_REVIEW.asOf}) · TV performance, STB No Boot › Stuck on Initializing against its baseline with the All STBs / One STB split, root causes and the fixes in flight`,
   "TV|octreview": `TV October review · dashboard KPIs to Oct 2026, agent and technician notes to ${OCT_REVIEW.asOf} · TV as a whole, Mediaroom vs OPUS, focus on video quality and STB No Boot`,
+  "TV|soireview": `Stuck on Initializing review · ${SOI_REVIEW.period} · Looker to Nov 2026, ticket exports and calls to ${SOI_REVIEW.asOf} · all three Category 3 rows: tickets, dispatches, notes, repeat tickets, calls, root cause and the December holdback test`,
   "SHS|overview": "SHS: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
   "SH+|overview": "SH+: calls, tickets, repairs/dispatches, base"
 };
-const FIXED_WINDOW = new Set(["notes", "calls", "sentiment", "cross", "review", "octreview", "ffps", "governance", "rbd"]);
+const FIXED_WINDOW = new Set(["notes", "calls", "sentiment", "cross", "review", "octreview", "soireview", "ffps", "governance", "rbd"]);
 function buildPage(product, id, a, b) {
   switch (id) {
     case "overview": return product === "All" ? homePage(a, b) : overviewPage(product, a, b);
@@ -1290,6 +1346,7 @@ function buildPage(product, id, a, b) {
     case "cross": return crossPage(product);
     case "review": return product === "TV" ? tvReviewPage() : reviewPage();
     case "octreview": return tvOctReviewPage();
+    case "soireview": return tvSoiReviewPage();
     case "selfserve": return selfServePage(a, b);
     case "ffps": return ffpsPage();
     case "governance": return governancePage();
@@ -1305,7 +1362,7 @@ function pageEntry(p, a, b) {
   return { id: p.id, label: PAGE_LABEL[p.id], product: p.product, nav: p.nav, url: pageUrl(p.product, p.id), groups, sections: sections.map((s) => ({ id: s.id, title: s.title, kind: s.kind, display: s.display, groupId: s.groupId })) };
 }
 const PAGE_TOOLS = [
-  { name: "list_pages", description: "The dashboard's navigation as data: every page per product (executive, overview, platforms, notes, sentiment, cross, review, octreview, selfserve, ffps) with its URL and the ordered list of sections get_page returns. Pass product to narrow.", inputSchema: { type: "object", properties: { product: { type: "string", enum: SCOPES } } } },
+  { name: "list_pages", description: "The dashboard's navigation as data: every page per product (executive, overview, platforms, notes, sentiment, cross, review, octreview, soireview, selfserve, ffps) with its URL and the ordered list of sections get_page returns. Pass product to narrow.", inputSchema: { type: "object", properties: { product: { type: "string", enum: SCOPES } } } },
   { name: "get_page", description: "Everything a dashboard page shows, in page order, as typed sections: cards (KPI cards with MoM/YoY and a favourable/unfavourable read), series (charts: months + series), table (columns + rows), text (narratives, with the page's own read where it has one) and list (bullets, movers, recommendations). from/to follow get_kpi_series month rules; `to` is also the month the cards and Health Read are evaluated at. Pages built from a fixed analysis window (notes, sentiment, cross, review, ffps) ignore from/to.", inputSchema: { type: "object", properties: { product: { type: "string", enum: SCOPES }, page: { type: "string", enum: [...new Set(PAGES.map((p) => p.id))] }, from: { type: "string", description: 'First month, e.g. "Jan 2026" (default Jan 2025)' }, to: { type: "string", description: 'Last month, e.g. "Sep 2026" (default latest)' } }, required: ["product", "page"] } }
 ];
 const PAGE_TOOL_NAMES = PAGE_TOOLS.map((t) => t.name);
