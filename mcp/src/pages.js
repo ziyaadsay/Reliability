@@ -59,7 +59,6 @@ const PAGES = [
   { product: "TV", id: "calls", nav: "TV › Call Analysis" },
   { product: "TV", id: "sentiment", nav: "TV › Customer Sentiment Analysis" },
   { product: "TV", id: "cross", nav: "TV › Cross Analysis" },
-  { product: "TV", id: "octreview", nav: "TV › Oct Review" },
   { product: "TV", id: "soireview", nav: "TV › Stuck on Initializing Review" },
   { product: "SHS", id: "overview", nav: "SHS" },
   { product: "SH+", id: "overview", nav: "SH+" },
@@ -68,7 +67,8 @@ const PAGES = [
   { product: "All", id: "rbd", nav: "Reliability by Design" },
   { product: "All", id: "governance", nav: "Reliability Program Governance" },
   { product: "HSIA", id: "review", nav: "Archive › HSIA Review" },
-  { product: "TV", id: "review", nav: "Archive › TV Review (Stuck on Initializing)" }
+  { product: "TV", id: "review", nav: "Archive › TV Review (Stuck on Initializing)" },
+  { product: "TV", id: "octreview", nav: "Archive › TV Oct Review" }
 ];
 const pageUrl = (product, id) => `${DASHBOARD_URL}#${encodeURIComponent(PAGE_HASH[`${product}|${id}`])}`;
 

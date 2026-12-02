@@ -155,7 +155,7 @@ const DATA = {
   },
   ticketRate: {
     HSIA: [1.99,1.93,2.22,2.27,2.29,2.26,2.43,2.43,2.30,2.36,2.42,2.38,2.43,2.13,2.22,2.42,2.50,2.61,2.59,2.70,2.63,2.56,2.61],
-    TV:   [3.21,3.18,3.5,3.55,3.53,3.1,3.13,3.02,2.94,3.58,3.55,3.33,3.38,2.88,2.84,3.02,2.7,2.84,2.76,2.92,3.34,3.38,3.27],
+    TV:   [3.21,3.18,3.5,3.55,3.53,3.1,3.13,3.02,2.94,3.58,3.55,3.33,3.38,2.88,2.84,3.02,2.7,2.84,2.76,2.92,3.34,3.38,3.15],
     SHS:  [3.95,3.94,4.82,5.07,4.97,4.76,5.45,5.41,5.28,5.24,4.74,4.86,4.68,4.11,4.30,3.89,3.78,4.12,4.29,4.08,4.01,3.94,3.36],
     "SH+": [null,null,null,null,null,null,2.86,2.63,2.28,2.27,2.05,2.30,2.69,3.31,3.31,2.79,2.33,3.13,2.75,2.11,1.74,2.00,null]
   },
@@ -167,7 +167,7 @@ const DATA = {
   },
   repairRate: {
     HSIA: [0.59,0.55,0.59,0.59,0.66,0.67,0.75,0.78,0.78,0.86,0.78,0.79,0.76,0.70,0.80,0.82,0.86,0.76,0.83,0.78,0.82,0.81,0.73],
-    TV:   [0.18,0.15,0.19,0.17,0.15,0.13,0.13,0.13,0.13,0.16,0.15,0.14,0.16,0.15,0.17,0.17,0.16,0.12,0.13,0.12,0.14,0.16,0.15],
+    TV:   [0.18,0.15,0.19,0.17,0.15,0.13,0.13,0.13,0.13,0.16,0.15,0.14,0.16,0.15,0.17,0.17,0.16,0.12,0.13,0.12,0.14,0.16,0.14],
     SHS:  [0.52,0.45,0.48,0.48,0.50,0.46,0.52,0.48,0.50,0.56,0.51,0.52,0.56,0.61,0.52,0.53,0.54,0.41,0.41,0.39,0.42,0.43,0.40],
     "SH+": [null,null,null,null,null,null,0.041,0.070,0.074,0.125,0.122,0.125,0.156,0.132,0.202,0.236,0.198,0.138,0.163,0.094,0.112,0.084,null]
   },
@@ -185,7 +185,7 @@ const DATA = {
   },
   subBase: {
     HSIA: [2046644,2047269,2052340,2052450,2053936,2058921,2059746,2065127,2073529,2073225,2073375,2074903,2067593,2069648,2073167,2071920,2072971,2075052,2074591,2077010,2080642,2082008,2081809],
-    TV:   [1205452,1201529,1199443,1196987,1196062,1194035,1191503,1189366,1187756,1188117,1188298,1186983,1184435,1182482,1180294,1178353,1175469,1172778,1169649,1165379,1161960,1158517,1109772],
+    TV:   [1205452,1201529,1199443,1196987,1196062,1194035,1191503,1189366,1187756,1188117,1188298,1186983,1184435,1182482,1180294,1178353,1175469,1172778,1169649,1165379,1161960,1158517,1153948],
     SHS:  [890445,891993,896592,901871,906328,909317,909257,907488,908288,911221,913204,915714,917354,917870,919034,919511,921166,922159,924471,925508,926318,926347,925856],
     "SH+": [9600,10405,12336,15964,19878,21813,24524,27000,28302,29593,33619,36816,34667,35736,40608,43215,45994,49289,54000,57531,60876,63196,null]
   },
@@ -899,20 +899,20 @@ const TV_PLATFORMS = [
     id: "legacy", name: "Optik TV Legacy", sub: "Mediaroom",
     tickets: [28724,28040,30652,30984,31535,26336,26637,24474,22010,26284,25560,24547,26833,23176,23159,23715,20858,20917,21489,22122,24775,25441,23603],
     repairs: [2023,1643,2137,1925,1722,1495,1521,1487,1480,1777,1685,1586,1581,1418,1590,1663,1605,1105,1263,1240,1468,1457,null],
-    base: [877573,867858,858767,850265,842199,834348,823476,813912,806087,798957,789090,778873,770803,765185,758690,750717,738234,727030,717565,707751,678167,664799,null],
+    base: [877573,867858,858767,850265,842199,834348,823476,813912,806087,798957,789090,778873,770803,765185,758690,750717,738234,727030,717565,707751,678167,664799,654348],
     swaps2026: [null,null,null,null,null,null,null,null,null,null,null,null,2003,1686,1764,1443,1178,977,698,2068,1982,2232,null]
   },
   {
     id: "opus", name: "TV Evolution", sub: "OPUS",
     tickets: [9480,9810,10722,10734,10003,10097,10007,10731,12168,15164,15504,13886,12128,9920,9441,10894,9879,11257,9867,10678,12760,12501,11565],
     repairs: [105,104,113,78,80,69,69,73,89,110,94,88,307,310,329,330,336,307,309,305,390,353,null],
-    base: [320847,326151,333102,338402,345329,350171,359165,367025,372162,379770,388243,396919,402912,407233,411592,415896,420596,423901,436417,442630,453664,469398,null],
+    base: [320847,326151,333102,338402,345329,350171,359165,367025,372162,379770,388243,396919,402912,407233,411592,415896,420596,423901,436417,442630,453664,469398,479949],
     swaps2026: [null,null,null,null,null,null,null,null,null,null,null,null,1352,1141,1080,954,701,727,231,733,948,1285,null]
   }
 ];
 // Mixed usage: customers provisioned on both Mediaroom and TTV+ (same source as the
 // platform bases); subscriber count only for now.
-const TV_MIXED = { id: "mixed", name: "Mixed usage", sub: "MR + TTV+", base: [7032,7520,7574,8320,8534,9516,8862,8429,9507,9390,10965,11191,10720,10064,10012,11740,16639,21847,15667,14998,30129,24320,null] };
+const TV_MIXED = { id: "mixed", name: "Mixed usage", sub: "MR + TTV+", base: [7032,7520,7574,8320,8534,9516,8862,8429,9507,9390,10965,11191,10720,10064,10012,11740,16639,21847,15667,14998,30129,24320,19651] };
 // Pik TV (minor product line): tickets only, from the TV Looker Ticket Categories tab (Product = Pik TV). Included in the
 // TV ticket volume and rate (the KPI tab total is Optik TV (Legacy) + TV Evolution + Pik TV); its base is not in the rate
 // denominator and it is left out of every analysis section.
@@ -2964,12 +2964,12 @@ const INIT_FILTER_KEYS = ["theme", "status", "timeline", "prime"];
 
 // TV sub-pages (nested under TV in the nav, collapsed by default)
 // Sub-menu pages nested under a product in the left nav (collapsed by default)
-const CHILD_PAGES = { home: ["execsummary"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiaoctreview"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvoctreview", "tvsoireview"] };
+const CHILD_PAGES = { home: ["execsummary"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch", "hsiaoctreview", "tvoctreview"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvsoireview"] };
 const CHILD_LABEL = {
   execsummary: "Executive Summary",
   shplustickets: "Notes Analysis",
-  hsiaoctreview: "Oct Review", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
-  tvplatforms: "By Platform", tvtickets: "Notes Analysis", tvcalls: "Call Analysis", tvsentiment: "Customer Sentiment Analysis", tvcross: "Cross Analysis", tvbrief: "TV Review (Sep 2026)", tvoctreview: "Oct Review", tvsoireview: "Stuck on Initializing Review"
+  hsiaoctreview: "HSIA Oct Review", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
+  tvplatforms: "By Platform", tvtickets: "Notes Analysis", tvcalls: "Call Analysis", tvsentiment: "Customer Sentiment Analysis", tvcross: "Cross Analysis", tvbrief: "TV Review (Sep 2026)", tvoctreview: "TV Oct Review", tvsoireview: "Stuck on Initializing Review"
 };
 const CHILD_PARENT = Object.fromEntries(Object.entries(CHILD_PAGES).flatMap(([parent, ids]) => ids.map((id) => [id, parent])));
 const PARENT_LABEL = { home: "Overview", archive: "Archive", hsiaarch: "HSIA · Architecture" };
@@ -2978,7 +2978,9 @@ const ARCHITECTURE_URL = "https://claude.ai/artifact/A1ZcUPDQ119QdFpa36edPX?sk=w
 const ARCHIVE_ITEMS = [
   { id: "hsiabrief", date: "3 Nov 2026", title: "HSIA Review", period: "Q3 2026 (data to Sep 2026)", desc: "Why HSIA tickets rose year over year in Jan to Sep 2026, read against the latest quarter, agent and technician notes, customer sentiment, and the initiatives in flight. Final; not updated after the September data." },
   { id: "hsiaarch", date: "19 Nov 2026", title: "HSIA Architecture", period: "Snapshot of 6 Nov 2026", desc: "The HSIA Reliability Ecosystem North Star layered architecture: five layers, each rated and tied to a reliability pillar, with the North Star goals, TELUS enablers and the supporting use-case deck. Final; not updated after the 6 Nov snapshot." },
-  { id: "tvbrief", date: "9 Nov 2026", title: "TV Review (Stuck on Initializing)", period: "Aug to Oct 2026 (agent exports to 30 Oct 2026)", desc: "STB No Boot › Stuck on Initializing against its baseline with the All STBs / One STB split, root causes and the fixes in flight. Final; superseded by the Oct Review." }
+  { id: "tvbrief", date: "9 Nov 2026", title: "TV Review (Stuck on Initializing)", period: "Aug to Oct 2026 (agent exports to 30 Oct 2026)", desc: "STB No Boot › Stuck on Initializing against its baseline with the All STBs / One STB split, root causes and the fixes in flight. Final; superseded by the Oct Review." },
+  { id: "hsiaoctreview", date: "2 Dec 2026", title: "HSIA Oct Review", period: "October 2026 (KPIs to Oct 2026)", desc: "HSIA in October: calls, tickets, repairs and the deact rate for HSIA overall and for HSIA West, TQ ILEC and PFE separately, with the growth of slow speeds in tickets, and the Present deck. Final; not updated after the October data." },
+  { id: "tvoctreview", date: "2 Dec 2026", title: "TV Oct Review", period: "October 2026 (agent exports to 30 Oct 2026)", desc: "TV in October: calls, tickets, repairs and churn for TV as a whole and for Mediaroom against OPUS, with the focus on video quality, and the Present deck. Final; not updated after the October data." }
 ];
 
 // Initiatives covering a recurring-issue group, product-scoped
@@ -3411,14 +3413,12 @@ export default function ReliabilityScorecards() {
     { id: "hsiacalls", label: "Call Analysis", icon: "calls", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiasentiment", label: "Customer Sentiment Analysis", icon: "sentiment", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiacross", label: "Cross Analysis", icon: "cross", color: colors.HSIA, child: true, parent: "HSIA" },
-    { id: "hsiaoctreview", label: "Oct Review", icon: "brief", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "TV", label: "TV", icon: "tv", color: colors.TV },
     { id: "tvplatforms", label: "By Platform", icon: "tv", color: colors.TV, child: true, parent: "TV" },
     { id: "tvtickets", label: "Notes Analysis", icon: "notes", color: colors.TV, child: true, parent: "TV" },
     { id: "tvcalls", label: "Call Analysis", icon: "calls", color: colors.TV, child: true, parent: "TV" },
     { id: "tvsentiment", label: "Customer Sentiment Analysis", icon: "sentiment", color: colors.TV, child: true, parent: "TV" },
     { id: "tvcross", label: "Cross Analysis", icon: "cross", color: colors.TV, child: true, parent: "TV" },
-    { id: "tvoctreview", label: "Oct Review", icon: "brief", color: colors.TV, child: true, parent: "TV" },
     { id: "tvsoireview", label: "Stuck on Initializing Review", icon: "brief", color: colors.TV, child: true, parent: "TV" },
     { id: "SHS", label: "SHS", icon: "shs", color: colors.SHS },
     { id: "SH+", label: "SH+", icon: "shplus", color: colors["SH+"] },
@@ -9064,7 +9064,7 @@ export default function ReliabilityScorecards() {
       const M3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const prep = o.years ? [
         { name: "2025", color: o.c25, v: ks.map((k) => series[0].vals[k]) },
-        { name: "2026", color: series[0].color, v: ks.map((k) => series[0].vals[12 + k]) }
+        { name: "2026", color: series[0].color, v: ks.map((k) => (12 + k <= iOct ? series[0].vals[12 + k] : null)) }
       ] : series.map((sr) => ({ ...sr, v: ks.map((k) => {
         const x = sr.vals[k]; if (x == null) return null;
         if (o.index != null) { const bs = sr.vals[o.index]; return bs ? (x / bs) * 100 : null; }
@@ -10663,7 +10663,7 @@ export default function ReliabilityScorecards() {
                       : page === "SH+" || (page === "home" && scope === "SH+")
                   ? "SH+: calls, tickets, repairs/dispatches, base"
                   : `${page === "home" ? (scope === "All" ? "All products" : scope) : page}: calls, tickets, repairs/dispatches, churn, base, initiatives${page === "HSIA" || (page === "home" && scope === "HSIA") ? " · Includes HSIA West & TQ ILEC - HSIA" : ""}`}</span>
-            {!ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>{CHILD_PARENT[page] === "archive" || page === "archive" ? "Archived" : "Reviewing"}</b> · {page === "hsiabrief" ? `final, data to ${HSIA_REVIEW_LATEST}` : page === "tvbrief" ? `final, dashboard KPIs to ${TV_REVIEW_LATEST}` : page === "archive" ? "not refreshed monthly" : latestLabel}</span>}
+            {!ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>{CHILD_PARENT[page] === "archive" || page === "archive" ? "Archived" : "Reviewing"}</b> · {page === "hsiabrief" ? `final, data to ${HSIA_REVIEW_LATEST}` : page === "tvbrief" ? `final, dashboard KPIs to ${TV_REVIEW_LATEST}` : page === "hsiaoctreview" || page === "tvoctreview" ? "final, data to Oct 2026" : page === "archive" ? "not refreshed monthly" : latestLabel}</span>}
             {page !== "archive" && CHILD_PARENT[page] !== "archive" && !ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>Operational thru</b> · {MONTHS[MONTHS.length - 1]} (churn: {CHURN_THRU})</span>}
           </div>}
           {(page === "governance" || page === "rbd") && <div style={{ borderBottom: `1px solid ${T.border}`, marginBottom: 6 }} />}
