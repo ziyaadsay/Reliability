@@ -175,7 +175,7 @@ function callTool(name, args = {}) {
     }
     case "get_health_commentary": {
       requireProduct(args.product, ["HSIA", "TV", "SHS", "SH+"]);
-      const items = HEALTH_COMMENTARY[args.product] || [];
+      const items = healthItems(args.product);
       // "@" marks a lead (context) bullet in the dashboard source; theme entries carry
       // root causes and initiative names, which are resolved against the register here.
       const bullets = items.filter((x) => typeof x === "string").map((x) => x.replace(/^@/, ""));
