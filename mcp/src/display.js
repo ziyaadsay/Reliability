@@ -114,7 +114,7 @@ const NOTES_GROUPS = (product) => ({ 1: "Top issues by agent categorisation", 2:
 const SENTIMENT_GROUPS = { HSIA: { 1: "Perceived reliability", 2: "What drives a poor reliability rating", 3: "Performance against importance", 4: "Experience in the past month, resolution and switching", 5: "Verbatim sentiment and themes", 6: "Issue descriptions and digital support", 7: "What customers said", 8: "Recommendations" }, TV: { 1: "Verbatim sentiment", 2: "Themes in customer verbatims", 3: "TV issues customers describe", 4: "Digital support (chatbot) verbatims", 5: "Recommendations" } };
 const CALLS_GROUPS = { 1: "Why customers call: call reasons", 2: "Issues named in the calls", 3: "How the calls ended", 4: "How to read this with the other analyses" };
 const CROSS_GROUPS = { 1: "Signal alignment matrix", 2: "Consolidated rising and falling drivers", 3: "Prioritised recommendations" };
-const PLATFORM_GROUPS = { 1: "Subscriber base", 2: "Tickets", 3: "Repairs / Dispatches", 4: "Repair swaps", 5: "Mixed usage" };
+const PLATFORM_GROUPS = { 1: "Subscriber base", 2: "Tickets", 3: "Repairs / Dispatches", 4: "Repair swaps", 5: "Mixed usage", 6: "Viewing and playback quality" };
 const SELFSERVE_GROUPS = { 1: "Resolved sessions vs target", 2: "Resolution rates", 3: "Customer experience", 4: "Churn impact" };
 const RBD_GROUPS = { 1: "Weekly calendar and topics", 2: "Action item register", 3: "Meeting notes" };
 const GOV_GROUPS = { 1: "Weekly calendar", 2: "Takeaways by category", 3: "All takeaways", 4: "Topics backlog" };
