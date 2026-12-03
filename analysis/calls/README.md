@@ -34,3 +34,12 @@ count and to the status total, and that the unresolved reasons add up to the Unr
 
 HSIA is the `Internet` product (wireless home internet, `wHSIA`, is excluded). The issue keywords and their
 groups are in `ISSUES` in the generator; a call can match more than one keyword.
+
+## Unclassified rows are not a bigger sample
+
+Checked 3 Dec 2026. The rows with no `Product` / `Issue` are mostly repeated copies of the same summaries, each copy
+with its own `Uuid`: in October, 231,500 unclassified rows held 6,061 distinct `Call Summary` texts (11,956 distinct
+across all 238,995 rows), and many of those are mobility calls, transfers or very short calls. Searching the
+unclassified text for an issue adds almost nothing: "slow" matched 217 unclassified October rows but only 6 distinct
+summaries, most of them copies of classified calls. If the unclassified rows are ever used, count distinct
+`Call Summary`, never `Uuid`. A larger sample has to come from the data owner classifying more calls.

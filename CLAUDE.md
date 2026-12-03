@@ -177,8 +177,10 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   does not follow the date filter and has no MoM or YoY; playback metrics exist for OPUS only and reboots for Mediaroom only, so the platforms are not compared on one
   scale. Refresh with the queries in `analysis/tv/usage/README.md`, update `tv_usage_raw.json` and run `gen_tv_usage_block.py --write` (save each month's pull if a
   monthly series is wanted).
-- The call summaries carry the raw `Call Summary` and `Agent Actions` text on every row, but only about 350 to 400 calls a day (about 3% of October rows) are
-  classified with a Product, Issue and Sub Theme. Call Analysis uses the classified rows only.
+- The call summaries have far more rows than classified calls, but the unclassified rows are mostly repeated copies: in October, 231,500 unclassified rows held only
+  6,061 distinct `Call Summary` texts (about 38 copies each, each with its own `Uuid`), many of them mobility, transfers or very short calls, and some repeat calls that
+  are classified. A text search of the unclassified summaries therefore adds almost no sample (October "slow": 6 distinct summaries beyond the classified calls). Do not
+  count unclassified rows as calls; if they are ever used, count distinct `Call Summary`, not `Uuid`. Call Analysis uses the classified rows only.
 - The menu has a divider above Friction Free Program (`divider: true` on `ffps` in `navItems`) as well as above Archive.
 - Month charts (`LineChart`, `ComboChart`, `StackedBarChart` in `site/App.jsx`) have a "2025 vs 2026" year overlay toggle, off by default: current year solid and previous year dashed
   (lighter bars for combo and stacked charts) on a Jan to Dec axis. It is shown only when both years share at least three months of data; `sliceR` returns the sliced series with `.full` (the whole series) so the
