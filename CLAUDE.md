@@ -56,7 +56,7 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   tickets from the Churn Measurement 2026 workbook's "HSIA Recategorization Looker" tab, "HSIA PFE" block
   (Look 2188) Grand Total (equal to the KPI tab PFE column), repairs from the "Looker Repairs (Kam/Jason's new view)" tab (HS PFE row, WOID complete month), and base and
   churn from the PFE column of each month on the "Reliability/Deact KPIs" tab. Refresh it with the monthly KPI update; PFE rates are
-  volume over the PFE base per 100.
+  volume over the PFE base per 100. The Nov 2026 PFE base (54,474) is the "PFE - HSIA" Subscribers row (Nov-2026) of the TS Calls Offered by Product workbook's "Actuals - Calls Offered" tab, because the KPI tab's PFE column has no November base yet (Oct matches the KPI tab, 54,593); the Nov ticket and repair rates (2.90, 0.51) are over it. Prefer the KPI tab figure once it lands.
 - TV scope: the TV ticket volume and rate (KPI tab) are Optik TV (Legacy) + TV Evolution + Pik TV, and TV calls
   offered/answered are IPTV West + TV+ (OPUS) + PIK + PFE - IPTV + TQ ILEC - IPTV (TS Calls Offered by Product,
   Actuals tabs). Pik TV (`TV_PIK`) is a minor line: it is in the volumes and rates and shown on By Platform for
