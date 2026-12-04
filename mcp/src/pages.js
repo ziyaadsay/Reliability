@@ -799,6 +799,11 @@ function rbdPage() {
     [...acts].sort((a, b) => b.d.localeCompare(a.d)).map((a) => ({ date: a.d, topic: a.topic, action: a.a, owner: a.o || (a.p ? `${a.p} (presenter)` : ""), due: a.due || "" })), "Completion is not tracked in the source notes."));
   S.push(tableSec("s03-notes", "03 · Meeting notes by topic (latest first)", [col("date", "Meeting"), col("topic", "Topic"), col("notes", "Notes")],
     [...topics].sort((a, b) => b.d.localeCompare(a.d)).map((t) => ({ date: t.d, topic: t.n, notes: t.notes.map(([, x]) => x).join(" | ") }))));
+  const meetOf = {};
+  RBD.meetings.forEach((m) => m.t.forEach((t) => { const k = ((t.j || "").match(/RBD-\d+/) || [])[0]; if (k) (meetOf[k] = meetOf[k] || []).push(m.d); }));
+  S.push(tableSec("s04-approvals", "04 · Approvals tracker (RbD Tracking sheet, every JIRA, newest first)", [col("jira", "JIRA"), col("topic", "Topic"), col("product", "Product"), col("type", "Launch type"), col("status", "Current approval status"), col("lastUpdate", "Last dated note"), col("meetings2026", "2026 meetings"), col("history", "History (newest first)")],
+    RBD_TRACKER.map((x) => ({ jira: x.j, topic: x.n, product: x.pr, type: x.ty, status: x.s, lastUpdate: x.notes.map((n) => n.d).filter(Boolean).sort().pop() || "", meetings2026: (meetOf[x.j] || []).sort().reverse().join(", "), history: x.notes.map((n) => `${n.d ? n.d + " - " : ""}${n.t}`).join(" | ") })),
+    `All ${RBD_TRACKER.length} JIRA items in the RbD Tracking Google Sheet (all years), with the 2026 meetings that reviewed each one. The dashboard's Approvals log has search and filters over the same rows.`));
   return S;
 }
 
