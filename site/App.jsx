@@ -835,9 +835,9 @@ const HSIA_WEST = {
   repairCopper: [2417,2133,2476,2612,3024,3088,3588,3513,3353,3380,2878,2489,2739,2467,2784,2910,3117,2949,3271,2990,2992,2642,2083],
   repairFibre: [9013,8458,8876,8782,9675,9824,10836,11485,11774,13240,12173,12434,12044,10718,12273,12860,13140,11298,12246,11584,12332,12277,11461],
   repairVolume: [11430,10591,11352,11394,12699,12912,14424,14998,15127,16620,15051,14923,14783,13185,15057,15770,16257,14247,15517,14574,15324,14919,13544],
-  repairRate: [0.61,0.56,0.60,0.61,0.67,0.68,0.76,0.79,0.79,0.87,0.79,0.78,0.78,0.69,0.79,0.83,0.85,0.75,0.81,0.76,0.80,0.78,null],
-  ticketRate: [2.07,1.99,2.30,2.34,2.36,2.32,2.48,2.48,2.36,2.39,2.46,2.40,2.43,2.15,2.22,2.43,2.49,2.60,2.56,2.65,2.56,2.46,null],
-  subBase: [1880047,1879997,1884205,1883301,1885097,1889714,1890591,1896338,1904966,1905166,1905168,1910163,1902859,1904760,1908112,1906873,1907916,1910008,1909554,1912016,1915303,1917152,null]
+  repairRate: [0.61,0.56,0.60,0.61,0.67,0.68,0.76,0.79,0.79,0.87,0.79,0.78,0.78,0.69,0.79,0.83,0.85,0.75,0.81,0.76,0.80,0.78,0.71],
+  ticketRate: [2.07,1.99,2.30,2.34,2.36,2.32,2.48,2.48,2.36,2.39,2.46,2.40,2.43,2.15,2.22,2.43,2.49,2.60,2.56,2.65,2.56,2.46,2.44],
+  subBase: [1880047,1879997,1884205,1883301,1885097,1889714,1890591,1896338,1904966,1905166,1905168,1910163,1902859,1904760,1908112,1906873,1907916,1910008,1909554,1912016,1915303,1917152,1917038]
 };
 
 // ---------------------------------------------------------------------------
@@ -1492,14 +1492,15 @@ function LineChart(props) {
   );
 }
 function ComboChart(props) {
-  const { labels, bar, line } = props;
+  const { labels, bar, line, extraLine } = props;
   const [on, setOn] = useState(false);
-  const plan = ovPlan(labels, [bar.data, line.data]);
+  const plan = ovPlan(labels, extraLine ? [bar.data, line.data, extraLine.data] : [bar.data, line.data]);
   let view = props;
   if (plan && on) {
     view = { ...props, labels: plan.labels, tooltipExtra: undefined,
       bar: { ...bar, label: `${bar.label} ${plan.cur}`, data: ovPick(plan, 0, plan.cur) }, bar2: { ...bar, label: `${bar.label} ${plan.prev}`, data: ovPick(plan, 0, plan.prev) },
-      line: { ...line, label: `${line.label} ${plan.cur}`, data: ovPick(plan, 1, plan.cur) }, line2: { ...line, label: `${line.label} ${plan.prev}`, data: ovPick(plan, 1, plan.prev) } };
+      line: { ...line, label: `${line.label} ${plan.cur}`, data: ovPick(plan, 1, plan.cur) }, line2: { ...line, label: `${line.label} ${plan.prev}`, data: ovPick(plan, 1, plan.prev) },
+      ...(extraLine ? { extraLine: { ...extraLine, label: `${extraLine.label} ${plan.cur}`, data: ovPick(plan, 2, plan.cur) }, extraLine2: { ...extraLine, label: `${extraLine.label} ${plan.prev}`, data: ovPick(plan, 2, plan.prev) } } : {}) };
   }
   return (
     <div>
@@ -1635,12 +1636,12 @@ function DeltaText({ d, T, suffix }) {
 
 // Bars (volume, left axis) with a line (rate, right axis) on one chart.
 // bar/line: { label, data, color, fmt }. sharedAxis plots both on the left axis.
-function ComboChartBase({ labels, bar, bar2, line, line2, height = 240, T, tooltipExtra, sharedAxis = false }) {
+function ComboChartBase({ labels, bar, bar2, line, line2, extraLine, extraLine2, height = 240, T, tooltipExtra, sharedAxis = false }) {
   const wrapRef = useRef(null);
   const [hoverI, setHoverI] = useState(null);
   const left = 56, right = sharedAxis ? 24 : 64, top = 16, bottom = 22;
   const plotW = VIEW_W - left - right, plotH = height - top - bottom;
-  const bVals = [...bar.data, ...(bar2 ? bar2.data : [])].filter((v) => v != null), lVals = [...line.data, ...(line2 ? line2.data : [])].filter((v) => v != null);
+  const bVals = [...bar.data, ...(bar2 ? bar2.data : [])].filter((v) => v != null), lVals = [...line.data, ...(line2 ? line2.data : []), ...(extraLine ? extraLine.data : []), ...(extraLine2 ? extraLine2.data : [])].filter((v) => v != null);
   const bMax0 = bVals.length ? niceCeil(Math.max(...bVals) * 1.15) : 1;
   const lMax0 = lVals.length ? niceCeil(Math.max(...lVals) * 1.15) : 1;
   const bMax = sharedAxis ? Math.max(bMax0, lMax0) : bMax0;
@@ -1703,6 +1704,13 @@ function ComboChartBase({ labels, bar, bar2, line, line2, height = 240, T, toolt
         {line2 && (() => { const pts = line2.data.map((v, i) => (v == null ? null : { x: xCenter(i), y: yLine(v) })).filter(Boolean); return pts.length ? (
           <g><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth="2.5" strokeDasharray="2 4" />
             {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r="2" fill={line.color} stroke={T.surface} strokeWidth="1" />)}</g>) : null; })()}
+        {extraLine2 && (() => { const pts = extraLine2.data.map((v, i) => (v == null ? null : { x: xCenter(i), y: yLine(v) })).filter(Boolean); return pts.length ? (
+          <g><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={extraLine.color} strokeWidth="2.5" strokeDasharray="2 4" />
+            {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r="2" fill={extraLine.color} stroke={T.surface} strokeWidth="1" />)}</g>) : null; })()}
+        {extraLine && (() => { const pts = extraLine.data.map((v, i) => (v == null ? null : { x: xCenter(i), y: yLine(v), v, i })).filter(Boolean); return pts.length ? (
+          <g><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={extraLine.color} strokeWidth="2.5" strokeDasharray="6 3" />
+            {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r="2.5" fill={extraLine.color} stroke={T.surface} strokeWidth="1.5" />)}
+            {pts.map((q) => <text key={q.i} x={q.x} y={q.y + 14} fontSize="9.5" fontWeight="600" fill={extraLine.color} textAnchor="middle">{extraLine.fmt(q.v)}</text>)}</g>) : null; })()}
         {linePts.length > 0 && (
           <g>
             <path d={"M " + linePts.map((p) => `${p.x},${p.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth="2.5" />
@@ -1726,6 +1734,8 @@ function ComboChartBase({ labels, bar, bar2, line, line2, height = 240, T, toolt
           {bar2 && bar2.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: bar.color, opacity: 0.3, display: "inline-block" }} />{bar2.label}: <b>{bar2.fmt(bar2.data[hoverI])}</b></div>}
           {line2 && line2.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: line.color, opacity: 0.5, display: "inline-block" }} />{line2.label}: <b>{line2.fmt(line2.data[hoverI])}</b></div>}
           {line.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: line.color, display: "inline-block" }} />{line.label}: <b>{line.fmt(line.data[hoverI])}</b></div>}
+          {extraLine2 && extraLine2.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: extraLine.color, opacity: 0.5, display: "inline-block" }} />{extraLine2.label}: <b>{extraLine2.fmt(extraLine2.data[hoverI])}</b></div>}
+          {extraLine && extraLine.data[hoverI] != null && <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: extraLine.color, display: "inline-block" }} />{extraLine.label}: <b>{extraLine.fmt(extraLine.data[hoverI])}</b></div>}
           {tooltipExtra && tooltipExtra(hoverI)}
         </div>
       )}
@@ -4388,14 +4398,16 @@ export default function ReliabilityScorecards() {
 
         {sec("Tickets", "tickets",
           <ChartCard title="Tickets — volume (bars) and rate (line, per 100 subs)" T={T} tableOpen={!!openTables["hw-tr"]} onToggleTable={() => toggleTable("hw-tr")}
-            note="HSIA West ticket totals from the HSIA Recategorization Looker tab (HSIA West block, Look 2186) over the HSIA West base. Volume on the left axis, rate on the right.">
+            note="HSIA West ticket totals from the HSIA Recategorization Looker tab (HSIA West block, Look 2186) over the HSIA West base. Volume on the left axis, rates on the right; the dashed line is the HSIA West repair / dispatch rate (HS West copper + fibre, Looker Repairs tab) over the same base.">
             <ComboChart labels={MONTHS} T={T}
               bar={{ label: "Ticket volume", data: HSIA_WEST.ticketVolume, color: col, fmt: fmtBig }}
-              line={{ label: "Ticket rate", data: HSIA_WEST.ticketRate, color: col, fmt: rate2 }} />
-            <Legend items={[{ label: "Ticket volume (bars, left axis)", color: col, bar: true }, { label: "Ticket rate (line, right axis)", color: col }]} T={T} />
+              line={{ label: "Ticket rate", data: HSIA_WEST.ticketRate, color: col, fmt: rate2 }}
+              extraLine={{ label: "Repair / dispatch rate", data: HSIA_WEST.repairRate, color: "#D97706", fmt: rate2 }} />
+            <Legend items={[{ label: "Ticket volume (bars, left axis)", color: col, bar: true }, { label: "Ticket rate (line, right axis)", color: col }, { label: "Repair / dispatch rate per 100 subs (dashed line, right axis)", color: "#D97706" }]} T={T} />
             {openTables["hw-tr"] && <DataTable labels={MONTHS} seriesDefs={[
               { key: "HSIA", label: "Ticket volume", data: HSIA_WEST.ticketVolume, fmt: fmtNum },
-              { key: "HSIA", label: "Ticket rate", data: HSIA_WEST.ticketRate, fmt: rate2 }
+              { key: "HSIA", label: "Ticket rate", data: HSIA_WEST.ticketRate, fmt: rate2 },
+              { key: "HSIA", label: "Repair / dispatch rate", data: HSIA_WEST.repairRate, fmt: rate2 }
             ]} fmt={fmtNum} T={T} />}
           </ChartCard>
         )}
@@ -4415,7 +4427,7 @@ export default function ReliabilityScorecards() {
         )}
 
         {sec("Subscriber base", "base",
-          simple("hw-bs", "Subscriber base", "Subscriber base", HSIA_WEST.subBase, fmtBig, "Month-end HSIA West subscribers (TS Calls Offered by Product workbook, Subscribers block).", fmtNum)
+          simple("hw-bs", "Subscriber base", "Subscriber base", HSIA_WEST.subBase, fmtBig, "Month-end HSIA West subscribers (TS Calls Offered by Product workbook, Subscribers block; November 1,917,038 from its Actuals - Calls Offered tab).", fmtNum)
         )}
       </>
     );

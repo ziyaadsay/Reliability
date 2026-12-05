@@ -75,7 +75,7 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   Offered by Product workbook (calls offered and the HSIA West subscriber base), with tickets from the Churn
   Measurement 2026 workbook's "HSIA Recategorization Looker" tab, "HSIA West" block (Look 2186) Grand Total. Repairs (Jan 2025 on) come from the Churn Measurement 2026
   workbook's "Looker Repairs (Kam/Jason's new view)" tab (Look 2190, repair jobs by WOID complete month): HS WEST COPPER
-  plus HS WEST FIBRE. The same tab has HS QC ILEC and HS PFE rows for later use. The KPI tab reports HSIA West and TQ ILEC together, so the churn card shows
+  plus HS WEST FIBRE. The HSIA West Tickets chart also draws the repair / dispatch rate as a dashed line (`extraLine` on `ComboChart`). The Nov 2026 HSIA West base (1,917,038) is from the "Actuals - Calls Offered" tab Subscribers block of the TS Calls Offered by Product workbook; the Nov ticket and repair rates (2.44, 0.71) are over it. The same tab has HS QC ILEC and HS PFE rows for later use. The KPI tab reports HSIA West and TQ ILEC together, so the churn card shows
   "n/a" until the source splits it.
 - HSIA › TQ ILEC (`hsiatq`, `HsiaTqPage`, `TQ_ILEC`) mirrors the HSIA West page for TQ ILEC high speed: calls
   ("TQ ILEC - HSIA") and base from the TS Calls Offered by Product workbook, tickets from the "HSIA Recategorization
