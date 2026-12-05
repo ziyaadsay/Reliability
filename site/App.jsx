@@ -845,16 +845,24 @@ const HSIA_WEST = {
 // Oct 2026). TS Calls Offered by Product workbook: calls from the Actuals - Calls Offered tab
 // ("TQ ILEC - HSIA"), base from the Actuals - Call Tickets (Normalized) tab's Subscribers block.
 // Tickets: Churn Measurement 2026 workbook, HSIA Recategorization Looker tab, the "HSIA TQ ILEC"
-// block Totals row (all TQ ILEC regions). Repairs: Looker Repairs (Kam/Jason's new view) tab, HS QC ILEC row
+// block (Look 2223, High Speed by exchange carrier) Grand Total (ILEC + CLEC), Jul 2025 onward; Jan to Jun 2025 are not in that look. Repairs: Looker Repairs (Kam/Jason's new view) tab, HS QC ILEC row
 // (Look 2190, WOID complete month), Jan 2025 onward. Churn is not split from HSIA West in the source.
 // ---------------------------------------------------------------------------
 const TQ_ILEC = {
-  callsOffered: [5138,4322,4141,3951,4409,4611,4910,4608,3971,4936,5424,5807,6176,4959,6341,5212,6461,6946,7441,7693,7988,8967,7787],
-  ticketVolume: [1892,2058,2164,2519,2452,2512,3097,2908,2704,3073,3061,3408,3854,3028,3537,3494,4181,4379,4695,4896,5100,5463,null],
-  ticketRate: [1.14,1.23,1.29,1.49,1.45,1.48,1.83,1.72,1.60,1.83,1.82,2.07,2.34,1.84,2.14,2.12,2.53,2.65,2.84,2.97,3.08,3.31,null],
+  callsOffered: [5138,4322,4141,3951,4409,4611,4910,4608,3971,4936,5424,5807,6176,4959,6341,5212,6461,6946,7441,7693,7988,8967,null],
+  ticketVolume: [null,null,null,null,null,null,3466,3309,3157,3696,3775,4456,4833,3815,4545,4614,5407,5800,6303,6130,6105,6552,5805],
+  ticketRate: [null,null,null,null,null,null,2.05,1.96,1.87,2.20,2.24,2.70,2.93,2.31,2.75,2.80,3.28,3.51,3.82,3.72,3.69,3.97,3.52],
   repairVolume: [615,535,606,563,598,655,861,735,660,773,775,857,950,859,1067,913,1101,945,1079,1108,1329,1425,1104],
   repairRate: [0.37,0.32,0.36,0.33,0.35,0.39,0.51,0.44,0.39,0.46,0.46,0.52,0.58,0.52,0.65,0.55,0.67,0.57,0.65,0.67,0.80,0.86,0.67],
   subBase: [166597,167272,168135,169149,168839,169207,169155,168789,168563,168059,168207,164740,164734,164888,165055,165047,165055,165044,165037,164994,165339,164856,164771]
+};
+
+// Archived HSIA Oct Review: TQ ILEC calls, tickets and repairs as published in October (before the Dec 2026 TQ ILEC refresh
+// that moved tickets to the Look 2223 Grand Total and restated repairs). Frozen with the review.
+const TQ_ILEC_OCT_REVIEW = {
+  callsOffered: [5138,4322,4141,3951,4409,4611,4910,4608,3971,4936,5424,5807,6176,4959,6341,5212,6461,6946,7441,7693,7988,8967,null],
+  ticketVolume: [1892,2058,2164,2519,2452,2512,3097,2908,2704,3073,3061,3408,3854,3028,3537,3494,4181,4379,4695,4896,5100,5463,null],
+  repairVolume: [546,464,525,529,546,618,825,698,613,744,729,840,917,804,916,889,1046,917,1045,1072,1297,1402,1094]
 };
 
 // ---------------------------------------------------------------------------
@@ -4482,7 +4490,7 @@ export default function ReliabilityScorecards() {
           </div>
         </div>
         <p style={{ fontSize: 12, color: T.textFaint, margin: "0 2px 0", lineHeight: 1.6 }}>
-          TQ ILEC high speed on its own. Calls: TS Calls Offered by Product workbook, Actuals - Calls Offered tab (TQ ILEC - HSIA field); subscribers from that workbook's Subscribers block. Tickets: Churn Measurement 2026 workbook, HSIA Recategorization Looker tab, the HSIA TQ ILEC block Totals row (all TQ ILEC regions, from the same Looker source as the HSIA scorecard tickets); the rate is those tickets over the TQ ILEC HSIA base, per 100 subscribers. Repairs: Churn Measurement 2026 workbook, Looker Repairs (Kam/Jason's new view) tab, HS QC ILEC row, by WOID complete month (Look 2190). The HSIA scorecard base is HSIA West plus TQ ILEC. Churn is reported for HSIA West and TQ ILEC together on the KPI tab, so it is not shown here.
+          TQ ILEC high speed on its own. Calls: TS Calls Offered by Product workbook, Actuals - Calls Offered tab (TQ ILEC - HSIA field); subscribers from that workbook's Subscribers block. Tickets: Churn Measurement 2026 workbook, HSIA Recategorization Looker tab, the HSIA TQ ILEC block (Look 2223, High Speed by exchange carrier) Grand Total, ILEC and CLEC together, from July 2025 (the look has no earlier months); the rate is those tickets over the TQ ILEC HSIA base, per 100 subscribers. Repairs: Churn Measurement 2026 workbook, Looker Repairs (Kam/Jason's new view) tab, HS QC ILEC row, by WOID complete month (Look 2190). The HSIA scorecard base is HSIA West plus TQ ILEC. Churn is reported for HSIA West and TQ ILEC together on the KPI tab, so it is not shown here.
         </p>
 
         {sec("Calls offered", "calls",
@@ -9271,7 +9279,7 @@ export default function ReliabilityScorecards() {
     ];
     const groups = [
       { name: "HSIA West", color: colors.HSIA, calls: HSIA_WEST.callsOffered, tickets: HSIA_WEST.ticketVolume, repairs: HSIA_WEST.repairVolume, deactRate: null, slow: S.slow.west },
-      { name: "TQ ILEC", color: colors.TQ, calls: TQ_ILEC.callsOffered, tickets: TQ_ILEC.ticketVolume, repairs: TQ_ILEC.repairVolume, deactRate: null, slow: S.slow.tq },
+      { name: "TQ ILEC", color: colors.TQ, calls: TQ_ILEC_OCT_REVIEW.callsOffered, tickets: TQ_ILEC_OCT_REVIEW.ticketVolume, repairs: TQ_ILEC_OCT_REVIEW.repairVolume, deactRate: null, slow: S.slow.tq },
       { name: "PFE", color: colors.PFE, calls: PFE.callsOffered, tickets: PFE.ticketVolume, repairs: PFE.repairVolume, deactRate: PFE.churnRate, slow: S.slow.pfe }
     ];
     const metricKeys = [["calls", "Calls offered"], ["tickets", "Tickets"], ["repairs", "Repairs / dispatches"], ["deactRate", "Deact rate per 100 subs (churn %)"]];
