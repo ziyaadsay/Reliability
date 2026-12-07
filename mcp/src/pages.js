@@ -38,11 +38,11 @@ const shortM = (m) => (m ? m.replace(/ \d{2}(\d{2})$/, "'$1") : m);
 const LATEST_IDX = MONTHS.length - 1;
 
 // ---- page registry ----
-const PAGE_LABEL = { executive: "Executive Summary", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", soireview: "Stuck on Initializing Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
+const PAGE_LABEL = { telemetry: "Telemetry", executive: "Executive Summary", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", soireview: "Stuck on Initializing Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
 const PAGE_HASH = {
   "All|executive": "execsummary", "All|overview": "home", "All|selfserve": "selfserve", "All|ffps": "ffps", "All|governance": "governance", "All|rbd": "rbd",
-  "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|calls": "hsiacalls", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|review": "hsiabrief",
-  "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|calls": "tvcalls", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|review": "tvbrief", "TV|octreview": "tvoctreview", "TV|soireview": "tvsoireview",
+  "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|calls": "hsiacalls", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|telemetry": "hsiatelemetry", "HSIA|review": "hsiabrief",
+  "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|calls": "tvcalls", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|telemetry": "tvtelemetry", "TV|review": "tvbrief", "TV|octreview": "tvoctreview", "TV|soireview": "tvsoireview",
   "SHS|overview": "SHS", "SH+|overview": "SH+"
 };
 const PAGES = [
@@ -53,12 +53,14 @@ const PAGES = [
   { product: "HSIA", id: "calls", nav: "HSIA › Call Analysis" },
   { product: "HSIA", id: "sentiment", nav: "HSIA › Customer Sentiment Analysis" },
   { product: "HSIA", id: "cross", nav: "HSIA › Cross Analysis" },
+  { product: "HSIA", id: "telemetry", nav: "HSIA › Telemetry" },
   { product: "TV", id: "overview", nav: "TV" },
   { product: "TV", id: "platforms", nav: "TV › By Platform" },
   { product: "TV", id: "notes", nav: "TV › Notes Analysis" },
   { product: "TV", id: "calls", nav: "TV › Call Analysis" },
   { product: "TV", id: "sentiment", nav: "TV › Customer Sentiment Analysis" },
   { product: "TV", id: "cross", nav: "TV › Cross Analysis" },
+  { product: "TV", id: "telemetry", nav: "TV › Telemetry" },
   { product: "TV", id: "soireview", nav: "TV › Stuck on Initializing Review" },
   { product: "SHS", id: "overview", nav: "SHS" },
   { product: "SH+", id: "overview", nav: "SH+" },
@@ -544,21 +546,6 @@ function platformsPage(a, b) {
   S.push(seriesSec("s03-repair-rate", "04 · Repairs / Dispatches · Repair rate by platform (per 100 platform subs)", a, b, plat("repairRate", "per 100 subscribers")));
   S.push(seriesSec("s04-swaps", "05 · Repair swaps · Repair swap volume by platform", a, b, plat("swaps2026"), "Repair swap orders across all technologies, Tableau Swapped Orders Combined View. Reported for 2026. August to October are from the 24 Nov pull (August was restated upward); January to July are from the earlier pull and may be understated."));
   S.push(seriesSec("s05-mixed", "06 · Mixed usage · Mixed-usage subscribers (MR + TTV+)", a, b, [{ key: "mixed", label: TV_MIXED.name, values: TV_MIXED.base }], "Customers provisioned on both Mediaroom and TTV+ at month end (Customer Base - Provisioned). Subscriber count only; tickets and repairs are not yet split for this group."));
-  // 07 · Viewing and playback quality: one snapshot of set-top box and player telemetry (CPR Data connector), not a monthly series.
-  const U = TV_USAGE, O = U.opus, MR = U.mediaroom;
-  S.push(sec("s06-cards", "07 · Viewing and playback quality · KPI cards", "cards", [
-    { label: "Watch hours · last 30 days", value: U.hours, unit: "hours", note: `Mediaroom ${fmtNum(U.mrHours)}, OPUS ${fmtNum(U.opusHours)}; OPUS is ${U.opusShare}% of hours` },
-    { label: "OPUS buffering ratio · last 30 days", value: O.buf, unit: "% of playing time", note: `last 7 days ${U.windows[0].buf}%` },
-    { label: "OPUS services with a startup error · last 30 days", value: O.startup1, unit: "% of OPUS only services", note: `${O.startup5}% had five or more` },
-    { label: "Mediaroom reboots per service · last 30 days", value: MR.reboots, unit: "reboots per Mediaroom only service", note: `${MR.reboot10}% had ten or more` },
-    { label: "Active services with no viewing in 30 days", value: U.platforms[3].share, unit: "% of active services", note: `${fmtNum(U.platforms[3].services)} services; a further ${U.platforms[4].share}% have no usage record` }
-  ]));
-  S.push(textSec("s06-about", "07 · Viewing and playback quality · About", [`Set-top box and player telemetry for the ${fmtNum(U.active)} active TV services in the ${U.snapshot} snapshot. One snapshot with rolling 7, 15, 30 and 60 day totals, not a monthly series: it does not follow the page window and has no month over month or year over year move yet. Playback quality (buffering, startup errors, long rebuffering) is reported by the OPUS player only and reboots by Mediaroom set-top boxes only, so the two platforms are not compared on one scale.`]));
-  S.push(tableSec("s06-viewing", "07 · Viewing and playback quality · Where services watched in the last 30 days", [col("name", "Viewing platform"), col("services", "Active services", "count"), col("share", "Share", "%"), col("hours", "Watch hours", "hours"), col("perDay", "Hours per service per day"), col("vodShare", "On demand share of hours", "%")], U.platforms.map((p) => ({ name: p.name, services: p.services, share: p.share, hours: p.hours || null, perDay: p.perDay, vodShare: p.vodShare })), "Platform is where the service actually watched, not where it is provisioned, so the split differs from the provisioned subscriber base."));
-  S.push(tableSec("s06-opus-access", "07 · Viewing and playback quality · OPUS playback quality by access technology · last 30 days", [col("name", "Access"), col("services", "OPUS only services", "count"), col("buf", "Buffering ratio", "% of playing time"), col("startup", "Startup errors", "per 1,000 watch hours"), col("rebuffer", "Long rebuffering interruptions", "per 1,000 watch hours")], [...O.access, { name: "All OPUS only services", services: O.services, buf: O.buf, startup: O.startup, rebuffer: O.rebuffer }], `${O.startup5}% of OPUS services had five or more startup errors and account for ${O.startup5Errors}% of them; ${O.rebuffer5}% had five or more long rebuffering interruptions and account for ${O.rebuffer5Events}%.`));
-  S.push(tableSec("s06-mediaroom-reboots", "07 · Viewing and playback quality · Mediaroom set-top box reboots · last 30 days", [col("name", "Access"), col("services", "Mediaroom only services", "count"), col("reboots", "Reboots per service")], [...MR.access, { name: "All Mediaroom only services", services: MR.services, reboots: MR.reboots }], `${MR.reboot1}% of Mediaroom only services recorded at least one reboot; ${MR.reboot10}% recorded ten or more and account for ${MR.reboot10Share}% of all reboots; ${MR.reboot30}% recorded thirty or more and account for ${MR.reboot30Share}%. The source does not say whether a reboot was started by the customer, an agent or the box itself.`));
-  S.push(tableSec("s06-windows", "07 · Viewing and playback quality · Recent direction: rolling windows of the same snapshot", [col("window", "Window"), col("opusShare", "OPUS share of watch hours", "%"), col("buf", "OPUS buffering ratio", "% of playing time"), col("startup", "OPUS startup errors", "per 1,000 OPUS watch hours"), col("rebuffer", "OPUS long rebuffering", "per 1,000 OPUS watch hours"), col("reboots", "Mediaroom reboots", "per service per week")], U.windows.map((w) => ({ window: `Last ${w.days} days`, opusShare: w.opusShare, buf: w.buf, startup: w.startup, rebuffer: w.rebuffer, reboots: w.reboots })), "The windows overlap (the last 7 days sit inside the last 30), so this is a direction, not a trend line."));
-  S.push(textSec("s06-notes", "07 · Viewing and playback quality · Source", [`Source: ${U.source}, snapshot of ${U.snapshot}, read on ${U.pulled}. Active services only. Buffering ratio is total buffering time over total playing time; error and rebuffering rates are over the platform's watch hours. Mediaroom reboots per service per week are over the services that watched on Mediaroom (Mediaroom only and both platforms). Only aggregates are kept: no customer or service ids.`]));
   return S;
 }
 
@@ -730,6 +717,78 @@ function notesPage(product) {
 // ---- Call Analysis (mirrors CallAnalysisPage): call reasons, the issues named in the calls and how the calls ended ----
 // CALLA is a classified sample of call summaries (CPR Data connector), not call volume, so every figure is a share of
 // the classified calls of that product in the month; moves are in basis points.
+function tvTelemetryPage() {
+  const S = [];
+  // Viewing and playback quality: one snapshot of set-top box and player telemetry (CPR Data connector), not a monthly series.
+  const U = TV_USAGE, O = U.opus, MR = U.mediaroom;
+  S.push(sec("s01-cards", "01 · Viewing and playback quality · KPI cards", "cards", [
+    { label: "Watch hours · last 30 days", value: U.hours, unit: "hours", note: `Mediaroom ${fmtNum(U.mrHours)}, OPUS ${fmtNum(U.opusHours)}; OPUS is ${U.opusShare}% of hours` },
+    { label: "OPUS buffering ratio · last 30 days", value: O.buf, unit: "% of playing time", note: `last 7 days ${U.windows[0].buf}%` },
+    { label: "OPUS services with a startup error · last 30 days", value: O.startup1, unit: "% of OPUS only services", note: `${O.startup5}% had five or more` },
+    { label: "Mediaroom reboots per service · last 30 days", value: MR.reboots, unit: "reboots per Mediaroom only service", note: `${MR.reboot10}% had ten or more` },
+    { label: "Active services with no viewing in 30 days", value: U.platforms[3].share, unit: "% of active services", note: `${fmtNum(U.platforms[3].services)} services; a further ${U.platforms[4].share}% have no usage record` }
+  ]));
+  S.push(textSec("s01-about", "01 · Viewing and playback quality · About", [`Set-top box and player telemetry for the ${fmtNum(U.active)} active TV services in the ${U.snapshot} snapshot. One snapshot with rolling 7, 15, 30 and 60 day totals, not a monthly series: it does not follow the page window and has no month over month or year over year move yet. Playback quality (buffering, startup errors, long rebuffering) is reported by the OPUS player only and reboots by Mediaroom set-top boxes only, so the two platforms are not compared on one scale.`]));
+  S.push(tableSec("s01-viewing", "01 · Viewing and playback quality · Where services watched in the last 30 days", [col("name", "Viewing platform"), col("services", "Active services", "count"), col("share", "Share", "%"), col("hours", "Watch hours", "hours"), col("perDay", "Hours per service per day"), col("vodShare", "On demand share of hours", "%")], U.platforms.map((p) => ({ name: p.name, services: p.services, share: p.share, hours: p.hours || null, perDay: p.perDay, vodShare: p.vodShare })), "Platform is where the service actually watched, not where it is provisioned, so the split differs from the provisioned subscriber base."));
+  S.push(tableSec("s01-opus-access", "01 · Viewing and playback quality · OPUS playback quality by access technology · last 30 days", [col("name", "Access"), col("services", "OPUS only services", "count"), col("buf", "Buffering ratio", "% of playing time"), col("startup", "Startup errors", "per 1,000 watch hours"), col("rebuffer", "Long rebuffering interruptions", "per 1,000 watch hours")], [...O.access, { name: "All OPUS only services", services: O.services, buf: O.buf, startup: O.startup, rebuffer: O.rebuffer }], `${O.startup5}% of OPUS services had five or more startup errors and account for ${O.startup5Errors}% of them; ${O.rebuffer5}% had five or more long rebuffering interruptions and account for ${O.rebuffer5Events}%.`));
+  S.push(tableSec("s01-mediaroom-reboots", "01 · Viewing and playback quality · Mediaroom set-top box reboots · last 30 days", [col("name", "Access"), col("services", "Mediaroom only services", "count"), col("reboots", "Reboots per service")], [...MR.access, { name: "All Mediaroom only services", services: MR.services, reboots: MR.reboots }], `${MR.reboot1}% of Mediaroom only services recorded at least one reboot; ${MR.reboot10}% recorded ten or more and account for ${MR.reboot10Share}% of all reboots; ${MR.reboot30}% recorded thirty or more and account for ${MR.reboot30Share}%. The source does not say whether a reboot was started by the customer, an agent or the box itself.`));
+  S.push(tableSec("s01-windows", "01 · Viewing and playback quality · Recent direction: rolling windows of the same snapshot", [col("window", "Window"), col("opusShare", "OPUS share of watch hours", "%"), col("buf", "OPUS buffering ratio", "% of playing time"), col("startup", "OPUS startup errors", "per 1,000 OPUS watch hours"), col("rebuffer", "OPUS long rebuffering", "per 1,000 OPUS watch hours"), col("reboots", "Mediaroom reboots", "per service per week")], U.windows.map((w) => ({ window: `Last ${w.days} days`, opusShare: w.opusShare, buf: w.buf, startup: w.startup, rebuffer: w.rebuffer, reboots: w.reboots })), "The windows overlap (the last 7 days sit inside the last 30), so this is a direction, not a trend line."));
+  S.push(textSec("s01-notes", "01 · Viewing and playback quality · Source", [`Source: ${U.source}, snapshot of ${U.snapshot}, read on ${U.pulled}. Active services only. Buffering ratio is total buffering time over total playing time; error and rebuffering rates are over the platform's watch hours. Mediaroom reboots per service per week are over the services that watched on Mediaroom (Mediaroom only and both platforms). Only aggregates are kept: no customer or service ids.`]));
+  return S;
+}
+
+function hsiaTelemetryPage() {
+  const S = [], T = HSIA_TELE, W = T.weeks;
+  const last = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return arr[i]; return null; };
+  const wl = (p) => last(p.w);
+  const ser = (id, title, defs, unit, note) => S.push(sec(id, title, "series", { months: W, series: Object.fromEntries(defs.map(([k, label, pack]) => [k, { label, unit, values: pack.w }])) }, note));
+  const MONTHS_T = T.monthEnds;
+  const mtab = (id, title, rows, note) => S.push(tableSec(id, title, [col("measure", "Measure"), ...MONTHS_T.map((d) => col(d, d))], rows.map(([label, pack]) => { const r = { measure: label }; MONTHS_T.forEach((d, i) => { r[d] = pack.m[i]; }); return r; }), note));
+  S.push(textSec("about", "About", [`HSIA telemetry from the CPR Data connector's Internet product instance datasource: one snapshot a day since December 2024, about ${fmtNum(wl(T.counts.all))} lines each, with rolling 7, 15, 30 and 60 day measures per line. This page runs ${W[0]} to ${T.snapshot}, sampled weekly; the month tables are the snapshot on the last day of each month (December is to ${T.snapshot}). Averages are over the lines that report a value. The page does not follow the from/to month filter.`, ...T.notes.map((n) => `${n.d}${n.to ? " to " + n.to : ""}: ${n.t}`)]));
+  S.push(sec("cards", "Telemetry KPI cards", "cards", [
+    { label: "HSIA lines with telemetry", value: wl(T.counts.all), unit: "lines", note: `${fmtNum(wl(T.counts.fibre))} on fibre; snapshot ${T.snapshot}` },
+    { label: "Fibre links normal (30 days)", value: wl(T.stability.normalPct), unit: "% of days, average per ONT" },
+    { label: "Fibre ONTs with weak downstream light", value: wl(T.optics.lowOntRxPct), unit: "% below -25 dBm", note: `${wl(T.optics.lowOltRxPct)}% weak upstream (below -24 dBm)` },
+    { label: "Lines with an outage (30 days)", value: wl(T.outages.withOutagePct), unit: "% of lines", note: `${wl(T.outages.avg)} outages and ${wl(T.outages.avgMin)} minutes per line` },
+    { label: "Wi-Fi poor coverage hours", value: wl(T.wifi.poorCov), unit: "% of hours", note: `${Math.round(wl(T.wifi.tput))} Mbps and ${Math.round(wl(T.wifi.lat))} ms on average` },
+    { label: "Copper stability (30 days)", value: wl(T.copper.copper.stabilityPct), unit: "% of days", note: `bonded copper ${wl(T.copper.bonded.stabilityPct)}%` }
+  ]));
+  ser("s01-optics-power", "01 · Fibre optical health · Receive power at the ONT (dBm)", [["ontRxDs", "Downstream", T.optics.ontRxDs], ["ontRxUs", "Upstream", T.optics.ontRxUs]], "dBm");
+  ser("s01-optics-weak", "01 · Fibre optical health · Fibre ONTs with weak light", [["lowDs", "Downstream below -25 dBm", T.optics.lowOntRxPct], ["lowUs", "Upstream below -24 dBm", T.optics.lowOltRxPct]], "% of fibre ONTs", "The optical window is an assumption carried from the outside plant section of the notes analysis.");
+  ser("s01-optics-att", "01 · Fibre optical health · Attenuation", [["attDs", "Downstream", T.optics.ontAttDs], ["attUs", "Upstream", T.optics.ontAttUs]], "dB");
+  ser("s01-optics-temp", "01 · Fibre optical health · Optics temperature", [["ont", "ONT", T.optics.ontTemp], ["olt", "OLT", T.optics.oltTemp]], "°C");
+  ser("s01-optics-range", "01 · Fibre optical health · ONT range and retrain rate", [["range", "Average range (m)", T.optics.range], ["retrain", "Average retrain rate", T.optics.retrain]], "see label", "The retrain rate falls from about 0.59 to 0.04 on 31 October in one day: a definition change in the source.");
+  mtab("s01-optics-months", "01 · Fibre optical health · Month-end values", [["Fibre lines", T.counts.fibre], ["Downstream receive (dBm)", T.optics.ontRxDs], ["Upstream receive (dBm)", T.optics.ontRxUs], ["ONTs below -25 dBm downstream (%)", T.optics.lowOntRxPct], ["ONTs below -24 dBm upstream (%)", T.optics.lowOltRxPct]]);
+  ser("s02-link-shares", "02 · Link quality and faults · Fibre ONTs by link quality class", [["normal", "Normal", T.linkQuality.NORMAL], ["degraded", "Degraded", T.linkQuality.DEGRADED], ["severe", "Severely degraded", T.linkQuality.SEVERELY_DEGRADED], ["interrupted", "Service interrupted", T.linkQuality.SERVICE_INTERRUPTED], ["unknown", "Unknown", T.linkQuality.UNKNOWN], ["none", "No reading", T.linkQuality.null]], "% of fibre ONTs", "Coverage widens on 1 September and a definition change on 31 October moves the classes; compare within each segment.");
+  ser("s02-faults", "02 · Link quality and faults · Fibre ONTs by fault class", [["mild", "Mild connector issue", T.faults.MILD_CONNECTOR_ISSUE], ["severe", "Severe connector issue", T.faults.SEVERE_CONNECTOR_ISSUE], ["cut", "Fibre cut", T.faults.FIBER_CUT], ["ont", "Faulty ONT", T.faults.FAULTY_ONT], ["pon", "Faulty ONT on the PON", T.faults.FAULTY_ONT_IN_PON]], "% of fibre ONTs");
+  const lqLabel = { NORMAL: "Normal", DEGRADED: "Degraded", SEVERELY_DEGRADED: "Severely degraded", SERVICE_INTERRUPTED: "Service interrupted", UNKNOWN: "Unknown", null: "No reading" };
+  S.push(tableSec("s02-link-profile", `02 · Link quality and faults · What each link quality class costs, ${T.snapshot}`, [col("cls", "Link quality"), col("n", "ONTs", "count"), col("outages", "Outages per line (30 days)"), col("outMin", "Minutes lost (30 days)"), col("reboots", "Reboots (30 days)"), col("lat", "Latency (ms)"), col("tput", "Speed (Mbps)"), col("dsRx", "ONT receive (dBm)")], Object.entries(T.lqProfile).map(([k, v]) => ({ cls: lqLabel[k] || k, ...v }))));
+  S.push(tableSec("s02-fault-profile", `02 · Link quality and faults · What each fault class costs, ${T.snapshot}`, [col("cls", "Fault class"), col("n", "ONTs", "count"), col("outages", "Outages per line (30 days)"), col("reboots", "Reboots (30 days)"), col("lat", "Latency (ms)"), col("tput", "Speed (Mbps)"), col("dsRx", "ONT receive (dBm)")], Object.entries(T.faultProfile).map(([k, v]) => ({ cls: k.replace(/_/g, " ").toLowerCase(), ...v }))));
+  ser("s03-stability", "03 · Fibre link stability · Share of days with a normal link (30 days)", [["normal", "Normal", T.stability.normalPct]], "% of days");
+  ser("s03-days", "03 · Fibre link stability · Days not normal in the last 30", [["degraded", "Degraded days", T.stability.degradedDays], ["severe", "Severely degraded days", T.stability.severeDays], ["interrupted", "Interrupted days", T.stability.interruptedDays], ["unknown", "Unknown days", T.stability.unknownDays]], "days");
+  ser("s03-ber", "03 · Fibre link stability · Bit error rate (30 days)", [["ds", "Downstream", T.stability.bitErrDs], ["us", "Upstream", T.stability.bitErrUs]], "rate");
+  ser("s04-copper-stab", "04 · Copper and DSL · Stability (% of the last 30 days)", [["copper", "Copper", T.copper.copper.stabilityPct], ["bonded", "Bonded copper", T.copper.bonded.stabilityPct]], "%");
+  ser("s04-copper-unstable", "04 · Copper and DSL · Unstable and very unstable days (30 days)", [["cu", "Copper unstable", T.copper.copper.unstableDays], ["bu", "Bonded unstable", T.copper.bonded.unstableDays], ["cv", "Copper very unstable", T.copper.copper.veryUnstableDays], ["bv", "Bonded very unstable", T.copper.bonded.veryUnstableDays]], "days");
+  ser("s04-copper-reinit", "04 · Copper and DSL · DSL reinitialisations per line (30 days)", [["copper", "Copper", T.copper.copper.reinit], ["bonded", "Bonded copper", T.copper.bonded.reinit]], "count", "1 to 4 January carry a one-off spike and are left out.");
+  ser("s04-copper-cv", "04 · Copper and DSL · Code violations, copper (30 days)", [["near", "Near end", T.copper.copper.cvNend], ["far", "Far end", T.copper.copper.cvFend]], "count");
+  ser("s04-copper-base", "04 · Copper and DSL · Copper lines with telemetry", [["copper", "Copper", T.copper.copper.n], ["bonded", "Bonded copper", T.copper.bonded.n]], "lines");
+  ser("s05-wifi-signal", "05 · Wi-Fi and home network · Signal strength", [["all", "All bands", T.wifi.rssi], ["g5", "5 GHz", T.wifi.rssi5], ["g24", "2.4 GHz", T.wifi.rssi24]], "dB", "The step between late April and May is a change of basis in the source, not a customer experience change.");
+  ser("s05-wifi-throughput", "05 · Wi-Fi and home network · Throughput", [["all", "All bands", T.wifi.tput], ["g5", "5 GHz", T.wifi.tput5], ["g24", "2.4 GHz", T.wifi.tput24]], "Mbps");
+  ser("s05-wifi-latency", "05 · Wi-Fi and home network · Latency", [["all", "All bands", T.wifi.lat], ["g5", "5 GHz", T.wifi.lat5], ["g24", "2.4 GHz", T.wifi.lat24]], "ms");
+  ser("s05-wifi-poor", "05 · Wi-Fi and home network · Poor coverage and connectivity", [["cov", "Poor coverage hours", T.wifi.poorCov], ["cntvy", "Poor connectivity hours", T.wifi.poorCntvy], ["cov5", "5 GHz days with poor coverage", T.wifi.poorCov5], ["cov24", "2.4 GHz days with poor coverage", T.wifi.poorCov24]], "% of hours or days");
+  ser("s05-wifi-devices", "05 · Wi-Fi and home network · Connected devices and extenders per home", [["stn", "Devices", T.wifi.stn], ["ext", "Extenders", T.wifi.ext]], "per home", "Days with a collection gap (29 Apr to 1 May) are blank.");
+  ser("s06-outage-share", "06 · Outages and reboots · Lines with an outage and with 5 or more reboots (30 days)", [["outage", "Lines with an outage", T.outages.withOutagePct], ["reboot5", "Lines with 5 or more reboots", T.outages.reboot5Pct]], "% of lines", "The level before June sits on the earlier basis (see About).");
+  ser("s06-outage-avg", "06 · Outages and reboots · Per line (30 days)", [["outages", "Outages", T.outages.avg], ["minutes", "Minutes lost", T.outages.avgMin], ["longest", "Longest outage, average (min)", T.outages.maxMin], ["reboots", "Reboots", T.outages.reboots]], "per line");
+  S.push(tableSec("s07-gateways", `07 · Equipment · Gateway model, ${T.snapshot}`, [col("name", "Gateway"), col("n", "Lines", "count"), col("outages", "Outages (30 days)"), col("reboots", "Reboots (30 days)"), col("rssi", "Signal (dB)"), col("tput", "Wi-Fi speed (Mbps)"), col("lat", "Latency (ms)"), col("poorCov", "Poor coverage hours (%)"), col("poorCntvy", "Poor connectivity hours (%)")], T.latest.gateways));
+  S.push(tableSec("s07-ont", `07 · Equipment · ONT model, ${T.snapshot}`, [col("name", "ONT"), col("n", "Lines", "count"), col("maxSpeed", "Max speed (Mbps)"), col("dsRx", "Downstream receive (dBm)"), col("usRx", "Upstream receive (dBm)"), col("normPct", "Normal link share (%)"), col("degDays", "Degraded days (30)"), col("outages", "Outages (30 days)"), col("reboots", "Reboots (30 days)")], T.latest.ontModels, "Not reported is the non-fibre base (copper, wireless and off-net lines have no ONT)."));
+  S.push(tableSec("s07-access", `07 · Equipment · Access technology, ${T.snapshot}`, [col("name", "Access"), col("n", "Lines", "count"), col("outages", "Outages (30 days)"), col("outMin", "Minutes lost (30 days)"), col("reboots", "Reboots (30 days)"), col("rssi", "Signal (dB)"), col("tput", "Wi-Fi speed (Mbps)"), col("lat", "Latency (ms)"), col("tenure", "Average tenure (days)")], T.latest.accessTech));
+  S.push(tableSec("s07-province", `07 · Region · Province, ${T.snapshot}`, [col("name", "Province"), col("n", "Lines", "count"), col("dsRx", "Downstream receive (dBm)"), col("normPct", "Normal link share (%)"), col("outages", "Outages (30 days)"), col("reboots", "Reboots (30 days)"), col("tput", "Wi-Fi speed (Mbps)"), col("lat", "Latency (ms)"), col("poorCov", "Poor coverage hours (%)")], T.latest.provinces));
+  const O = T.ops, mo = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec (to 4 Dec)"];
+  S.push(tableSec("s08-ops", "08 · Operations and base movement · Monthly sums of the daily snapshot counts", [col("month", "Month"), col("tickets", "Tickets created", "count"), col("dispatchInit", "Dispatches initiated", "count"), col("dispatchDone", "Dispatches completed", "count"), col("netActivation", "Activations", "count"), col("netDeact", "Deactivations", "count"), col("netAdd", "Net additions", "count")], mo.map((m, i) => ({ month: m, tickets: O.tickets[i], dispatchInit: O.dispatchInit[i], dispatchDone: O.dispatchDone[i], netActivation: O.netActivation[i], netDeact: O.netDeact[i], netAdd: O.netAdd[i] })), "Tickets created are in line with the HSIA KPI tab but are not its source."));
+  S.push(textSec("source", "Source", [`${T.source}, snapshot of ${T.snapshot}, read on ${T.pulled}. Fibre is the FIFA fibre base; copper and bonded copper are the DSL base.`]));
+  return S;
+}
+
 function callsPage(product) {
   const P = CALLA[product], S = [], months = CALLA.months, L = months.length - 1, PV = L - 1, noun = product === "HSIA" ? "Internet" : "TV";
   const short = months.map((m) => m.slice(0, 3)), latest = months[L];
@@ -1351,7 +1410,9 @@ const PAGE_SCOPE = {
   "HSIA|cross": `HSIA cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × Looker volumes × agent/technician notes × customer survey × call reasons`,
   "HSIA|review": "HSIA review · year-over-year ticket drivers (Jan – Sep 2026 vs 2025) read against the latest quarter, agent and technician notes, customer sentiment, and the initiatives in flight",
   "TV|overview": "TV: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
-  "TV|platforms": "TV platforms · Optik TV Legacy vs TV Evolution vs Mixed usage: base, tickets, repairs, swaps, and viewing and playback quality (set-top box and player telemetry snapshot)",
+  "TV|platforms": "TV platforms · Optik TV Legacy vs TV Evolution vs Mixed usage: base, tickets, repairs and swaps",
+  "TV|telemetry": "TV telemetry · latest snapshot of the TV product instance datasource: viewing and playback quality, buffering, startup errors and set-top box reboots (no history in the source)",
+  "HSIA|telemetry": "HSIA telemetry · daily snapshots of the Internet product instance datasource, Jan to Dec 2026 (weekly samples): fibre optics and link quality, copper, Wi-Fi, outages and reboots, equipment, region and base movement",
   "TV|notes": `TV notes analysis · ${TVA.months[TVA.months.length - 1]} vs ${TVA.months[TVA.months.length - 2]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`,
   "TV|sentiment": `CF&R survey verbatims, Optik TV respondents · ${SV_MOM} ${SV_LAST.slice(-4)} · themes, TV issue mentions, text sentiment (scores excluded)`,
   "TV|cross": `TV cross analysis · ${SV_MOM} ${SV_LAST.slice(-4)} · ticket trends × agent/technician notes × customer verbatims × call reasons`,
@@ -1361,13 +1422,14 @@ const PAGE_SCOPE = {
   "SHS|overview": "SHS: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
   "SH+|overview": "SH+: calls, tickets, repairs/dispatches, base"
 };
-const FIXED_WINDOW = new Set(["notes", "calls", "sentiment", "cross", "review", "octreview", "soireview", "ffps", "governance", "rbd"]);
+const FIXED_WINDOW = new Set(["telemetry", "notes", "calls", "sentiment", "cross", "review", "octreview", "soireview", "ffps", "governance", "rbd"]);
 function buildPage(product, id, a, b) {
   switch (id) {
     case "overview": return product === "All" ? homePage(a, b) : overviewPage(product, a, b);
     case "executive": return executivePage(a, b);
     case "platforms": return platformsPage(a, b);
     case "notes": return notesPage(product);
+    case "telemetry": return product === "HSIA" ? hsiaTelemetryPage() : tvTelemetryPage();
     case "calls": return callsPage(product);
     case "sentiment": return product === "HSIA" ? hsiaSentimentPage() : tvSentimentPage();
     case "cross": return crossPage(product);
