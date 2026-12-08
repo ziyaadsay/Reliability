@@ -1417,7 +1417,7 @@ function SankeyChart({ data, T, hover, setHover }) {
   const col = (i) => SANKEY_COLORS[i % SANKEY_COLORS.length];
   const pctOf = (v) => Math.round((v / total) * 100);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", fontFamily: FONT }} role="img" aria-label="Root causes identified flowing to fixes applied">
+    <FocusSvg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", fontFamily: FONT }} role="img" aria-label="Root causes identified flowing to fixes applied">
       {links.map((k, j) => {
         const h = k.v * ly[k.ci].scale, h1 = k.v * ry[k.fi].scale;
         const d = `M${x0},${k.y0} C${mid},${k.y0} ${mid},${k.y1} ${x1},${k.y1} L${x1},${k.y1 + h1} C${mid},${k.y1 + h1} ${mid},${k.y0 + h} ${x0},${k.y0 + h} Z`;
@@ -1437,7 +1437,7 @@ function SankeyChart({ data, T, hover, setHover }) {
           <text x={W - padR + 8} y={ry[i].y + ry[i].h / 2 + 12} style={{ fontSize: 11, fill: T.textMuted }}>{n[1].toLocaleString()} · {pctOf(n[1])}%</text>
         </g>
       ))}
-    </svg>
+    </FocusSvg>
   );
 }
 
@@ -1482,6 +1482,57 @@ function YearToggle({ on, onChange, plan, T, bars }) {
   );
 }
 const PRIOR_GREY = "#8B959C";
+// Hand-drawn SVG charts: mark a series with data-series="name" (bars, groups, paths). Click it to focus: the other marked series fade and the
+// focused line thickens; click it again or the background to clear. Paths are hit-tested with a wide stroke so thin lines are easy to click.
+function FocusSvg({ children, onClick, ...rest }) {
+  const ref = useRef(null);
+  const [f, setF] = useState(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    el.querySelectorAll("[data-series]").forEach((n) => {
+      const on = f == null || n.getAttribute("data-series") === f;
+      const nested = n.parentElement && n.parentElement.closest("[data-series]");
+      n.style.opacity = on || nested ? "" : "0.15"; n.style.cursor = "pointer"; n.style.transition = "opacity .15s";
+      if (n.tagName === "path" && n.getAttribute("fill") === "none") n.style.strokeWidth = on && f != null ? String((parseFloat(n.getAttribute("stroke-width")) || 2) + 1.6) : "";
+    });
+  });
+  const handle = (e) => {
+    const svg = ref.current; let name = null;
+    const t = e.target.closest && e.target.closest("[data-series]");
+    if (t && svg.contains(t)) name = t.getAttribute("data-series");
+    else {
+      for (const pth of svg.querySelectorAll('path[data-series][fill="none"]')) {
+        const m = pth.getScreenCTM(); if (!m || !pth.isPointInStroke) continue;
+        const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const old = pth.style.strokeWidth; pth.style.strokeWidth = "14";
+        const hit = pth.isPointInStroke(pt.matrixTransform(m.inverse()));
+        pth.style.strokeWidth = old;
+        if (hit) { name = pth.getAttribute("data-series"); break; }
+      }
+    }
+    setF(name == null || name === f ? null : name);
+    if (onClick) onClick(e);
+  };
+  return <svg ref={ref} onClick={handle} {...rest}>{children}</svg>;
+}
+// Legend chips shared by the month charts: click one (or the series itself on the chart) to focus it, click again to clear.
+function FocusChips({ items, focus, onFocus, T }) {
+  if (items.length < 2) return null;
+  return (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", margin: "0 0 6px" }}>
+      {items.map((it) => {
+        const dim = focus != null && focus !== it.id;
+        return (
+          <button key={it.id} type="button" aria-pressed={focus === it.id} onClick={(e) => { e.stopPropagation(); onFocus(focus === it.id ? null : it.id); }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, background: focus === it.id ? T.band : "transparent", border: `1px solid ${focus === it.id ? it.color : T.border}`, borderRadius: 999, padding: "2px 10px", cursor: "pointer", fontFamily: FONT, fontSize: 11.5, color: T.textSecondary, opacity: dim ? 0.45 : 1 }}>
+            <span style={{ width: it.box ? 9 : 16, height: it.box ? 9 : 0, borderRadius: it.box ? 2 : 0, background: it.box ? it.color : undefined, borderTop: it.box ? undefined : `2.5px ${it.dash ? "dotted" : "solid"} ${it.color}` }} />{it.label}
+          </button>
+        );
+      })}
+      <span style={{ fontSize: 11, color: T.textFaint }}>{focus != null ? "Click it again or the chart background to clear" : "Click a series or a name to focus it"}</span>
+    </div>
+  );
+}
 function LineChart(props) {
   const { labels, seriesDefs, colors } = props;
   const [on, setOnRaw] = useState(false);
@@ -1501,20 +1552,7 @@ function LineChart(props) {
   return (
     <div>
       {plan && <YearToggle on={on} onChange={setOn} plan={plan} T={props.T} />}
-      {plan && on && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", margin: "0 0 6px" }}>
-          {view.seriesDefs.map((s, si) => {
-            const id = s.key || String(si), col = s.color || colors[s.key], dim = focus != null && focus !== id;
-            return (
-              <button key={id} type="button" aria-pressed={focus === id} onClick={() => setFocus(focus === id ? null : id)}
-                style={{ display: "inline-flex", alignItems: "center", gap: 6, background: focus === id ? props.T.band : "transparent", border: `1px solid ${focus === id ? col : props.T.border}`, borderRadius: 999, padding: "2px 10px", cursor: "pointer", fontFamily: FONT, fontSize: 11.5, color: props.T.textSecondary, opacity: dim ? 0.45 : 1 }}>
-                <span style={{ width: 16, height: 0, borderTop: `2.5px ${s.dash ? "dotted" : "solid"} ${col}` }} />{s.label || s.key}
-              </button>
-            );
-          })}
-          <span style={{ fontSize: 11, color: props.T.textFaint }}>{focus != null ? "Click the line again or the chart background to clear" : "Click a line or a name to focus it"}</span>
-        </div>
-      )}
+      <FocusChips T={props.T} focus={focus} onFocus={setFocus} items={view.seriesDefs.map((sd, si) => ({ id: sd.key || String(si), color: sd.color || colors[sd.key], dash: sd.dash, label: sd.label || sd.key }))} />
       <LineChartBase {...view} focus={focus} onFocus={setFocus} />
     </div>
   );
@@ -1522,6 +1560,7 @@ function LineChart(props) {
 function ComboChart(props) {
   const { labels, bar, line, extraLine } = props;
   const [on, setOn] = useState(false);
+  const [focus, setFocus] = useState(null);
   const plan = ovPlan(labels, extraLine ? [bar.data, line.data, extraLine.data] : [bar.data, line.data]);
   let view = props;
   if (plan && on) {
@@ -1532,14 +1571,16 @@ function ComboChart(props) {
   }
   return (
     <div>
-      {plan && <YearToggle on={on} onChange={setOn} plan={plan} T={props.T} bars />}
-      <ComboChartBase {...view} />
+      {plan && <YearToggle on={on} onChange={(v) => { setOn(v); setFocus(null); }} plan={plan} T={props.T} bars />}
+      <FocusChips T={props.T} focus={focus} onFocus={setFocus} items={[{ id: "bar", box: true, color: view.bar.color, label: view.bar.label }, { id: "line", color: view.line.color, label: view.line.label }, ...(view.extraLine ? [{ id: "extra", color: view.extraLine.color, dash: true, label: view.extraLine.label }] : [])]} />
+      <ComboChartBase {...view} focus={focus} onFocus={setFocus} />
     </div>
   );
 }
 function StackedBarChart(props) {
   const { labels, stacks } = props;
   const [on, setOn] = useState(false);
+  const [focus, setFocus] = useState(null);
   const plan = ovPlan(labels, stacks.map((st) => st.data));
   let view = props;
   if (plan && on) {
@@ -1548,8 +1589,9 @@ function StackedBarChart(props) {
   }
   return (
     <div>
-      {plan && <YearToggle on={on} onChange={setOn} plan={plan} T={props.T} bars />}
-      <StackedBarChartBase {...view} />
+      {plan && <YearToggle on={on} onChange={(v) => { setOn(v); setFocus(null); }} plan={plan} T={props.T} bars />}
+      <FocusChips T={props.T} focus={focus} onFocus={setFocus} items={stacks.map((st) => ({ id: st.name, box: true, color: st.color, label: st.name }))} />
+      <StackedBarChartBase {...view} focus={focus} onFocus={setFocus} />
     </div>
   );
 }
@@ -1671,8 +1713,11 @@ function DeltaText({ d, T, suffix }) {
 
 // Bars (volume, left axis) with a line (rate, right axis) on one chart.
 // bar/line: { label, data, color, fmt }. sharedAxis plots both on the left axis.
-function ComboChartBase({ labels, bar, bar2, line, line2, extraLine, extraLine2, height = 240, T, tooltipExtra, sharedAxis = false }) {
+function ComboChartBase({ labels, bar, bar2, line, line2, extraLine, extraLine2, height = 240, T, tooltipExtra, sharedAxis = false, focus: fKey, onFocus: setF }) {
   const wrapRef = useRef(null);
+  const dimOf = (id) => (fKey != null && fKey !== id ? 0.15 : 1);
+  const pick = (id) => (e) => { e.stopPropagation(); setF && setF(fKey === id ? null : id); };
+  const hit = { stroke: "transparent", strokeWidth: 16, fill: "none", style: { cursor: "pointer", pointerEvents: "stroke" } };
   const [hoverI, setHoverI] = useState(null);
   const left = 56, right = sharedAxis ? 24 : 64, top = 16, bottom = 22;
   const plotW = VIEW_W - left - right, plotH = height - top - bottom;
@@ -1707,7 +1752,7 @@ function ComboChartBase({ labels, bar, bar2, line, line2, extraLine, extraLine2,
 
   return (
     <div ref={wrapRef} style={{ position: "relative", width: "100%", aspectRatio: `${VIEW_W} / ${height}` }} onMouseMove={handleMove} onMouseLeave={() => setHoverI(null)}>
-      <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`}>
+      <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`} onClick={() => { if (fKey != null && setF) setF(null); }}>
         {Array.from({ length: 5 }).map((_, t) => {
           const y = top + plotH - (plotH * t) / 4;
           return (
@@ -1725,6 +1770,7 @@ function ComboChartBase({ labels, bar, bar2, line, line2, extraLine, extraLine2,
             </text>
           ) : null
         )}
+        <g opacity={dimOf("bar")} style={{ cursor: "pointer" }} onClick={pick("bar")}>
         {bar2 && bar2.data.map((v, i) => v == null ? null : (
           <rect key={`p${i}`} x={xCenter(i) - bw} y={yBar(v)} width={bw} height={Math.max(0, top + plotH - yBar(v))} rx="2"
             fill={bar.color} opacity={hoverI === i ? 0.4 : 0.2} />
@@ -1736,19 +1782,22 @@ function ComboChartBase({ labels, bar, bar2, line, line2, extraLine, extraLine2,
         {!bar2 && bar.data.map((v, i) => v == null ? null : (
           <text key={i} x={xCenter(i)} y={labelPos[i].barY} fontSize="9" fontWeight="600" fill={bar.color} textAnchor="middle" dominantBaseline="middle">{bar.fmt(v)}</text>
         ))}
+        </g>
         {line2 && (() => { const pts = line2.data.map((v, i) => (v == null ? null : { x: xCenter(i), y: yLine(v) })).filter(Boolean); return pts.length ? (
-          <g><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth="2.5" strokeDasharray="2 4" />
+          <g opacity={dimOf("line")}><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth="2.5" strokeDasharray="2 4" />
             {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r="2" fill={line.color} stroke={T.surface} strokeWidth="1" />)}</g>) : null; })()}
         {extraLine2 && (() => { const pts = extraLine2.data.map((v, i) => (v == null ? null : { x: xCenter(i), y: yLine(v) })).filter(Boolean); return pts.length ? (
-          <g><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={extraLine.color} strokeWidth="2.5" strokeDasharray="2 4" />
+          <g opacity={dimOf("extra")}><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={extraLine.color} strokeWidth="2.5" strokeDasharray="2 4" />
             {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r="2" fill={extraLine.color} stroke={T.surface} strokeWidth="1" />)}</g>) : null; })()}
         {extraLine && (() => { const pts = extraLine.data.map((v, i) => (v == null ? null : { x: xCenter(i), y: yLine(v), v, i })).filter(Boolean); return pts.length ? (
-          <g><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={extraLine.color} strokeWidth="2.5" strokeDasharray="6 3" />
+          <g opacity={dimOf("extra")}><path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} fill="none" stroke={extraLine.color} strokeWidth={fKey === "extra" ? 3.8 : 2.5} strokeDasharray="6 3" />
+            <path d={"M " + pts.map((q) => `${q.x},${q.y}`).join(" L ")} {...hit} onClick={pick("extra")} />
             {pts.map((q, i) => <circle key={i} cx={q.x} cy={q.y} r="2.5" fill={extraLine.color} stroke={T.surface} strokeWidth="1.5" />)}
             {pts.map((q) => <text key={q.i} x={q.x} y={q.y + 14} fontSize="9.5" fontWeight="600" fill={extraLine.color} textAnchor="middle">{extraLine.fmt(q.v)}</text>)}</g>) : null; })()}
         {linePts.length > 0 && (
-          <g>
-            <path d={"M " + linePts.map((p) => `${p.x},${p.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth="2.5" />
+          <g opacity={dimOf("line")}>
+            <path d={"M " + linePts.map((p) => `${p.x},${p.y}`).join(" L ")} fill="none" stroke={line.color} strokeWidth={fKey === "line" ? 3.8 : 2.5} />
+            <path d={"M " + linePts.map((p) => `${p.x},${p.y}`).join(" L ")} {...hit} onClick={pick("line")} />
             {linePts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={hoverI != null && xCenter(hoverI) === p.x ? 4 : 2.5} fill={line.color} stroke={T.surface} strokeWidth="1.5" />)}
             {linePts.map((p) => (
               <text key={p.i} x={p.x} y={labelPos[p.i].lineY} fontSize="9.5" fontWeight="600" fill={line.color} textAnchor="middle">{line.fmt(p.v)}</text>
@@ -1779,8 +1828,10 @@ function ComboChartBase({ labels, bar, bar2, line, line2, extraLine, extraLine2,
 }
 
 // Stacked bars: stacks = [{ name, data, color }], one segment per series per month
-function StackedBarChartBase({ labels, stacks, stacks2, tags, height = 240, yFmt, T, unit = "tickets" }) {
+function StackedBarChartBase({ labels, stacks, stacks2, tags, height = 240, yFmt, T, unit = "tickets", focus: fKey, onFocus: setF }) {
   const wrapRef = useRef(null);
+  const segOp = (st) => (st.opacity == null ? 1 : st.opacity) * (fKey != null && fKey !== st.name ? 0.15 : 1);
+  const pick = (name) => (e) => { e.stopPropagation(); setF && setF(fKey === name ? null : name); };
   const [hoverI, setHoverI] = useState(null);
   const left = 56, right = 64, top = 16, bottom = 22;
   const plotW = VIEW_W - left - right, plotH = height - top - bottom;
@@ -1805,7 +1856,7 @@ function StackedBarChartBase({ labels, stacks, stacks2, tags, height = 240, yFmt
   const tooltipAlignRight = hoverPct != null && hoverPct > 62;
   return (
     <div ref={wrapRef} style={{ position: "relative", width: "100%", aspectRatio: `${VIEW_W} / ${height}` }} onMouseMove={handleMove} onMouseLeave={() => setHoverI(null)}>
-      <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`}>
+      <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`} onClick={() => { if (fKey != null && setF) setF(null); }}>
         {Array.from({ length: 5 }).map((_, t) => {
           const v = (max * t) / 4, y = yOf(v);
           return (
@@ -1826,7 +1877,7 @@ function StackedBarChartBase({ labels, stacks, stacks2, tags, height = 240, yFmt
               {stacks2.map((st, si) => {
                 const v = st.data[i] || 0; if (v <= 0) return null;
                 const y0 = yOf(acc), y1 = yOf(acc + v); acc += v;
-                return <rect key={si} x={xCenter(i) - bw} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={st.color} opacity={st.opacity == null ? 1 : st.opacity} />;
+                return <rect key={si} x={xCenter(i) - bw} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={st.color} opacity={segOp(st)} />;
               })}
             </g>
           );
@@ -1839,7 +1890,7 @@ function StackedBarChartBase({ labels, stacks, stacks2, tags, height = 240, yFmt
               {stacks.map((st, si) => {
                 const v = st.data[i] || 0; if (v <= 0) return null;
                 const y0 = yOf(acc), y1 = yOf(acc + v); acc += v;
-                return <rect key={si} x={stacks2 ? xCenter(i) : xCenter(i) - bw / 2} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={st.color} opacity={st.opacity == null ? 1 : st.opacity} />;
+                return <rect key={si} x={stacks2 ? xCenter(i) : xCenter(i) - bw / 2} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={st.color} opacity={segOp(st)} style={{ cursor: "pointer" }} onClick={pick(st.name)} />;
               })}
             </g>
           );
@@ -2142,6 +2193,7 @@ function DataTable({ labels, seriesDefs, fmt, T }) {
 // ---------------------------------------------------------------------------
 function TeleChartBody({ dates, series, yFmt, T, notes = [], yMin, yMax, height = 200 }) {
   const wrapRef = useRef(null);
+  const [fKey, setF] = useState(null);
   const [hoverI, setHoverI] = useState(null);
   const left = 56, right = 16, top = 12, bottom = 24;
   const plotW = VIEW_W - left - right, plotH = height - top - bottom;
@@ -2170,14 +2222,15 @@ function TeleChartBody({ dates, series, yFmt, T, notes = [], yMin, yMax, height 
     <div>
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "0 0 4px 2px" }}>
         {series.map((s) => (
-          <span key={s.label} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: T.textSecondary }}>
+          <span key={s.label} role="button" tabIndex={0} aria-pressed={fKey === s.label} onClick={() => setF(fKey === s.label ? null : s.label)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setF(fKey === s.label ? null : s.label); } }}
+            title="Click to focus this series" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: T.textSecondary, cursor: "pointer", opacity: fKey != null && fKey !== s.label ? 0.4 : 1, fontWeight: fKey === s.label ? 700 : 400 }}>
             <span style={{ width: 16, height: 0, borderTop: `2.5px ${s.dash ? "dashed" : "solid"} ${s.color}` }} />{s.label}
             <b style={{ color: T.text }}>{lastVal(s) == null ? "n/a" : yFmt(lastVal(s))}</b>
           </span>
         ))}
       </div>
       <div ref={wrapRef} style={{ position: "relative", width: "100%", aspectRatio: `${VIEW_W} / ${height}` }} onMouseMove={handleMove} onMouseLeave={() => setHoverI(null)}>
-        <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`}>
+        <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`} onClick={() => { if (fKey != null) setF(null); }}>
           {Array.from({ length: 5 }).map((_, t) => {
             const v = lo + (span * t) / 4, yy = y(v);
             return (
@@ -2202,8 +2255,9 @@ function TeleChartBody({ dates, series, yFmt, T, notes = [], yMin, yMax, height 
             let d = "", prev = false;
             s.data.forEach((v, i) => { if (v == null) { prev = false; return; } d += `${prev ? " L" : " M"} ${x(i)},${y(v)}`; prev = true; });
             return (
-              <g key={s.label}>
-                <path d={d.trim()} fill="none" stroke={s.color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash || undefined} />
+              <g key={s.label} opacity={fKey != null && fKey !== s.label ? 0.15 : 1}>
+                <path d={d.trim()} fill="none" stroke={s.color} strokeWidth={fKey === s.label ? 3.6 : 2.2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash || undefined} />
+                <path d={d.trim()} fill="none" stroke="transparent" strokeWidth="14" style={{ cursor: "pointer", pointerEvents: "stroke" }} onClick={(e) => { e.stopPropagation(); setF(fKey === s.label ? null : s.label); }} />
                 {hoverI != null && s.data[hoverI] != null && <circle cx={x(hoverI)} cy={y(s.data[hoverI])} r="3.6" fill={s.color} />}
               </g>
             );
@@ -4548,7 +4602,7 @@ export default function ReliabilityScorecards() {
         {sec("Calls offered", "calls",
           <>
             {simple("hw-callsrate", "Calls offered rate per 100 subs (HSIA West)", "Calls offered per 100 subs", HSIA_WEST_CALLS_RATE, rate2, "Calls offered over the HSIA West subscriber base, per 100 subscribers.")}
-            simple("hw-calls", "Calls offered (HSIA West)", "Calls offered", HSIA_WEST.callsOffered, fmtNumK, "Contacts offered for the HSIA West field of the TS Calls Offered by Product workbook.", fmtNum)
+            {simple("hw-calls", "Calls offered (HSIA West)", "Calls offered", HSIA_WEST.callsOffered, fmtNumK, "Contacts offered for the HSIA West field of the TS Calls Offered by Product workbook.", fmtNum)}
           </>
         )}
 
@@ -4644,7 +4698,7 @@ export default function ReliabilityScorecards() {
         {sec("Calls offered", "calls",
           <>
             {simple("tq-callsrate", "Calls offered rate per 100 subs (TQ ILEC)", "Calls offered per 100 subs", TQ_CALLS_RATE, rate2, "Calls offered over the TQ ILEC subscriber base, per 100 subscribers.")}
-            simple("tq-calls", "Calls offered (TQ ILEC)", "Calls offered", TQ_ILEC.callsOffered, fmtBig, "Contacts offered for the TQ ILEC - HSIA field of the TS Calls Offered by Product workbook.", fmtBig)
+            {simple("tq-calls", "Calls offered (TQ ILEC)", "Calls offered", TQ_ILEC.callsOffered, fmtBig, "Contacts offered for the TQ ILEC - HSIA field of the TS Calls Offered by Product workbook.", fmtBig)}
           </>
         )}
 
@@ -4748,7 +4802,7 @@ export default function ReliabilityScorecards() {
         {sec("Calls offered", "calls",
           <>
             {simple("pfe-callsrate", "Calls offered rate per 100 subs (PFE)", "Calls offered per 100 subs", PFE_CALLS_RATE, rate2, "Calls offered over the PFE subscriber base, per 100 subscribers.")}
-            simple("pfe-calls", "Calls offered (PFE - HSIA)", "Calls offered", PFE.callsOffered, fmtBig, "Contacts offered for the PFE - HSIA field of the TS Calls Offered by Product workbook.", fmtBig)
+            {simple("pfe-calls", "Calls offered (PFE - HSIA)", "Calls offered", PFE.callsOffered, fmtBig, "Contacts offered for the PFE - HSIA field of the TS Calls Offered by Product workbook.", fmtBig)}
           </>
         )}
 
@@ -5860,20 +5914,20 @@ export default function ReliabilityScorecards() {
       const slot = plotW / labels.length, bw = Math.min(64, slot * 0.55);
       const y = (v) => top + (1 - v / max) * plotH;
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block" }}>
+        <FocusSvg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block" }}>
           <line x1={left} x2={W - right} y1={top + plotH} y2={top + plotH} stroke={T.borderStrong} strokeWidth="1" />
           {labels.map((l, i) => {
             const cx = left + slot * i + slot / 2; let acc = 0;
             return (
               <g key={i}>
                 {stacks.map((s, si) => { const v = s.data[i] || 0; if (v <= 0) return null; const y0 = y(acc), y1 = y(acc + v); acc += v;
-                  return <rect key={si} x={cx - bw / 2} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={s.color} opacity={s.opacity == null ? 1 : s.opacity} />; })}
+                  return <rect key={si} data-series={s.name || s.label || String(si)} x={cx - bw / 2} y={y1} width={bw} height={Math.max(0.5, y0 - y1)} fill={s.color} opacity={s.opacity == null ? 1 : s.opacity} />; })}
                 {totals[i] > 0 && <text x={cx} y={y(totals[i]) - 6} fontSize="12" fontWeight="700" fill={T.text} textAnchor="middle">{fmt(totals[i])}</text>}
                 <text x={cx} y={H - 7} fontSize="12" fontWeight="600" fill={T.textSecondary} textAnchor="middle">{l}</text>
               </g>
             );
           })}
-        </svg>
+        </FocusSvg>
       );
     };
     const notes = (items) => (
@@ -8563,7 +8617,7 @@ export default function ReliabilityScorecards() {
       const st = step || (max <= 2 ? 0.5 : max <= 10 ? 2 : max <= 100 ? 10 : Math.pow(10, Math.floor(Math.log10(max))) / 2);
       const ticks = []; for (let g = 0; g <= max + 1e-9; g += st) ticks.push(+g.toFixed(2));
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
           {ticks.map((g) => <g key={g}><line x1={x(g)} x2={x(g)} y1={top - 6} y2={Hh - 22} stroke={RULE} /><text x={x(g)} y={Hh - 6} textAnchor="middle" style={{ ...svgText, fontSize: 12, fill: MUTED }}>{fmt(g)}</text></g>)}
           {groups.map((d, i) => {
             const y = top + i * gh;
@@ -8571,13 +8625,13 @@ export default function ReliabilityScorecards() {
               <g key={i}>
                 <text x={0} y={y + bh + 2} style={svgText}>{d.label}</text>
                 {keys.map((k, j) => { const yy = y + j * (bh + gap), v = d[k.key]; if (v == null) return null;
-                  return <g key={k.key}><rect x={L} y={yy} width={Math.max(0, x(Math.min(v, max)) - L)} height={bh} rx={2} fill={d.color || k.color} opacity={k.opacity == null ? 1 : k.opacity} />
+                  return <g key={k.key} data-series={k.key}><rect x={L} y={yy} width={Math.max(0, x(Math.min(v, max)) - L)} height={bh} rx={2} fill={d.color || k.color} opacity={k.opacity == null ? 1 : k.opacity} />
                     <text x={x(Math.min(v, max)) + 6} y={yy + bh - 3} style={{ ...svgText, fontSize: 12 }}>{fmt(v)}</text></g>; })}
               </g>
             );
           })}
           {ref != null && <><line x1={x(ref)} x2={x(ref)} y1={top - 10} y2={Hh - 22} stroke={AMBER} strokeWidth={1.5} strokeDasharray="4 3" /><text x={x(ref) + 5} y={top - 10} style={{ ...svgText, fontSize: 12, fill: AMBER }}>{refLabel}</text></>}
-        </svg>
+        </FocusSvg>
       );
     };
     // waterfall-as-bars: each driver's contribution, coloured by root-cause group, with its share
@@ -8585,7 +8639,7 @@ export default function ReliabilityScorecards() {
       const W = 700, L = 250, R = 110, top = 10, rh = 30, bh = 18, max = Math.max(...rows.map((r) => Math.abs(r.v)));
       const Hh = top + rows.length * rh + 6, x = (v) => L + ((W - L - R) * Math.abs(v)) / max;
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
           {rows.map((r, i) => { const y = top + i * rh; const c = GROUP_COLOR[r.group] || barB;
             return <g key={i}>
               <text x={0} y={y + bh - 4} style={{ ...svgText, fontSize: 12.5 }}>{r.name.length > 36 ? r.name.slice(0, 35) + "…" : r.name}</text>
@@ -8593,21 +8647,21 @@ export default function ReliabilityScorecards() {
               <text x={x(r.v) + 6} y={y + bh - 4} style={{ ...svgText, fontSize: 12, fontWeight: 700 }}>{sn(r.v)}</text>
               <text x={W} y={y + bh - 4} textAnchor="end" style={{ ...svgText, fontSize: 12, fill: MUTED }}>{(r.share > 0 ? "" : "−") + Math.abs(r.share).toFixed(1)}%</text>
             </g>; })}
-        </svg>
+        </FocusSvg>
       );
     };
     const stacked = (rows, segs) => {
       const W = 700, L = 232, R = 10, top = 8, rh = 42, bh = 24, Hh = top + rows.length * rh + 24, span = W - L - R;
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
           {[0, 25, 50, 75, 100].map((g) => <g key={g}><line x1={L + (span * g) / 100} x2={L + (span * g) / 100} y1={top} y2={Hh - 22} stroke={RULE} /><text x={L + (span * g) / 100} y={Hh - 6} textAnchor="middle" style={{ ...svgText, fontSize: 12, fill: MUTED }}>{g}%</text></g>)}
           {rows.map((r, i) => { const y = top + i * rh; let acc = L;
             return <g key={i}><text x={0} y={y + bh / 2 + 5} style={svgText}>{r.label}</text>
               {r.p.map((v, k) => { const w = (span * v) / 100, xx = acc; acc += w;
-                return <g key={k}><rect x={xx} y={y} width={w} height={bh} fill={segs[k].color} opacity={segs[k].opacity == null ? 1 : segs[k].opacity} />
+                return <g key={k} data-series={segs[k].label || String(k)}><rect x={xx} y={y} width={w} height={bh} fill={segs[k].color} opacity={segs[k].opacity == null ? 1 : segs[k].opacity} />
                   {w > 36 && <text x={xx + w / 2} y={y + bh / 2 + 4} textAnchor="middle" style={{ ...svgText, fontSize: 12, fill: segs[k].dark ? T.bg : T.text }}>{v.toFixed(0)}</text>}</g>; })}
             </g>; })}
-        </svg>
+        </FocusSvg>
       );
     };
     const legend = (items) => <div className="hb-legend">{items.map((it) => <span key={it.label}><i className="hb-sw" style={{ background: it.color, opacity: it.opacity == null ? 1 : it.opacity }} />{it.label}</span>)}</div>;
@@ -9119,21 +9173,21 @@ export default function ReliabilityScorecards() {
       const pw = W - left - right, ph = Hh - top - bottom, max = 220;
       const x = (i) => left + (i * pw) / (n - 1), y = (v) => top + ph - (v / max) * ph;
       const path = (arr) => { let d = "", pen = false; arr.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? " L" : " M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; }); return d; };
-      const dots = (arr, c) => arr.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={1.6} fill={c} opacity={0.35} />);
+      const dots = (arr, c, nm) => arr.map((v, i) => <circle key={i} data-series={nm} cx={x(i)} cy={y(v)} r={1.6} fill={c} opacity={0.35} />);
       const monthStarts = dayList.map((d, i) => (d.date.getUTCDate() === 1 ? i : null)).filter((i) => i != null);
       const sepIdx = dayList.findIndex((d) => d.date.getUTCMonth() === 8 && d.date.getUTCDate() === 25);
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 560 }}>
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 560 }}>
           {[0, 50, 100, 150, 200].map((g) => <g key={g}><line x1={left} x2={W - right} y1={y(g)} y2={y(g)} stroke={RULE} /><text x={left - 8} y={y(g) + 4} textAnchor="end" style={svgText}>{g}</text></g>)}
           {monthStarts.map((i) => <g key={i}><line x1={x(i)} x2={x(i)} y1={top} y2={top + ph} stroke={T.borderStrong} strokeDasharray="3 3" /><text x={x(i) + 5} y={Hh - 8} style={{ ...svgText, fontWeight: 700 }}>{dayList[i].date.toLocaleString("en-CA", { month: "short", timeZone: "UTC" })} 2026</text></g>)}
           {sepIdx > 0 && <g><line x1={x(sepIdx)} x2={x(sepIdx)} y1={top} y2={top + ph} stroke={AMBER} strokeDasharray="2 3" /><text x={x(sepIdx) + 4} y={top + 10} style={{ ...svgText, fill: AMBER, fontSize: 11 }}>Cujo off (25 Sep)</text></g>}
           <line x1={left} x2={W - right} y1={y(L.baseline.all / 30.4)} y2={y(L.baseline.all / 30.4)} stroke={col} strokeDasharray="6 4" opacity={0.7} />
           <text x={W - right} y={y(L.baseline.all / 30.4) - 5} textAnchor="end" style={{ ...svgText, fill: col, fontSize: 11 }}>All STBs baseline {Math.round(L.baseline.all / 30.4)}/day (Jan – Jul 2026)</text>
-          {dots(dAll, col)}{dots(dOne, ONE)}
-          <path d={path(rAll)} fill="none" stroke={col} strokeWidth={2.6} />
-          <path d={path(rOne)} fill="none" stroke={ONE} strokeWidth={2.6} />
-          <path d={path(rMulti)} fill="none" stroke={MULTI} strokeWidth={1.8} />
-        </svg>
+          {dots(dAll, col, "All STBs")}{dots(dOne, ONE, "One STB")}
+          <path data-series="All STBs" d={path(rAll)} fill="none" stroke={col} strokeWidth={2.6} />
+          <path data-series="One STB" d={path(rOne)} fill="none" stroke={ONE} strokeWidth={2.6} />
+          <path data-series="Multiple STBs" d={path(rMulti)} fill="none" stroke={MULTI} strokeWidth={1.8} />
+        </FocusSvg>
       );
     };
     // horizontal bars for the sub-categories (per day, three months)
@@ -9142,26 +9196,26 @@ export default function ReliabilityScorecards() {
       const cols3 = [T.borderStrong, ONE, col];
       const step = max <= 20 ? 5 : max <= 100 ? 20 : 50, ticks = []; for (let g = 0; g <= max + 1e-9; g += step) ticks.push(g);
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
           {ticks.map((g) => <g key={g}><line x1={x(g)} x2={x(g)} y1={top - 6} y2={Hh - 22} stroke={RULE} /><text x={x(g)} y={Hh - 6} textAnchor="middle" style={svgText}>{fmt(g)}</text></g>)}
           {rows.map((r, i) => { const yy = top + i * gh; return (
             <g key={r.name}>
               <text x={0} y={yy + bh + 4} style={{ ...svgText, fill: T.text, fontSize: 12.5 }}>{r.name}</text>
-              {r.v.map((v, k) => <g key={k}><rect x={Lw} y={yy + k * (bh + gap)} width={Math.max(0, x(Math.min(v, max)) - Lw)} height={bh} rx={2} fill={cols3[k]} /><text x={x(Math.min(v, max)) + 5} y={yy + k * (bh + gap) + bh - 2} style={{ ...svgText, fontSize: 11 }}>{fmt(v)}</text></g>)}
+              {r.v.map((v, k) => <g key={k} data-series={String(k)}><rect x={Lw} y={yy + k * (bh + gap)} width={Math.max(0, x(Math.min(v, max)) - Lw)} height={bh} rx={2} fill={cols3[k]} /><text x={x(Math.min(v, max)) + 5} y={yy + k * (bh + gap) + bh - 2} style={{ ...svgText, fontSize: 11 }}>{fmt(v)}</text></g>)}
             </g>); })}
-        </svg>
+        </FocusSvg>
       );
     };
     const stackedPct = (rows, segs) => {
       const W = 700, Lw = 150, Rw = 10, top = 8, rh = 40, bh = 22, Hh = top + rows.length * rh + 24, span = W - Lw - Rw;
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }}>
           {[0, 25, 50, 75, 100].map((g) => <g key={g}><line x1={Lw + (span * g) / 100} x2={Lw + (span * g) / 100} y1={top} y2={Hh - 22} stroke={RULE} /><text x={Lw + (span * g) / 100} y={Hh - 6} textAnchor="middle" style={svgText}>{g}%</text></g>)}
           {rows.map((r, i) => { const yy = top + i * rh; let acc = Lw; return (
             <g key={r.label}><text x={0} y={yy + bh / 2 + 5} style={{ ...svgText, fill: T.text, fontSize: 13 }}>{r.label}</text>
-              {r.p.map((v, k) => { const w = (span * v) / 100, xx = acc; acc += w; return <g key={k}><rect x={xx} y={yy} width={w} height={bh} fill={segs[k].color} /><text x={xx + w / 2} y={yy + bh / 2 + 4} textAnchor="middle" style={{ ...svgText, fontSize: 12, fill: segs[k].dark ? T.bg : T.text }}>{w > 34 ? v.toFixed(0) + "%" : ""}</text></g>; })}
+              {r.p.map((v, k) => { const w = (span * v) / 100, xx = acc; acc += w; return <g key={k} data-series={segs[k].label || String(k)}><rect x={xx} y={yy} width={w} height={bh} fill={segs[k].color} /><text x={xx + w / 2} y={yy + bh / 2 + 4} textAnchor="middle" style={{ ...svgText, fontSize: 12, fill: segs[k].dark ? T.bg : T.text }}>{w > 34 ? v.toFixed(0) + "%" : ""}</text></g>; })}
             </g>); })}
-        </svg>
+        </FocusSvg>
       );
     };
 
@@ -9173,18 +9227,18 @@ export default function ReliabilityScorecards() {
       const y = (v) => top + ph - (v / max) * ph;
       const step = max > 2 ? 1 : 0.5, ticks = []; for (let g = 0; g <= max + 1e-9; g += step) ticks.push(g);
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block" }}>
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block" }}>
           {ticks.map((g) => <g key={g}><line x1={left} x2={W - right} y1={y(g)} y2={y(g)} stroke={RULE} /><text x={left - 5} y={y(g) + 4} textAnchor="end" style={{ ...svgText, fontSize: fs }}>{g}%</text></g>)}
           {SL.rows.map((r, i) => { const cx = left + gw * i + gw / 2; return (
             <g key={r.date}>
-              <rect x={cx - bw - 1} y={y(r[key][0])} width={bw} height={Math.max(0, top + ph - y(r[key][0]))} fill={T.borderStrong} rx={1.5} />
-              <rect x={cx + 1} y={y(r[key][1])} width={bw} height={Math.max(0, top + ph - y(r[key][1]))} fill={col} rx={1.5} />
+              <rect data-series="before" x={cx - bw - 1} y={y(r[key][0])} width={bw} height={Math.max(0, top + ph - y(r[key][0]))} fill={T.borderStrong} rx={1.5} />
+              <rect data-series="after" x={cx + 1} y={y(r[key][1])} width={bw} height={Math.max(0, top + ph - y(r[key][1]))} fill={col} rx={1.5} />
               <text x={cx - bw / 2 - 1} y={y(r[key][0]) - 3} textAnchor="middle" style={{ ...svgText, fontSize: fs - 2 }}>{f2(r[key][0])}</text>
               <text x={cx + 1 + bw / 2} y={y(r[key][1]) - 3} textAnchor="middle" style={{ ...svgText, fontSize: fs - 2, fill: T.text }}>{f2(r[key][1])}</text>
               <text x={cx} y={Hh - 20} textAnchor="middle" style={{ ...svgText, fontSize: fs }}>{r.short}</text>
               <text x={cx} y={Hh - 7} textAnchor="middle" style={{ ...svgText, fontSize: fs - 1.5 }}>{big(r.devices)}</text>
             </g>); })}
-        </svg>
+        </FocusSvg>
       );
     };
     const nbS = LOOKER.TV.topCat.series; // STB No Boot (Looker, TV) by LOOKER_MONTHS
@@ -9729,7 +9783,7 @@ export default function ReliabilityScorecards() {
       const pw = W - l - r, ph = Hh - t - b, f = o.fmt || fmtBig;
       const x = (j) => l + (j * pw) / (ks.length - 1), y = (v) => t + ph - ((v - lo) / (hi - lo)) * ph;
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block" }} role="img">
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block" }} role="img">
           {Array.from({ length: (o.big ? 4 : 2) + 1 }, (_, q) => q).map((q) => { const g = lo + ((hi - lo) * q) / (o.big ? 4 : 2); return <g key={q}><line x1={l} x2={W - r} y1={y(g)} y2={y(g)} stroke={RULE} /><text x={l - 6} y={y(g) + 4} textAnchor="end" style={svgText}>{f(g)}</text></g>; })}
           {ks.map((k, j) => (o.big || o.years || j % 3 === 0 || j === ks.length - 1 ? <text key={k} x={x(j)} y={Hh - 8} textAnchor="middle" style={{ ...svgText, fontSize: o.big ? 11 : 10.5 }}>{o.years ? M3[k] : o.big ? `${MONTHS[k].slice(0, 3)} ${MONTHS[k].slice(-2)}` : MONTHS[k].slice(0, 3)}</text> : null))}
           {(o.marks || []).map((mk) => {
@@ -9749,13 +9803,13 @@ export default function ReliabilityScorecards() {
             const lj = sr.v.map((v) => v != null).lastIndexOf(true);
             return (
               <g key={sr.name}>
-                <path d={d} fill="none" stroke={sr.color} strokeWidth={o.big ? 3 : 2.4} />
+                <path data-series={sr.name} d={d} fill="none" stroke={sr.color} strokeWidth={o.big ? 3 : 2.4} />
                 {o.big && sr.v.map((v, j) => (v == null ? null : <g key={j}><circle cx={x(j)} cy={y(v)} r={3.2} fill={sr.color} />{(series.length === 1 || o.years) && j !== lj && <text x={x(j)} y={y(v) + (o.years && sr.name === "2025" ? 17 : -9)} textAnchor="middle" style={{ ...svgText, fontSize: 10.5, fill: sr.color }}>{f(v)}</text>}</g>))}
                 {lj >= 0 && <><circle cx={x(lj)} cy={y(sr.v[lj])} r={4} fill={sr.color} /><text x={x(lj) + 8} y={y(sr.v[lj]) + 4} style={{ ...svgText, fontWeight: 700, fill: sr.color }}>{f(sr.v[lj])}</text></>}
               </g>
             );
           })}
-        </svg>
+        </FocusSvg>
       );
     };
     const zplot = (title, series, opts, note) => {
@@ -10087,16 +10141,16 @@ export default function ReliabilityScorecards() {
       const pw = W - l - r, ph = Hh - t - b, x = (i) => l + (i * pw) / (n - 1), y = (v) => t + ph - (v / max) * ph;
       const path = (arr) => arr.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 620 }} role="img" aria-label="Stuck on Initializing tickets a month by Category 3, January 2025 to November 2026">
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 620 }} role="img" aria-label="Stuck on Initializing tickets a month by Category 3, January 2025 to November 2026">
           <rect x={x(l0)} y={t} width={x(n - 1) - x(l0)} height={ph} fill={col} opacity={0.06} />
           <text x={x(l0) + 6} y={t + 14} style={{ ...svgText, fontSize: 11, fontWeight: 700 }}>Review period</text>
           {[0, 1000, 2000, 3000].map((g) => <g key={g}><line x1={l} x2={W - r} y1={y(g)} y2={y(g)} stroke={RULE} /><text x={l - 8} y={y(g) + 4} textAnchor="end" style={svgText}>{num(g)}</text></g>)}
           {L.months.map((m, i) => (i % 2 === 0 ? <text key={m} x={x(i)} y={Hh - 24} textAnchor="middle" style={{ ...svgText, fontSize: 10.5 }}>{m.slice(0, 3)}</text> : null))}
           {[0, 12].map((i) => <text key={i} x={x(i)} y={Hh - 8} textAnchor="start" style={{ ...svgText, fontSize: 11, fontWeight: 700 }}>{L.months[i].slice(-4)}</text>)}
-          {C3.map(([k, name, c]) => <g key={k}><path d={path(L[k])} fill="none" stroke={c} strokeWidth={k === "all" ? 3 : 2.2} />
+          {C3.map(([k, name, c]) => <g key={k} data-series={name}><path d={path(L[k])} fill="none" stroke={c} strokeWidth={k === "all" ? 3 : 2.2} />
             <circle cx={x(n - 1)} cy={y(L[k][n - 1])} r={4} fill={c} />
             <text x={x(n - 1) + 8} y={y(L[k][n - 1]) + 4} style={{ ...svgText, fontWeight: 700, fill: c }}>{num(L[k][n - 1])}</text></g>)}
-        </svg>
+        </FocusSvg>
       );
     };
 
@@ -10112,18 +10166,18 @@ export default function ReliabilityScorecards() {
       const monthStarts = R.months.map((m, i) => [dayIdx(`2026-${String(7 + i).padStart(2, "0")}-01`), m.slice(0, 3)]);
       const a = dayIdx("2026-07-06"), z = dayIdx("2026-08-16");
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 620 }} role="img" aria-label="Stuck on Initializing tickets a day, 1 July to 30 November 2026, seven-day averages">
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 620 }} role="img" aria-label="Stuck on Initializing tickets a day, 1 July to 30 November 2026, seven-day averages">
           <rect x={x(a)} y={t} width={x(z) - x(a)} height={ph} fill={AMBER} opacity={0.10} />
           <text x={x(a) + 5} y={t + 14} style={{ ...svgText, fontSize: 11, fontWeight: 700, fill: AMBER }}>Agent 3.4.18 side-load, 6 Jul to 16 Aug</text>
           {[0, 50, 100, 150, 200].map((g) => <g key={g}><line x1={l} x2={W - r} y1={y(g)} y2={y(g)} stroke={RULE} /><text x={l - 8} y={y(g) + 4} textAnchor="end" style={svgText}>{g}</text></g>)}
           {monthStarts.map(([i, m]) => <g key={m}><line x1={x(i)} x2={x(i)} y1={t + ph} y2={t + ph + 5} stroke={MUTED} /><text x={x(i) + 3} y={Hh - 18} style={svgText}>{m}</text></g>)}
           {marks.map(([iso, label]) => <g key={iso}><line x1={x(dayIdx(iso))} x2={x(dayIdx(iso))} y1={t - 4} y2={t + ph} stroke={MUTED} strokeWidth={1.4} strokeDasharray="4 4" /><text x={x(dayIdx(iso)) - 5} y={t - 10} textAnchor="end" style={{ ...svgText, fontSize: 11, fontWeight: 700 }}>{label}</text></g>)}
           {D.stuck.map((v, i) => (v == null ? null : <circle key={i} cx={x(i)} cy={y(v)} r={1.5} fill={H} opacity={0.28} />))}
-          <path d={path(roll(D.stuck))} fill="none" stroke={H} strokeWidth={2.8} />
-          <path d={path(roll(D.one))} fill="none" stroke={MUTED} strokeWidth={2.2} />
-          <path d={path(roll(D.all))} fill="none" stroke={col} strokeWidth={2.8} />
-          <path d={path(roll(D.disp))} fill="none" stroke={AMBER} strokeWidth={2.2} />
-        </svg>
+          <path data-series="Stuck on Initializing" d={path(roll(D.stuck))} fill="none" stroke={H} strokeWidth={2.8} />
+          <path data-series="One STB" d={path(roll(D.one))} fill="none" stroke={MUTED} strokeWidth={2.2} />
+          <path data-series="All STBs" d={path(roll(D.all))} fill="none" stroke={col} strokeWidth={2.8} />
+          <path data-series="Dispatches" d={path(roll(D.disp))} fill="none" stroke={AMBER} strokeWidth={2.2} />
+        </FocusSvg>
       );
     };
 
@@ -10461,16 +10515,16 @@ export default function ReliabilityScorecards() {
       const path = (arr) => arr.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
       const oi = O.day - 1;
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }} role="img" aria-label="Stop/Stuttering/Freezing tickets per day, September and October 2026">
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block", minWidth: 520 }} role="img" aria-label="Stop/Stuttering/Freezing tickets per day, September and October 2026">
           {[0, 50, 100, 150].map((g) => <g key={g}><line x1={left} x2={W - right} y1={y(g)} y2={y(g)} stroke={RULE} /><text x={left - 8} y={y(g) + 4} textAnchor="end" style={svgText}>{g}</text></g>)}
           {[1, 5, 10, 15, 20, 25, 30].map((d) => <text key={d} x={x(d - 1)} y={Hh - 26} textAnchor="middle" style={svgText}>{d}</text>)}
           <text x={left + pw / 2} y={Hh - 6} textAnchor="middle" style={{ ...svgText, fontWeight: 600 }}>Day of month</text>
           <text transform={`rotate(-90 13 ${top + ph / 2})`} x={13} y={top + ph / 2} textAnchor="middle" style={{ ...svgText, fontWeight: 600 }}>Stop/Stuttering/Freezing tickets per day</text>
-          <path d={path(R.stutter.sep)} fill="none" stroke={MUTED} strokeWidth={2} opacity={0.8} />
-          <path d={path(R.stutter.oct)} fill="none" stroke={col} strokeWidth={2.8} />
+          <path data-series="September" d={path(R.stutter.sep)} fill="none" stroke={MUTED} strokeWidth={2} opacity={0.8} />
+          <path data-series="October" d={path(R.stutter.oct)} fill="none" stroke={col} strokeWidth={2.8} />
           <circle cx={x(oi)} cy={y(O.peak)} r={4.5} fill={AMBER} />
           <text x={x(oi) - 8} y={y(O.peak) + 4} textAnchor="end" style={{ ...svgText, fill: AMBER, fontWeight: 700 }}>{O.day} Oct: {O.peak}, Calgary outage</text>
-        </svg>
+        </FocusSvg>
       );
     };
 
@@ -10510,7 +10564,7 @@ export default function ReliabilityScorecards() {
       const x = (j) => l + (j * pw) / (lineMonths.length - 1), y = (v) => t + ph - ((v - lo) / (hi - lo)) * ph;
       const ticks = [0, 1, 2, 3].map((q) => lo + ((hi - lo) * q) / 3);
       return (
-        <svg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block" }} role="img">
+        <FocusSvg viewBox={`0 0 ${W} ${Hh}`} width="100%" style={{ display: "block" }} role="img">
           {ticks.map((g, q) => <g key={q}><line x1={l} x2={W - r} y1={y(g)} y2={y(g)} stroke={RULE} /><text x={l - 6} y={y(g) + 4} textAnchor="end" style={{ ...svgText, fontSize: 11 }}>{fmt(g)}</text></g>)}
           {lineMonths.map((k, j) => <text key={k} x={x(j)} y={Hh - 8} textAnchor="middle" style={{ ...svgText, fontSize: 10.5 }}>{MONTHS[k].slice(0, 3)}</text>)}
           {opts.title && <text x={l} y={12} style={{ ...svgText, fontSize: 12, fontWeight: 700, fill: T.text }}>{opts.title}</text>}
@@ -10521,13 +10575,13 @@ export default function ReliabilityScorecards() {
             const lastJ = lineMonths.length - 1, lv = sr.vals[iOct];
             const othersY = series.filter((o) => o !== sr).map((o) => y(o.vals[iOct]));
             const myY = y(lv), close = othersY.some((oy) => Math.abs(oy - myY) < 15), nudge = close ? (othersY.every((oy) => oy >= myY) ? -6 : 8) : 0;
-            return <g key={sr.name}><path d={pts} fill="none" stroke={sr.color} strokeWidth={2.8} />
+            return <g key={sr.name} data-series={sr.name}><path data-series={sr.name} d={pts} fill="none" stroke={sr.color} strokeWidth={2.8} />
               {lineMonths.map((k, j) => <circle key={k} cx={x(j)} cy={y(sr.vals[k])} r={j === lastJ ? 4.5 : 2.2} fill={sr.color} />)}
               <text x={x(lastJ) + 8} y={y(lv) + 4 + nudge} style={{ ...svgText, fontSize: 12, fontWeight: 700, fill: sr.color }}>{fmt(lv)}</text>
               {opts.allLabels && lineMonths.slice(0, -1).filter((k) => !opts.labelKs || opts.labelKs.includes(k)).map((k) => { const j = lineMonths.indexOf(k); return <text key={"al" + k} x={x(j)} y={y(sr.vals[k]) + (j > 0 && sr.vals[k] < sr.vals[lineMonths[j - 1]] && sr.vals[k] < sr.vals[lineMonths[j + 1]] ? 17 : -8)} textAnchor="middle" style={{ ...svgText, fontSize: 10.5, fontWeight: 700, fill: sr.color }}>{fmt(sr.vals[k])}</text>; })}
               {opts.startLabel && <text x={x(0) + 2} y={y(sr.vals[startK]) - 8} textAnchor="start" style={{ ...svgText, fontSize: 12, fontWeight: 700, fill: sr.color }}>{fmt(sr.vals[startK])}</text>}</g>;
           })}
-        </svg>
+        </FocusSvg>
       );
     };
     const platLegend = <div className="dk-legend"><span><i style={{ background: col }} />Mediaroom (Optik TV Legacy)</span><span><i style={{ background: AMBER }} />OPUS (TV Evolution)</span></div>;
