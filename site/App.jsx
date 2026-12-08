@@ -584,7 +584,7 @@ const SWEEPR = {
   },
   webAppRate: {
     a: [58.1,59.5,59.2,59.1,58.7,59.9,56.3,61.3,52.9,54.4,56.8,54.0,59.49,61.21,63.96,61.24,64.19,63.79,63.48,64.07,64.43,65.15,null],
-    t: [null,null,null,null,null,null,null,null,null,null,null,null,59.4,59.7,60.1,60.4,60.7,61.0,61.4,61.7,62.0,62.35,62.67]
+    t: [null,null,null,null,null,null,null,null,null,null,null,null,59.41,59.73,60.06,60.39,60.71,61.04,61.37,61.69,62.02,62.35,62.67]
   },
   ivrRate: {
     a: [null,null,null,null,null,null,null,null,null,null,null,null,13.9,12.7,12.5,12.4,null,null,null,null,null,null,null],
@@ -1481,9 +1481,12 @@ function YearToggle({ on, onChange, plan, T, bars }) {
     </div>
   );
 }
+const PRIOR_GREY = "#8B959C";
 function LineChart(props) {
   const { labels, seriesDefs, colors } = props;
-  const [on, setOn] = useState(false);
+  const [on, setOnRaw] = useState(false);
+  const [focus, setFocus] = useState(null);
+  const setOn = (v) => { setOnRaw(v); setFocus(null); };
   const own = seriesDefs.some((s) => s.key === "prior");
   const plan = own ? null : ovPlan(labels, seriesDefs.map((s) => s.data));
   let view = props;
@@ -1491,14 +1494,28 @@ function LineChart(props) {
     const defs = seriesDefs.flatMap((s, k) => {
       const col = s.color || colors[s.key], base = s.label || s.key;
       const cur = { ...s, color: col, label: `${base} ${plan.cur}`, data: ovPick(plan, k, plan.cur) }, prior = ovPick(plan, k, plan.prev);
-      return prior.some((v) => v != null) ? [cur, { ...s, key: `${s.key}-prev`, color: col, dash: "2 4", label: `${base} ${plan.prev}`, data: prior }] : [cur];
+      return prior.some((v) => v != null) ? [cur, { ...s, key: `${s.key}-prev`, color: PRIOR_GREY, dash: "2 4", label: `${base} ${plan.prev}`, data: prior }] : [cur];
     });
     view = { ...props, labels: plan.labels, seriesDefs: defs };
   }
   return (
     <div>
       {plan && <YearToggle on={on} onChange={setOn} plan={plan} T={props.T} />}
-      <LineChartBase {...view} />
+      {plan && on && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", margin: "0 0 6px" }}>
+          {view.seriesDefs.map((s, si) => {
+            const id = s.key || String(si), col = s.color || colors[s.key], dim = focus != null && focus !== id;
+            return (
+              <button key={id} type="button" aria-pressed={focus === id} onClick={() => setFocus(focus === id ? null : id)}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, background: focus === id ? props.T.band : "transparent", border: `1px solid ${focus === id ? col : props.T.border}`, borderRadius: 999, padding: "2px 10px", cursor: "pointer", fontFamily: FONT, fontSize: 11.5, color: props.T.textSecondary, opacity: dim ? 0.45 : 1 }}>
+                <span style={{ width: 16, height: 0, borderTop: `2.5px ${s.dash ? "dotted" : "solid"} ${col}` }} />{s.label || s.key}
+              </button>
+            );
+          })}
+          <span style={{ fontSize: 11, color: props.T.textFaint }}>{focus != null ? "Click the line again or the chart background to clear" : "Click a line or a name to focus it"}</span>
+        </div>
+      )}
+      <LineChartBase {...view} focus={focus} onFocus={setFocus} />
     </div>
   );
 }
@@ -1537,9 +1554,13 @@ function StackedBarChart(props) {
   );
 }
 
-function LineChartBase({ labels, seriesDefs, height = 240, yFmt, colors, T }) {
+function LineChartBase({ labels, seriesDefs, height = 240, yFmt, colors, T, focus, onFocus }) {
   const wrapRef = useRef(null);
   const [hoverI, setHoverI] = useState(null);
+  // Focus: clicking a line (or its legend chip) keeps that series prominent and fades the others; state is lifted when the parent passes onFocus.
+  const [focusLocal, setFocusLocal] = useState(null);
+  const fKey = onFocus ? focus : focusLocal, setF = onFocus || setFocusLocal;
+  const idOf = (s, si) => s.key || String(si);
   const left = 52, right = 60, top = 14, bottom = 22;
   const plotW = VIEW_W - left - right;
   const plotH = height - top - bottom;
@@ -1573,7 +1594,7 @@ function LineChartBase({ labels, seriesDefs, height = 240, yFmt, colors, T }) {
 
   return (
     <div ref={wrapRef} style={{ position: "relative", width: "100%", aspectRatio: `${VIEW_W} / ${height}` }} onMouseMove={handleMove} onMouseLeave={() => setHoverI(null)}>
-      <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`}>
+      <svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${height}`} onClick={() => { if (fKey != null) setF(null); }}>
         {Array.from({ length: 5 }).map((_, t) => {
           const v = min + (span * t) / 4;
           const y = yScale(v);
@@ -1601,14 +1622,17 @@ function LineChartBase({ labels, seriesDefs, height = 240, yFmt, colors, T }) {
           const col = seriesColor(s);
           // label above the point unless another series sits higher that month (ties: lower index wins)
           const above = (p) => seriesDefs.every((o, oi) => oi === si || o.data[p.i] == null || o.data[p.i] < p.v || (o.data[p.i] === p.v && oi > si));
+          const id = idOf(s, si), dim = fKey != null && fKey !== id, isF = fKey === id;
           return (
-            <g key={si}>
-              <path d={d} fill="none" stroke={col} strokeWidth="2.5" strokeDasharray={s.dash || undefined} />
-              {pts.map((p) => (
-                <text key={p.i} x={p.x} y={above(p) ? p.y - 7 : p.y + 13} fontSize="9.5" fontWeight="600" fill={col}
+            <g key={si} opacity={dim ? 0.18 : 1}>
+              <path d={d} fill="none" stroke={col} strokeWidth={isF ? 3.8 : 2.5} strokeDasharray={s.dash || undefined} />
+              <path d={d} fill="none" stroke="transparent" strokeWidth="16" style={{ cursor: "pointer", pointerEvents: "stroke" }}
+                onClick={(e) => { e.stopPropagation(); setF(isF ? null : id); }}><title>{`${s.label || s.key}: click to ${isF ? "clear focus" : "focus this line"}`}</title></path>
+              {!dim && pts.map((p) => (
+                <text key={p.i} x={p.x} y={above(p) ? p.y - 7 : p.y + 13} fontSize="9.5" fontWeight={isF ? 800 : 600} fill={col} style={{ pointerEvents: "none" }}
                   textAnchor={p.x <= left + 1 ? "start" : p.x >= VIEW_W - right - 1 ? "end" : "middle"}>{yFmt(p.v)}</text>
               ))}
-              {hoverI != null && s.data[hoverI] != null && (
+              {!dim && hoverI != null && s.data[hoverI] != null && (
                 <circle cx={xScale(hoverI)} cy={yScale(s.data[hoverI])} r="3.5" fill={col} stroke={T.surface} strokeWidth="1.5" />
               )}
             </g>
@@ -1625,7 +1649,7 @@ function LineChartBase({ labels, seriesDefs, height = 240, yFmt, colors, T }) {
         }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>{labels[hoverI]}</div>
           {seriesDefs.map((s, si) => s.data[hoverI] != null && (
-            <div key={si} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div key={si} style={{ display: "flex", alignItems: "center", gap: 6, opacity: fKey != null && fKey !== idOf(s, si) ? 0.45 : 1, fontWeight: fKey === idOf(s, si) ? 700 : 400 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: seriesColor(s), display: "inline-block" }} />
               {s.label || s.key}: <b>{yFmt(s.data[hoverI])}</b>
             </div>
