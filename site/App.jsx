@@ -3306,9 +3306,9 @@ const DECK_SOURCE = "Source: Churn Measurement 2026 workbook (KPIs, Looker ticke
 // one to three columns. A column holds a head, optional 2 x 2 tiles ({ label, value, sub, d: [[text, tone], ...] }) and bullets ({ lead, text }).
 const EXEC_DECK = {
   month: "Nov 2026",
-  titles: ["November at a glance", "HSIA: what to highlight", "TV: what to highlight", "Read with care, and next steps"],
+  titles: ["November at a glance", "HSIA Overview", "TV Overview", "Next Steps"],
   slides: [
-    { lead: "TV improved on every KPI. HSIA tickets, repairs and churn improved, but HSIA calls are up 17% on last year.",
+    { lead: "TV improved on every KPI and SHS on every volume KPI. HSIA tickets, repairs and churn improved, but HSIA calls are up 17% on last year.",
       cols: [
         { head: "HSIA", key: "HSIA", tiles: [
           { label: "Tickets", value: "52.6K", sub: "2.53 per 100", d: [["−1.5% MoM", "good"], ["+4.9% YoY", "bad"]] },
@@ -3321,7 +3321,13 @@ const EXEC_DECK = {
           { label: "Calls offered", value: "58.8K", sub: "5.09 per 100", d: [["−6.6% MoM", "good"], ["−12.3% YoY", "good"]] },
           { label: "Repairs", value: "1.6K", sub: "0.14 per 100", d: [["−10.9% MoM", "good"], ["−10.1% YoY", "good"]] },
           { label: "Churn per 100", value: "1.31", sub: "go/national", d: [["−0.02 MoM", "good"], ["−0.04 YoY", "good"]] }
-        ], bullets: [{ lead: "Tickets, calls and repairs all fell,", text: "reversing the September and October rise." }] }
+        ], bullets: [{ lead: "Tickets, calls and repairs all fell,", text: "reversing the September and October rise." }] },
+        { head: "SHS", key: "SHS", tiles: [
+          { label: "Tickets", value: "31.2K", sub: "3.36 per 100", d: [["−14.7% MoM", "good"], ["−28.1% YoY", "good"]] },
+          { label: "Calls offered", value: "50.9K", sub: "5.50 per 100", d: [["−13.8% MoM", "good"], ["−15.4% YoY", "good"]] },
+          { label: "Repairs", value: "3.7K", sub: "0.40 per 100", d: [["−7.0% MoM", "good"], ["−21.9% YoY", "good"]] },
+          { label: "Churn per 100", value: "1.35", sub: "go/national", d: [["+0.01 MoM", "bad"], ["−0.04 YoY", "good"]] }
+        ], bullets: [{ lead: "A strong month on volumes, with churn flat.", text: "Calls (the workbook's SHS 1.0 line) are low and the team is investigating, and the 14.7% ticket drop is to be confirmed against the next pull, so avoid presenting either as a settled win." }] }
       ] },
     { lead: "Churn, repairs and connectivity improved. Calls, rising issues and tickets against last year need attention.",
       cols: [
@@ -3352,17 +3358,13 @@ const EXEC_DECK = {
           { lead: "Small risers in November.", text: "Remote Programming +11.5%, No Audio +21.4%, TV+ App +28.4% MoM." }
         ] }
       ] },
-    { lead: "Three points to say out loud, then the storyline for the call.",
+    { lead: "The storyline for the call and the next proof points.",
       cols: [
-        { head: "Read these figures with care", bullets: [
-          { lead: "HSIA tickets.", text: "52,574 is the Looker HSIA All total (Look 2158), consistent with September and October. The KPI tab's own November cell (54,385) is on a different basis and would show a false rise." },
-          { lead: "TV rates.", text: "Rates use the TV Customer Base Breakdown total (1,153,948) as the November base, because the KPI tab has no November base yet. Churn is the KPI tab's 1.31." },
-          { lead: "B2B voice of customer.", text: "The latest reading is September, not November." }
-        ] },
         { head: "Storyline and next steps", bullets: [
           { lead: "1. TV is recovering.", text: "Tickets, calls and repairs are all down. Lead with this." },
           { lead: "2. HSIA tickets and churn are better, but calls are 17% above last year.", text: "Ask for support on the repeat contact question." },
-          { lead: "3. Next proof points.", text: "Stuck on Initializing holdback and firmware results, and the HSIA Slow Speeds and No Dataflow work." }
+          { lead: "3. SHS volumes are sharply lower.", text: "Confirm the calls and ticket drops before presenting them as a win. Churn is flat at 1.35." },
+          { lead: "4. Next proof points.", text: "Stuck on Initializing holdback and firmware results, and the HSIA Slow Speeds and No Dataflow work." }
         ] }
       ] }
   ]
@@ -3476,7 +3478,7 @@ function deckToPptxSlides(deck) {
       sh.push(pptxShape({ x: ix, y: y0 + 8, w: iw, h: 26, inset: 0, paras: [{ t: c.head, sz: 14, b: true, color: c.tone ? toneCol(c.tone) : c.key ? (c.key === "TV" ? "#2B8000" : C.heading) : C.heading }] }));
       let yy = y0 + 40;
       if (c.tiles) {
-        const tw = (iw - 10) / 2, th = 92;
+        const tw = (iw - 10) / 2, th = 104;
         c.tiles.forEach((t, j) => {
           const tx = ix + (j % 2) * (tw + 10), ty = yy + Math.floor(j / 2) * (th + 10);
           sh.push(pptxShape({ x: tx, y: ty, w: tw, h: th, fill: C.panel, radius: 4000 }));
@@ -3484,7 +3486,7 @@ function deckToPptxSlides(deck) {
             { t: t.label.toUpperCase(), sz: 7.5, b: true, color: C.muted },
             { t: t.value, sz: 20, b: true, color: C.heading, space: 2 },
             { t: t.sub, sz: 7.5, color: C.faint },
-            { runs: t.d.flatMap(([tx2, tn], k) => [{ t: (k ? "  ·  " : "") + tx2, sz: 8.5, b: true, color: toneCol(tn) }]), space: 2 }
+            ...t.d.map(([tx2, tn], k) => ({ t: tx2, sz: 8.5, b: true, color: toneCol(tn), space: k ? 0 : 3 }))
           ] }));
         });
         yy += 2 * (th + 10) + 4;
@@ -3530,7 +3532,7 @@ function deckToHtml(deck) {
   const C = DECK_LIGHT, e = xmlEsc;
   const tone = (t) => (t === "good" ? C.good : t === "bad" ? C.bad : C.muted);
   const chrome = (n, title, body) => `<section class="slide"><header><div class="eyebrow">Reliability Strategy · Executive summary · ${e(deck.month)}</div><div class="row"><h1>${e(title)}</h1><span class="num">${n} / 4</span></div></header><div class="body">${body}</div><footer>${e(DECK_SOURCE)}</footer></section>`;
-  const colHtml = (c) => `<div class="card"><div class="prod" style="color:${c.tone ? tone(c.tone) : C.heading}">${e(c.head)}</div>${c.tiles ? `<div class="tiles">${c.tiles.map((t) => `<div class="tile"><div class="lbl">${e(t.label)}</div><div class="val">${e(t.value)}</div><div class="sub">${e(t.sub)}</div><div class="d">${t.d.map(([x, tn]) => `<span style="color:${tone(tn)}">${e(x)}</span>`).join(" · ")}</div></div>`).join("")}</div>` : ""}${c.bullets ? `<ul class="bl">${c.bullets.map((b) => `<li><b>${e(b.lead)}</b> ${e(b.text)}</li>`).join("")}</ul>` : ""}</div>`;
+  const colHtml = (c) => `<div class="card"><div class="prod" style="color:${c.tone ? tone(c.tone) : C.heading}">${e(c.head)}</div>${c.tiles ? `<div class="tiles">${c.tiles.map((t) => `<div class="tile"><div class="lbl">${e(t.label)}</div><div class="val">${e(t.value)}</div><div class="sub">${e(t.sub)}</div><div class="d">${t.d.map(([x, tn]) => `<div style="color:${tone(tn)}">${e(x)}</div>`).join("")}</div></div>`).join("")}</div>` : ""}${c.bullets ? `<ul class="bl">${c.bullets.map((b) => `<li><b>${e(b.lead)}</b> ${e(b.text)}</li>`).join("")}</ul>` : ""}</div>`;
   const sections = deck.slides.map((sl, i) => chrome(i + 1, deck.titles[i], `${sl.lead ? `<div class="lead">${e(sl.lead)}</div>` : ""}<div class="cols" style="grid-template-columns:repeat(${sl.cols.length},1fr)">${sl.cols.map(colHtml).join("")}</div>`));
   const css = `@page{size:13.333in 7.5in;margin:0}html,body{margin:0;background:#fff}body{font-family:'Hanken Grotesk',Arial,Helvetica,sans-serif;color:${C.text};-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide{width:13.333in;height:7.5in;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;overflow:hidden;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}header{background:${C.band};color:#fff;padding:14px 40px 12px;border-bottom:4px solid ${C.green}}.eyebrow{font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.bandText}}.row{display:flex;justify-content:space-between;align-items:baseline}h1{margin:4px 0 0;font-size:20pt;font-weight:700}.num{font-size:10pt;color:${C.bandText}}.body{flex:1;padding:20px 40px;min-height:0}footer{padding:6px 40px 12px;font-size:7.5pt;color:${C.faint}}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:100%}.card{border:1px solid ${C.border};border-radius:10px;padding:14px 16px;background:#fff;box-sizing:border-box;display:flex;flex-direction:column}.prod{font-size:13pt;font-weight:800;margin-bottom:8px}.tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;flex:1}.mv,.spark,.issue,.sub2{flex:none}.tile{background:${C.panel};border-radius:8px;padding:10px 12px}.lbl{font-size:7.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${C.muted}}.val{font-size:18pt;font-weight:700;color:${C.heading};margin-top:4px;line-height:1.1}.val.big{font-size:22pt}.sub{font-size:7.5pt;color:${C.faint};margin-top:3px}.d{font-size:9pt;font-weight:700;margin-top:4px}.issue{font-size:12pt;font-weight:700;margin-top:4px}.sub2{font-size:9.5pt;color:${C.muted};margin-top:2px}.spark{background:${C.panel};border-radius:8px;padding:10px 12px 6px;margin:10px 0}.cap{font-size:7.5pt;color:${C.faint}}.mv{margin-top:10px}.mvr{display:flex;justify-content:space-between;gap:8px;font-size:8.5pt;padding:3px 0;border-bottom:1px solid ${C.border}}table{width:100%;border-collapse:collapse;font-size:9.5pt}th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:${C.muted};padding:6px 8px;border-bottom:1px solid ${C.border}}td{padding:8px;border-bottom:1px solid ${C.border};vertical-align:top}.ss{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.note{font-size:9.5pt;color:${C.muted};margin-top:18px}.empty{color:${C.muted}}.lead{font-size:12.5pt;font-weight:700;color:${C.heading};margin-bottom:12px}.bl{margin:10px 0 0;padding-left:18px;font-size:12pt;line-height:1.45;color:${C.muted}}.bl li{margin-bottom:12px}.bl b{color:${C.text}}.cols{height:auto}.tiles{flex:none;grid-auto-rows:auto}`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>Reliability Strategy — Executive summary ${e(deck.month)}</title><style>${css}</style></head><body>${sections.join("")}</body></html>`;
@@ -10944,7 +10946,7 @@ export default function ReliabilityScorecards() {
                       <div style={lbl}>{t.label}</div>
                       <div style={{ fontSize: 22, fontWeight: 700, color: T.heading, lineHeight: 1.1, marginTop: 4 }}>{t.value}</div>
                       <div style={{ fontSize: 10, color: T.textFaint, marginTop: 2 }}>{t.sub}</div>
-                      <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 4 }}>{t.d.map(([x, tn], k) => <span key={k} style={{ color: tileTone(tn) }}>{k ? "  ·  " : ""}{x}</span>)}</div>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 4 }}>{t.d.map(([x, tn], k) => <div key={k} style={{ color: tileTone(tn) }}>{x}</div>)}</div>
                     </div>
                   ))}
                 </div>
