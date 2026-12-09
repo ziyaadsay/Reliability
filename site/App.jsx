@@ -3301,7 +3301,72 @@ function initiativesByTheme(product, themes, issue) {
 // ---------------------------------------------------------------------------
 const DECK_W = 1120, DECK_H = 630;
 const DECK_LIGHT = { bg: "#FFFFFF", band: "#4B286D", bandText: "#C9A9E8", green: "#66CC02", panel: "#F6F2FA", border: "#E7E3EC", text: "#2C2E30", muted: "#676E73", faint: "#9A93A6", heading: "#4B286D", good: "#2B8000", bad: "#B3261E" };
-const DECK_SOURCE = "Source: Churn Measurement 2026 workbook (KPIs, Looker ticket categories, HSIA ticket recategorization, initiatives) · Self Assure metrics (Sweepr) · ticket, repair and churn rates are per 100 subscribers";
+const DECK_SOURCE = "Source: Churn Measurement 2026 workbook (KPIs, Looker ticket categories, HSIA ticket recategorization) · TS Calls Offered by Product · TV Customer Base Breakdown · Reliability Strategy dashboard, Nov 2026 · ticket, repair and churn rates are per 100 subscribers";
+// November 2026 executive summary: hand-written for the Director and VP update (rewrite each month). Four slides; each has an optional lead line and
+// one to three columns. A column holds a head, optional 2 x 2 tiles ({ label, value, sub, d: [[text, tone], ...] }) and bullets ({ lead, text }).
+const EXEC_DECK = {
+  month: "Nov 2026",
+  titles: ["November at a glance", "HSIA: what to highlight", "TV: what to highlight", "Read with care, and next steps"],
+  slides: [
+    { lead: "TV improved on every KPI. HSIA tickets, repairs and churn improved, but HSIA calls are up 17% on last year.",
+      cols: [
+        { head: "HSIA", key: "HSIA", tiles: [
+          { label: "Tickets", value: "52.6K", sub: "2.53 per 100", d: [["−1.5% MoM", "good"], ["+4.9% YoY", "bad"]] },
+          { label: "Calls offered", value: "84.1K", sub: "4.04 per 100", d: [["+0.1% MoM", "bad"], ["+17.0% YoY", "bad"]] },
+          { label: "Repairs", value: "15.2K", sub: "0.73 per 100", d: [["−10.0% MoM", "good"], ["−6.4% YoY", "good"]] },
+          { label: "Churn per 100", value: "0.88", sub: "go/national", d: [["−0.13 MoM", "good"], ["−0.19 YoY", "good"]] }
+        ], bullets: [{ lead: "Calls are rising faster than tickets.", text: "The calls rate is 4.04 per 100 against 3.47 a year ago, which points to repeat and status contact." }] },
+        { head: "TV", key: "TV", tiles: [
+          { label: "Tickets", value: "36.3K", sub: "3.15 per 100", d: [["−7.3% MoM", "good"], ["−13.8% YoY", "good"]] },
+          { label: "Calls offered", value: "58.8K", sub: "5.09 per 100", d: [["−6.6% MoM", "good"], ["−12.3% YoY", "good"]] },
+          { label: "Repairs", value: "1.6K", sub: "0.14 per 100", d: [["−10.9% MoM", "good"], ["−10.1% YoY", "good"]] },
+          { label: "Churn per 100", value: "1.31", sub: "go/national", d: [["−0.02 MoM", "good"], ["−0.04 YoY", "good"]] }
+        ], bullets: [{ lead: "Tickets, calls and repairs all fell,", text: "reversing the September and October rise." }] }
+      ] },
+    { lead: "Churn, repairs and connectivity improved. Calls, rising issues and tickets against last year need attention.",
+      cols: [
+        { head: "What improved", tone: "good", bullets: [
+          { lead: "Churn 0.88 per 100.", text: "Down 0.13 on October and 0.19 on last year, the best result of the month." },
+          { lead: "Repairs down 10% MoM and 6.4% YoY.", text: "ONT Not Ranged is down 21.6% YoY." },
+          { lead: "Slow Speeds is easing.", text: "12.5K tickets against 13.0K in October, but still about 26% above Nov 2025 (9.9K)." },
+          { lead: "Connectivity eased.", text: "Losing Sync down 7.9% MoM. No Dataflow down 4.6% MoM (11.4K) but still up 17.8% YoY, and still the top issue." }
+        ] },
+        { head: "What to watch", tone: "bad", bullets: [
+          { lead: "Calls up 17% YoY.", text: "84.1K offered, 4.04 per 100 against 3.47, while tickets are up 4.9%. Repeat and status contact is the question to raise." },
+          { lead: "Rising issues.", text: "Historical Data +15.7% MoM (2.9K), No Sync +3.6% MoM and +7.7% YoY, Wireless Can't Connect up again (5.4K)." },
+          { lead: "Tickets still above last year.", text: "52.6K, up 4.9% YoY (2.53 against 2.42 per 100)." },
+          { lead: "B2B voice of customer.", text: "Latest reading is September (20.9, 220 bps worse than last year), not a November figure." }
+        ] }
+      ] },
+    { lead: "Every TV KPI improved. Channel issues, annual churn and the shrinking base are the points to watch.",
+      cols: [
+        { head: "What improved", tone: "good", bullets: [
+          { lead: "Every KPI improved.", text: "Tickets −7.3% MoM and −13.8% YoY (36.3K), calls −6.6% and −12.3% (58.8K), repairs −10.9% (1.6K)." },
+          { lead: "Stuck on Initializing down 10.7% MoM to 4.6K.", text: "Still the top TV issue and still up 6.8% YoY. The drop is not yet attributed to a fix. The December holdback test and the firmware nights (7 to 9 Dec) are the next proof points." },
+          { lead: "Large year over year gains.", text: "Digital Box No Boot −60%, No Video −24%, Recording issues −22%." }
+        ] },
+        { head: "What to watch", tone: "bad", bullets: [
+          { lead: "Channel issues are up on last year.", text: "Channel Not Working +61% YoY (2.3K), Missing Channels +28% YoY (1.7K, down 21.7% MoM), Stop/Stuttering/Freezing +11% YoY." },
+          { lead: "Annual churn is 1.87 against 1.51 in 2025 (+0.36).", text: "This runs against the monthly trend (1.31, down 0.04 YoY)." },
+          { lead: "The base is down 2.9% YoY.", text: "1.15M subscribers, about 34K fewer than a year ago." },
+          { lead: "Small risers in November.", text: "Remote Programming +11.5%, No Audio +21.4%, TV+ App +28.4% MoM." }
+        ] }
+      ] },
+    { lead: "Three points to say out loud, then the storyline for the call.",
+      cols: [
+        { head: "Read these figures with care", bullets: [
+          { lead: "HSIA tickets.", text: "52,574 is the Looker HSIA All total (Look 2158), consistent with September and October. The KPI tab's own November cell (54,385) is on a different basis and would show a false rise." },
+          { lead: "TV rates.", text: "Rates use the TV Customer Base Breakdown total (1,153,948) as the November base, because the KPI tab has no November base yet. Churn is the KPI tab's 1.31." },
+          { lead: "B2B voice of customer.", text: "The latest reading is September, not November." }
+        ] },
+        { head: "Storyline and next steps", bullets: [
+          { lead: "1. TV is recovering.", text: "Tickets, calls and repairs are all down. Lead with this." },
+          { lead: "2. HSIA tickets and churn are better, but calls are 17% above last year.", text: "Ask for support on the repeat contact question." },
+          { lead: "3. Next proof points.", text: "Stuck on Initializing holdback and firmware results, and the HSIA Slow Speeds and No Dataflow work." }
+        ] }
+      ] }
+  ]
+};
 
 function sparkPoints(series, w, h) {
   const idx = series.map((v, i) => [i, v]).filter(([, v]) => v != null);
@@ -3399,81 +3464,36 @@ function deckToPptxSlides(deck) {
     ...shapes,
     pptxShape({ x: 36, y: 600, w: 1048, h: 20, inset: 0, paras: [{ t: DECK_SOURCE, sz: 7.5, color: C.faint }] })
   ];
-  const colW = 338, gap = 17, top = 100, cardH = 488;
-
-  // Slide 1 — KPI cards per product
-  const s1 = [];
-  deck.kpis.forEach((k, i) => {
-    const x = 36 + i * (colW + gap);
-    s1.push(pptxShape({ x, y: top, w: colW, h: cardH, fill: C.bg, line: C.border, radius: 4000 }));
-    s1.push(pptxShape({ x: x + 14, y: top + 10, w: colW - 28, h: 26, inset: 0, paras: [{ t: k.product, sz: 14, b: true, color: k.color }] }));
-    const tw = (colW - 28 - 10) / 2, th = (cardH - 50 - 20) / 3;
-    k.tiles.forEach((t, j) => {
-      const tx = x + 14 + (j % 2) * (tw + 10), ty = top + 46 + Math.floor(j / 2) * (th + 10);
-      s1.push(pptxShape({ x: tx, y: ty, w: tw, h: th, fill: C.panel, radius: 4000 }));
-      s1.push(pptxShape({ x: tx + 10, y: ty + 8, w: tw - 20, h: th - 16, inset: 0, paras: [
-        { t: t.label.toUpperCase(), sz: 7.5, b: true, color: C.muted },
-        { t: t.value, sz: 20, b: true, color: C.heading, space: 4 },
-        { t: t.month, sz: 7.5, color: C.faint },
-        { t: t.yoy ? `${t.yoy.text} YoY` : "—", sz: 9, b: true, color: t.yoy ? toneCol(t.yoy.tone) : C.faint, space: 4 }
-      ] }));
+  const colH = 488, top = 100;
+  const out = deck.slides.map((sl, si) => {
+    const sh = [];
+    let y0 = top;
+    if (sl.lead) { sh.push(pptxShape({ x: 36, y: top - 4, w: 1048, h: 34, inset: 0, anchor: "ctr", paras: [{ t: sl.lead, sz: 12.5, b: true, color: C.heading }] })); y0 = top + 40; }
+    const n = sl.cols.length, gap = 16, cw = (1048 - gap * (n - 1)) / n, ch = top + colH - y0;
+    sl.cols.forEach((c, ci) => {
+      const x = 36 + ci * (cw + gap), ix = x + 14, iw = cw - 28;
+      sh.push(pptxShape({ x, y: y0, w: cw, h: ch, fill: C.bg, line: C.border, radius: 4000 }));
+      sh.push(pptxShape({ x: ix, y: y0 + 8, w: iw, h: 26, inset: 0, paras: [{ t: c.head, sz: 14, b: true, color: c.tone ? toneCol(c.tone) : c.key ? (c.key === "TV" ? "#2B8000" : C.heading) : C.heading }] }));
+      let yy = y0 + 40;
+      if (c.tiles) {
+        const tw = (iw - 10) / 2, th = 92;
+        c.tiles.forEach((t, j) => {
+          const tx = ix + (j % 2) * (tw + 10), ty = yy + Math.floor(j / 2) * (th + 10);
+          sh.push(pptxShape({ x: tx, y: ty, w: tw, h: th, fill: C.panel, radius: 4000 }));
+          sh.push(pptxShape({ x: tx + 10, y: ty + 6, w: tw - 20, h: th - 10, inset: 0, paras: [
+            { t: t.label.toUpperCase(), sz: 7.5, b: true, color: C.muted },
+            { t: t.value, sz: 20, b: true, color: C.heading, space: 2 },
+            { t: t.sub, sz: 7.5, color: C.faint },
+            { runs: t.d.flatMap(([tx2, tn], k) => [{ t: (k ? "  ·  " : "") + tx2, sz: 8.5, b: true, color: toneCol(tn) }]), space: 2 }
+          ] }));
+        });
+        yy += 2 * (th + 10) + 4;
+      }
+      if (c.bullets) sh.push(pptxShape({ x: ix, y: yy, w: iw, h: y0 + ch - yy - 8, inset: 0, paras: c.bullets.map((b, bi) => ({ runs: [{ t: "• " + b.lead + " ", sz: c.tiles ? 10.5 : 12.5, b: true, color: C.text }, { t: b.text, sz: c.tiles ? 10.5 : 12.5, color: C.muted }], space: bi ? (c.tiles ? 8 : 12) : 0 })) }));
     });
+    return chrome(si + 1, deck.titles[si], sh);
   });
-
-  // Slide 2 — top issue, trend, rising and falling per product
-  const s2 = [];
-  deck.issues.forEach((k, i) => {
-    const x = 36 + i * (colW + gap), ix = x + 14, iw = colW - 28;
-    s2.push(pptxShape({ x, y: top, w: colW, h: cardH, fill: C.bg, line: C.border, radius: 4000 }));
-    s2.push(pptxShape({ x: ix, y: top + 10, w: iw, h: 66, inset: 0, paras: [
-      { t: `${k.product.toUpperCase()} · TOP TICKET ISSUE — ${k.asOf.toUpperCase()}`, sz: 7.5, b: true, color: k.color },
-      { t: k.issue, sz: 12, b: true, color: C.text, space: 3 },
-      { runs: [{ t: `${k.volume.toLocaleString()} tickets · `, sz: 9.5, color: C.muted }, { t: k.yoy, sz: 9.5, b: true, color: toneCol(k.tone) }], space: 2 }
-    ] }));
-    const sy = top + 84, sh = 86;
-    s2.push(pptxShape({ x: ix, y: sy, w: iw, h: sh + 26, fill: C.panel, radius: 4000 }));
-    const pts = sparkPoints(k.trend, iw - 24, sh - 20);
-    if (pts.length > 1) s2.push(pptxPolyline({ x: ix + 12, y: sy + 10, w: iw - 24, h: sh - 20, points: pts, color: k.color, width: 2 }));
-    s2.push(pptxShape({ x: ix + 12, y: sy + sh - 4, w: iw - 24, h: 26, inset: 0, paras: [{ t: `${k.trendName} tickets · ${k.trendFrom} – ${k.trendTo} (${k.trendSrc})`, sz: 7.5, color: C.faint }] }));
-    const list = (title, rows, col, y) => [
-      pptxShape({ x: ix, y, w: iw, h: 18, inset: 0, paras: [{ t: title, sz: 8, b: true, color: col }] }),
-      ...rows.map((r, j) => pptxShape({ x: ix, y: y + 20 + j * 30, w: iw, h: 30, inset: 0, paras: [{ t: r.name, sz: 8.5, color: C.text }, { t: r.text, sz: 8, b: true, color: col }] }))
-    ];
-    const listY = sy + sh + 40;
-    s2.push(...list(`RISING · ${k.compare.toUpperCase()}`, k.rising, C.bad, listY));
-    s2.push(...list(`FALLING · ${k.compare.toUpperCase()}`, k.falling, C.good, listY + 20 + 3 * 30 + 12));
-  });
-
-  // Slide 3 — initiative milestones in the month
-  const s3 = [];
-  const cols = [[36, 96, "PRODUCT"], [140, 400, "INITIATIVE"], [548, 160, "THEME"], [716, 96, "STATUS"], [820, 110, "TIMELINE"], [938, 146, "PRIME"]];
-  s3.push(...cols.map(([cx, cw, hd]) => pptxShape({ x: cx, y: top, w: cw, h: 20, inset: 0, paras: [{ t: hd, sz: 7.5, b: true, color: C.muted }] })));
-  s3.push(pptxShape({ x: 36, y: top + 22, w: 1048, h: 1, fill: C.border }));
-  if (!deck.milestones.length) s3.push(pptxShape({ x: 36, y: top + 40, w: 1048, h: 30, inset: 0, paras: [{ t: `No initiative has a milestone dated ${deck.month}.`, sz: 11, color: C.muted }] }));
-  const rowH = Math.min(48, Math.floor(470 / Math.max(1, deck.milestones.length)));
-  deck.milestones.forEach((m, j) => {
-    const y = top + 30 + j * rowH;
-    const vals = [m.product, m.name, m.theme, m.status, m.timeline, m.prime];
-    cols.forEach(([cx, cw], ci) => s3.push(pptxShape({ x: cx, y, w: cw, h: rowH - 4, inset: 0, anchor: "ctr", paras: [{ t: vals[ci], sz: ci === 1 ? 10 : 9, b: ci <= 1 || ci === 3, color: ci === 0 ? m.color : ci === 3 ? (m.status === "Launched" ? C.good : m.status === "Stalled" ? C.bad : C.heading) : C.text }] })));
-    s3.push(pptxShape({ x: 36, y: y + rowH - 3, w: 1048, h: 1, fill: C.border }));
-  });
-
-  // Slide 4 — self-serve cards
-  const s4 = [];
-  const tw4 = (1048 - 4 * 14) / 5;
-  deck.selfServe.forEach((t, i) => {
-    const x = 36 + i * (tw4 + 14), y = 120, h = 190;
-    s4.push(pptxShape({ x, y, w: tw4, h, fill: C.bg, line: C.border, radius: 4000 }));
-    s4.push(pptxShape({ x: x + 12, y: y + 12, w: tw4 - 24, h: h - 24, inset: 0, paras: [
-      { t: t.label.toUpperCase(), sz: 7.5, b: true, color: C.muted },
-      { t: t.value, sz: 22, b: true, color: C.heading, space: 6 },
-      { t: t.sub, sz: 7.5, color: C.faint },
-      ...t.deltas.map(([d, suf]) => ({ t: d ? `${d.text} ${suf}` : "—", sz: 9, b: true, color: d ? toneCol(d.tone) : C.faint, space: 4 }))
-    ] }));
-  });
-  s4.push(pptxShape({ x: 36, y: 330, w: 1048, h: 60, inset: 0, paras: [{ t: deck.selfServeNote, sz: 9.5, color: C.muted }] }));
-
-  return [chrome(1, deck.titles[0], s1), chrome(2, deck.titles[1], s2), chrome(3, deck.titles[2], s3), chrome(4, deck.titles[3], s4)];
+  return out;
 }
 
 function pptxFromDeck(deck) {
@@ -3510,15 +3530,10 @@ function deckToHtml(deck) {
   const C = DECK_LIGHT, e = xmlEsc;
   const tone = (t) => (t === "good" ? C.good : t === "bad" ? C.bad : C.muted);
   const chrome = (n, title, body) => `<section class="slide"><header><div class="eyebrow">Reliability Strategy · Executive summary · ${e(deck.month)}</div><div class="row"><h1>${e(title)}</h1><span class="num">${n} / 4</span></div></header><div class="body">${body}</div><footer>${e(DECK_SOURCE)}</footer></section>`;
-  const s1 = `<div class="cols">${deck.kpis.map((k) => `<div class="card"><div class="prod" style="color:${k.color}">${e(k.product)}</div><div class="tiles">${k.tiles.map((t) => `<div class="tile"><div class="lbl">${e(t.label)}</div><div class="val">${e(t.value)}</div><div class="sub">${e(t.month)}</div><div class="d" style="color:${t.yoy ? tone(t.yoy.tone) : C.faint}">${t.yoy ? e(t.yoy.text) + " YoY" : "—"}</div></div>`).join("")}</div></div>`).join("")}</div>`;
-  const spark = (k) => { const w = 300, h = 66, pts = sparkPoints(k.trend, w, h); return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${k.color}" stroke-width="2" stroke-linejoin="round" points="${pts.map((p) => p.join(",")).join(" ")}"/></svg>`; };
-  const s2 = `<div class="cols">${deck.issues.map((k) => `<div class="card"><div class="lbl" style="color:${k.color}">${e(k.product)} · top ticket issue — ${e(k.asOf)}</div><div class="issue">${e(k.issue)}</div><div class="sub2">${k.volume.toLocaleString()} tickets · <b style="color:${tone(k.tone)}">${e(k.yoy)}</b></div><div class="spark">${spark(k)}<div class="cap">${e(k.trendName)} tickets · ${e(k.trendFrom)} – ${e(k.trendTo)} (${e(k.trendSrc)})</div></div>${[["Rising", k.rising, C.bad], ["Falling", k.falling, C.good]].map(([t, rows, col]) => `<div class="mv"><div class="lbl" style="color:${col}">${t} · ${e(k.compare)}</div>${rows.map((r) => `<div class="mvr"><span>${e(r.name)}</span><b style="color:${col}">${e(r.text)}</b></div>`).join("")}</div>`).join("")}</div>`).join("")}</div>`;
-  const s3 = deck.milestones.length
-    ? `<table><thead><tr><th>Product</th><th>Initiative</th><th>Theme</th><th>Status</th><th>Timeline</th><th>Prime</th></tr></thead><tbody>${deck.milestones.map((m) => `<tr><td style="color:${m.color};font-weight:700">${e(m.product)}</td><td><b>${e(m.name)}</b></td><td>${e(m.theme)}</td><td style="font-weight:700;color:${m.status === "Launched" ? C.good : m.status === "Stalled" ? C.bad : C.heading}">${e(m.status)}</td><td>${e(m.timeline)}</td><td>${e(m.prime)}</td></tr>`).join("")}</tbody></table>`
-    : `<p class="empty">No initiative has a milestone dated ${e(deck.month)}.</p>`;
-  const s4 = `<div class="ss">${deck.selfServe.map((t) => `<div class="card"><div class="lbl">${e(t.label)}</div><div class="val big">${e(t.value)}</div><div class="sub">${e(t.sub)}</div>${t.deltas.map(([d, suf]) => `<div class="d" style="color:${d ? tone(d.tone) : C.faint}">${d ? e(d.text) + " " + e(suf) : "—"}</div>`).join("")}</div>`).join("")}</div><p class="note">${e(deck.selfServeNote)}</p>`;
-  const css = `@page{size:13.333in 7.5in;margin:0}html,body{margin:0;background:#fff}body{font-family:'Hanken Grotesk',Arial,Helvetica,sans-serif;color:${C.text};-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide{width:13.333in;height:7.5in;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;overflow:hidden;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}header{background:${C.band};color:#fff;padding:14px 40px 12px;border-bottom:4px solid ${C.green}}.eyebrow{font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.bandText}}.row{display:flex;justify-content:space-between;align-items:baseline}h1{margin:4px 0 0;font-size:20pt;font-weight:700}.num{font-size:10pt;color:${C.bandText}}.body{flex:1;padding:20px 40px;min-height:0}footer{padding:6px 40px 12px;font-size:7.5pt;color:${C.faint}}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:100%}.card{border:1px solid ${C.border};border-radius:10px;padding:14px 16px;background:#fff;box-sizing:border-box;display:flex;flex-direction:column}.prod{font-size:13pt;font-weight:800;margin-bottom:8px}.tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;flex:1}.mv,.spark,.issue,.sub2{flex:none}.tile{background:${C.panel};border-radius:8px;padding:10px 12px}.lbl{font-size:7.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${C.muted}}.val{font-size:18pt;font-weight:700;color:${C.heading};margin-top:4px;line-height:1.1}.val.big{font-size:22pt}.sub{font-size:7.5pt;color:${C.faint};margin-top:3px}.d{font-size:9pt;font-weight:700;margin-top:4px}.issue{font-size:12pt;font-weight:700;margin-top:4px}.sub2{font-size:9.5pt;color:${C.muted};margin-top:2px}.spark{background:${C.panel};border-radius:8px;padding:10px 12px 6px;margin:10px 0}.cap{font-size:7.5pt;color:${C.faint}}.mv{margin-top:10px}.mvr{display:flex;justify-content:space-between;gap:8px;font-size:8.5pt;padding:3px 0;border-bottom:1px solid ${C.border}}table{width:100%;border-collapse:collapse;font-size:9.5pt}th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:${C.muted};padding:6px 8px;border-bottom:1px solid ${C.border}}td{padding:8px;border-bottom:1px solid ${C.border};vertical-align:top}.ss{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.note{font-size:9.5pt;color:${C.muted};margin-top:18px}.empty{color:${C.muted}}`;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Reliability Strategy — Executive summary ${e(deck.month)}</title><style>${css}</style></head><body>${chrome(1, deck.titles[0], s1)}${chrome(2, deck.titles[1], s2)}${chrome(3, deck.titles[2], s3)}${chrome(4, deck.titles[3], s4)}</body></html>`;
+  const colHtml = (c) => `<div class="card"><div class="prod" style="color:${c.tone ? tone(c.tone) : C.heading}">${e(c.head)}</div>${c.tiles ? `<div class="tiles">${c.tiles.map((t) => `<div class="tile"><div class="lbl">${e(t.label)}</div><div class="val">${e(t.value)}</div><div class="sub">${e(t.sub)}</div><div class="d">${t.d.map(([x, tn]) => `<span style="color:${tone(tn)}">${e(x)}</span>`).join(" · ")}</div></div>`).join("")}</div>` : ""}${c.bullets ? `<ul class="bl">${c.bullets.map((b) => `<li><b>${e(b.lead)}</b> ${e(b.text)}</li>`).join("")}</ul>` : ""}</div>`;
+  const sections = deck.slides.map((sl, i) => chrome(i + 1, deck.titles[i], `${sl.lead ? `<div class="lead">${e(sl.lead)}</div>` : ""}<div class="cols" style="grid-template-columns:repeat(${sl.cols.length},1fr)">${sl.cols.map(colHtml).join("")}</div>`));
+  const css = `@page{size:13.333in 7.5in;margin:0}html,body{margin:0;background:#fff}body{font-family:'Hanken Grotesk',Arial,Helvetica,sans-serif;color:${C.text};-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide{width:13.333in;height:7.5in;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;overflow:hidden;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}header{background:${C.band};color:#fff;padding:14px 40px 12px;border-bottom:4px solid ${C.green}}.eyebrow{font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.bandText}}.row{display:flex;justify-content:space-between;align-items:baseline}h1{margin:4px 0 0;font-size:20pt;font-weight:700}.num{font-size:10pt;color:${C.bandText}}.body{flex:1;padding:20px 40px;min-height:0}footer{padding:6px 40px 12px;font-size:7.5pt;color:${C.faint}}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:100%}.card{border:1px solid ${C.border};border-radius:10px;padding:14px 16px;background:#fff;box-sizing:border-box;display:flex;flex-direction:column}.prod{font-size:13pt;font-weight:800;margin-bottom:8px}.tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;flex:1}.mv,.spark,.issue,.sub2{flex:none}.tile{background:${C.panel};border-radius:8px;padding:10px 12px}.lbl{font-size:7.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${C.muted}}.val{font-size:18pt;font-weight:700;color:${C.heading};margin-top:4px;line-height:1.1}.val.big{font-size:22pt}.sub{font-size:7.5pt;color:${C.faint};margin-top:3px}.d{font-size:9pt;font-weight:700;margin-top:4px}.issue{font-size:12pt;font-weight:700;margin-top:4px}.sub2{font-size:9.5pt;color:${C.muted};margin-top:2px}.spark{background:${C.panel};border-radius:8px;padding:10px 12px 6px;margin:10px 0}.cap{font-size:7.5pt;color:${C.faint}}.mv{margin-top:10px}.mvr{display:flex;justify-content:space-between;gap:8px;font-size:8.5pt;padding:3px 0;border-bottom:1px solid ${C.border}}table{width:100%;border-collapse:collapse;font-size:9.5pt}th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:${C.muted};padding:6px 8px;border-bottom:1px solid ${C.border}}td{padding:8px;border-bottom:1px solid ${C.border};vertical-align:top}.ss{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.note{font-size:9.5pt;color:${C.muted};margin-top:18px}.empty{color:${C.muted}}.lead{font-size:12.5pt;font-weight:700;color:${C.heading};margin-bottom:12px}.bl{margin:10px 0 0;padding-left:18px;font-size:12pt;line-height:1.45;color:${C.muted}}.bl li{margin-bottom:12px}.bl b{color:${C.text}}.cols{height:auto}.tiles{flex:none;grid-auto-rows:auto}`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Reliability Strategy — Executive summary ${e(deck.month)}</title><style>${css}</style></head><body>${sections.join("")}</body></html>`;
 }
 function printDeck(deck) {
   const frame = document.createElement("iframe");
@@ -10861,46 +10876,7 @@ export default function ReliabilityScorecards() {
     return a >= 0 && b >= 0 && i >= a && i <= b;
   }
   // One data model drives the on-screen slides, the .pptx and the printable PDF.
-  function buildDeck() {
-    const month = latestLabel;
-    const D = (d) => (d ? { text: d.text, tone: d.tone } : null);
-    const kpis = PRODUCTS.map((p) => ({
-      product: p, color: colors[p],
-      tiles: scopeTiles(p).map((t) => {
-        const f = rowFigures(t.data, t.dec, t.goodDown, t.fmt === fmtPct ? true : t.fmt === fmtRate ? "rate" : false);
-        return { label: t.label.replace(/\s*\(.*\)$/, ""), value: t.fmt(f.latest), month: f.latestMonth ? shortMonth(f.latestMonth) : "", yoy: D(f.yoy) };
-      })
-    }));
-    const asOf = LOOKER_SHORT, compare = LOOKER_MOM;
-    const issues = PRODUCTS.filter((p) => LOOKER[p]).map((p) => {
-      const L = LOOKER[p], t = L.topIssues[0], worse = t.a25 != null && t.a26 > t.a25;
-      const mv = (r) => ({ name: r.issue, text: `${r.delta > 0 ? "+" : ""}${r.delta.toLocaleString()} (${yoyPctText(r.a26, r.prev)})` });
-      return {
-        product: p, color: colors[p], asOf, compare, issue: t.issue, volume: t.a26,
-        yoy: t.a25 != null ? `${worse ? "▲" : "▼"} ${yoyPctText(t.a26, t.a25)} YoY` : "new in 2026", tone: worse ? "bad" : "good",
-        trendName: L.topCat.name, trend: L.topCat.series, trendFrom: LOOKER_MONTHS[0], trendTo: LOOKER_MONTHS[LOOKER_MONTHS.length - 1], trendSrc: L.catSource === "recategorization" ? "recategorized" : "Looker",
-        rising: L.rising.slice(0, 3).map(mv), falling: L.falling.slice(0, 3).map(mv)
-      };
-    });
-    const milestones = INITIATIVES.filter((it) => timelineHasMonth(it.timeline, month)).map((it) => ({
-      product: it.p, color: colors[it.p], name: it.name, theme: it.theme, status: it.status, timeline: it.timeline, prime: it.prime,
-      pillar: (PILLARS.find((pl) => pl.n === it.pillar) || {}).name
-    }));
-    const res = sweeprFig("resolved", 0), web = sweeprFig("webAppRate", 1, false, true), easy = sweeprFig("cxEasy", 2), chn = sweeprFig("churn", 2, true, "rate"), dea = sweeprFig("deacts", 0);
-    const selfServe = [
-      { icon: "selfserve", label: "Resolved sessions", value: fmtBig(res.latest), sub: `${res.latestMonth || ""} · target ${fmtBig(res.target)}`, deltas: [[D(res.vsTarget), "vs target"], [D(res.yoy), "YoY"]] },
-      { icon: "tickets", label: "Web/App resolution rate", value: fmtPct(web.latest, 1), sub: `${web.latestMonth || ""} · target ${fmtPct(web.target, 1)}`, deltas: [[D(web.vsTarget), "vs target"], [D(web.yoy), "YoY"]] },
-      { icon: "cx", label: "CX 'Easy to follow'", value: easy.latest == null ? "—" : easy.latest.toFixed(2), sub: easy.latest == null ? "" : `${easy.latestMonth} · target ${easy.target == null ? "—" : easy.target.toFixed(2)}`, deltas: [[D(easy.vsTarget), "vs target"]] },
-      { icon: "churn", label: "Sweepr involved churn per 100 subs", value: fmtRate(chn.latest, 2), sub: chn.latestMonth || "", deltas: [[D(chn.mom), "MoM"]] },
-      { icon: "saved", label: "Deacts saved", value: fmtBig(dea.latest), sub: dea.latestMonth || "", deltas: [[D(dea.mom), "MoM"]] }
-    ];
-    return {
-      month, kpis, issues, milestones, selfServe,
-      selfServeNote: "Self-serve customer workflows are powered by the Sweepr platform. Targets are set in the source for 2026 only; churn impact and deacts saved carry no target.",
-      titles: [`KPI scorecard · ${month}`, `Top ticket issues and movers · ${asOf}`, `Initiative milestones · ${month}`, `Self-serve workflows (Sweepr) · ${month}`]
-    };
-  }
-
+  function buildDeck() { return EXEC_DECK; }
   function ExecSummaryPage() {
     const deck = buildDeck();
     const scrollRef = useRef(null);
@@ -10953,114 +10929,44 @@ export default function ReliabilityScorecards() {
     // Slides take an optional reveal wrapper C(step, node, style) so the same JSX serves the
     // in-page strip (no reveals) and the Deck presentation (one product or card per click).
     const noC = (k, node) => node;
-    const slide1 = (C = noC) => (
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, height: "100%" }}>
-        {deck.kpis.map((k, ki) => (
-          <React.Fragment key={k.product}>{C(ki + 1, <div style={{ ...card, display: "flex", flexDirection: "column", height: "100%" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-              <span style={{ color: k.color, display: "inline-flex" }}><Icon name={PRODUCT_ICON[k.product]} size={16} /></span>
-              <span style={{ fontSize: 16, fontWeight: 800, color: k.color }}>{k.product}</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gridAutoRows: "1fr", gap: 10, flex: 1 }}>
-              {k.tiles.map((t) => (
-                <div key={t.label} style={{ background: T.panel, borderRadius: 8, padding: "10px 12px" }}>
-                  <div style={lbl}>{t.label}</div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: T.heading, lineHeight: 1.1, marginTop: 4 }}>{t.value}</div>
-                  <div style={{ fontSize: 10, color: T.textFaint, marginTop: 2 }}>{t.month}</div>
-                  <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 4, color: t.yoy ? toneCol(t.yoy.tone) : T.textFaint }}>{t.yoy ? `${t.yoy.text} YoY` : "—"}</div>
+    const tileTone = (t) => (t === "good" ? T.good : t === "bad" ? T.bad : T.textMuted);
+    const renderSlide = (sl, C = noC) => (
+      <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 12 }}>
+        {sl.lead && <div style={{ fontSize: 15, fontWeight: 700, color: T.heading, lineHeight: 1.4 }}>{sl.lead}</div>}
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${sl.cols.length}, 1fr)`, gap: 16, flex: 1, minHeight: 0 }}>
+          {sl.cols.map((c, ci) => (
+            <React.Fragment key={c.head}>{C(ci + 1, <div style={{ ...card, display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: c.tone ? tileTone(c.tone) : c.key ? colors[c.key] : T.heading, marginBottom: 10 }}>{c.head}</div>
+              {c.tiles && (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                  {c.tiles.map((t) => (
+                    <div key={t.label} style={{ background: T.panel, borderRadius: 8, padding: "10px 12px" }}>
+                      <div style={lbl}>{t.label}</div>
+                      <div style={{ fontSize: 22, fontWeight: 700, color: T.heading, lineHeight: 1.1, marginTop: 4 }}>{t.value}</div>
+                      <div style={{ fontSize: 10, color: T.textFaint, marginTop: 2 }}>{t.sub}</div>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 4 }}>{t.d.map(([x, tn], k) => <span key={k} style={{ color: tileTone(tn) }}>{k ? "  ·  " : ""}{x}</span>)}</div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>, { height: "100%" })}</React.Fragment>
-        ))}
-      </div>
-    );
-
-    const Spark = ({ series, color }) => {
-      const w = 300, h = 66, pts = sparkPoints(series, w, h);
-      return (
-        <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ display: "block" }}>
-          <polyline fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" points={pts.map((p) => p.join(",")).join(" ")} />
-        </svg>
-      );
-    };
-    const slide2 = (C = noC) => (
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, height: "100%" }}>
-        {deck.issues.map((k, ki) => (
-          <React.Fragment key={k.product}>{C(ki + 1, <div style={{ ...card, height: "100%" }}>
-            <div style={{ ...lbl, color: k.color }}>{k.product} · top ticket issue — {k.asOf}</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: T.textSecondary, marginTop: 4 }}>{k.issue}</div>
-            <div style={{ fontSize: 12.5, color: T.textMuted, marginTop: 2 }}>{k.volume.toLocaleString()} tickets · <b style={{ color: toneCol(k.tone) }}>{k.yoy}</b></div>
-            <div style={{ background: T.panel, borderRadius: 8, padding: "10px 12px 6px", margin: "10px 0" }}>
-              <Spark series={k.trend} color={k.color} />
-              <div style={{ fontSize: 10, color: T.textFaint, marginTop: 4 }}>{k.trendName} tickets · {k.trendFrom} – {k.trendTo} ({k.trendSrc})</div>
-            </div>
-            {[["Rising", k.rising, T.bad], ["Falling", k.falling, T.good]].map(([title, rows, col]) => (
-              <div key={title} style={{ marginTop: 10 }}>
-                <div style={{ ...lbl, color: col }}>{title} · {k.compare}</div>
-                {rows.map((r) => (
-                  <div key={r.name} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11.5, padding: "3px 0", borderBottom: `1px solid ${T.border}` }}>
-                    <span style={{ color: T.textSecondary }}>{r.name}</span><b style={{ color: col, whiteSpace: "nowrap" }}>{r.text}</b>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>, { height: "100%" })}</React.Fragment>
-        ))}
-      </div>
-    );
-
-    const chip = (status) => {
-      const bg = status === "Launched" ? T.chipLaunched : (status === "Stalled" || status === "On Hold") ? T.chipStalled : status === "Ideation" ? T.chipIdea : T.chipFlight;
-      const fg = status === "Launched" ? T.chipLaunchedText : (status === "Stalled" || status === "On Hold") ? T.chipStalledText : status === "Ideation" ? T.chipIdeaText : T.chipFlightText;
-      return <span style={{ background: bg, color: fg, borderRadius: 999, padding: "2px 10px", fontSize: 11, fontWeight: 700 }}>{status}</span>;
-    };
-    const th = { textAlign: "left", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: T.textMuted, padding: "6px 8px", borderBottom: `1px solid ${T.border}` };
-    const td = { padding: "9px 8px", borderBottom: `1px solid ${T.border}`, fontSize: 12.5, verticalAlign: "top" };
-    const slide3 = deck.milestones.length ? (
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr>{["Product", "Initiative", "Theme", "Status", "Timeline", "Prime"].map((h) => <th key={h} style={th}>{h}</th>)}</tr></thead>
-        <tbody>
-          {deck.milestones.map((m) => (
-            <tr key={m.name}>
-              <td style={{ ...td, color: m.color, fontWeight: 700 }}>{m.product}</td>
-              <td style={{ ...td, fontWeight: 700, color: T.textSecondary }}>{m.name}<div style={{ fontSize: 10.5, color: T.textFaint, fontWeight: 400, marginTop: 2 }}>{m.pillar}</div></td>
-              <td style={{ ...td, color: T.textMuted }}>{m.theme}</td>
-              <td style={td}>{chip(m.status)}</td>
-              <td style={{ ...td, color: T.textMuted }}>{m.timeline}</td>
-              <td style={{ ...td, color: T.textMuted }}>{m.prime}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    ) : <p style={{ color: T.textMuted, fontSize: 14 }}>No initiative has a milestone dated {deck.month}.</p>;
-
-    const slide4 = (C = noC) => (
-      <>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 14 }}>
-          {deck.selfServe.map((t, ti) => (
-            <React.Fragment key={t.label}>{C(ti + 1, <div style={{ ...card, height: "100%" }}>
-              <div style={{ ...lbl, display: "flex", alignItems: "center", gap: 6 }}><span style={{ color: colors.SWEEPR, display: "inline-flex" }}><Icon name={t.icon} size={13} /></span>{t.label}</div>
-              <div style={{ fontSize: 26, fontWeight: 700, color: T.heading, lineHeight: 1.1, marginTop: 8 }}>{t.value}</div>
-              <div style={{ fontSize: 10.5, color: T.textFaint, marginTop: 3 }}>{t.sub}</div>
-              {t.deltas.map(([d, suf], i) => <div key={i} style={{ fontSize: 12, fontWeight: 700, marginTop: 4, color: d ? toneCol(d.tone) : T.textFaint }}>{d ? `${d.text} ${suf}` : "—"}</div>)}
+              )}
+              {c.bullets && (
+                <ul style={{ margin: c.tiles ? "14px 0 0" : 0, paddingLeft: 18, fontSize: c.tiles ? 13 : 15, lineHeight: 1.5, color: T.textMuted }}>
+                  {c.bullets.map((b) => <li key={b.lead} style={{ marginBottom: c.tiles ? 10 : 16 }}><b style={{ color: T.textSecondary }}>{b.lead}</b> {b.text}</li>)}
+                </ul>
+              )}
             </div>, { height: "100%" })}</React.Fragment>
           ))}
         </div>
-        <p style={{ fontSize: 12.5, color: T.textMuted, marginTop: 18, lineHeight: 1.6 }}>{deck.selfServeNote}</p>
-      </>
+      </div>
     );
 
-    const slides = [slide1(), slide2(), slide3, slide4()];
+    const slides = deck.slides.map((sl) => renderSlide(sl));
     // Presentation mode: the same four slides on the Deck component, with a cover and a close.
     // fill: the slide body takes the remaining height; k < 1 scales the strip's slide down to fit.
     const fill = (node, k = 1) => <div className="dk-raw" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", ...(k < 1 ? { transform: `scale(${k})`, transformOrigin: "top left", width: `${100 / k}%`, height: `${100 / k}%`, flex: "none" } : {}) }}>{node}</div>;
     const deckSlides = [
-      { layout: "cover", title: `Executive summary · ${deck.month}`, sub: `Reliability Strategy · KPI scorecard, top ticket issues and movers, initiative milestones and self-serve workflows for ${deck.month}`, notes: `Slides follow the end of the selected date range (${deck.month}); the top-issue slide uses the Looker ticket categories as of ${LATEST}.` },
-      { layout: "default", dense: true, title: deck.titles[0], sub: "Latest reported month with the year-over-year move; rates per 100 subscribers", clicks: deck.kpis.length, body: (step, C) => fill(slide1(C), 0.86), notes: "One click per product. Green is better, red is worse, year over year." },
-      { layout: "default", dense: true, title: deck.titles[1], sub: `Top ticket issue per product with its trend, and the biggest movers ${deck.issues[0] ? deck.issues[0].compare : ""}`, clicks: deck.issues.length, body: (step, C) => fill(slide2(C), 0.9), notes: "One click per product. The sparkline is the top category's monthly ticket volume since January 2025." },
-      { layout: "default", dense: true, title: deck.titles[2], sub: `Register initiatives with a milestone in ${deck.month}`, body: fill(slide3), notes: deck.milestones.length ? `${deck.milestones.length} initiatives carry a ${deck.month} milestone.` : `No initiative has a milestone dated ${deck.month}.` },
-      { layout: "default", dense: true, title: deck.titles[3], sub: "Self-serve customer workflows are powered by the Sweepr platform", clicks: deck.selfServe.length, body: (step, C) => fill(slide4(C)), notes: deck.selfServeNote },
+      { layout: "cover", title: `Executive summary · ${deck.month}`, sub: "Reliability Strategy · HSIA and TV November results for the Director and VP update", notes: "Hand-written for November: figures are the dashboard's November 2026 KPIs and Looker ticket issues." },
+      ...deck.slides.map((sl, k) => ({ layout: "default", dense: true, title: deck.titles[k], sub: sl.lead || "", clicks: sl.cols.length, body: (step, C) => fill(renderSlide({ ...sl, lead: null }, C), 0.92), notes: sl.cols.map((c) => c.head).join(" / ") + ". One click per column." })),
       { layout: "end", title: "Sources", sub: DECK_SOURCE, notes: "Full detail is on the Overview and product pages of the dashboard." }
     ];
     return (
@@ -11101,7 +11007,7 @@ export default function ReliabilityScorecards() {
           ))}
         </div>
         <Disclosure label="How to use these slides" T={T}><p style={{ fontSize: 12.5, color: T.textFaint, margin: "14px 2px 0", lineHeight: 1.6 }}>
-          Scroll sideways, use the arrows or the ← → keys to move between slides. Slides follow the end of the selected date range ({deck.month}); the top-issue slide uses the Looker ticket categories as of {LATEST} (the HSIA trend line uses the recategorized customer pain points). The .pptx opens in Google Slides (upload it to Drive and open, or use File › Import slides) and in PowerPoint; the PDF option uses the browser print dialog, where you choose Save as PDF.
+          Scroll sideways, use the arrows or the ← → keys to move between slides. This summary is written by hand for {deck.month} (HSIA and TV results for the Director and VP update); the figures come from the dashboard KPIs and Looker ticket issues for that month and are not recalculated when the date range changes.
         </p></Disclosure>
       </>
     );
