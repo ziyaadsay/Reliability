@@ -3306,7 +3306,7 @@ const DECK_SOURCE = "Source: Churn Measurement 2026 workbook (KPIs, Looker ticke
 // one to three columns. A column holds a head, optional 2 x 2 tiles ({ label, value, sub, d: [[text, tone], ...] }) and bullets ({ lead, text }).
 const EXEC_DECK = {
   month: "Nov 2026",
-  titles: ["November at a glance", "HSIA Overview", "TV Overview", "Next Steps"],
+  titles: ["November at a glance", "HSIA Overview", "TV Overview", "Self-serve Overview", "Next Steps"],
   slides: [
     { lead: "TV improved on every KPI and SHS on every volume KPI. HSIA tickets, repairs and churn improved, but HSIA calls are up 17% on last year.",
       cols: [
@@ -3358,13 +3358,31 @@ const EXEC_DECK = {
           { lead: "Small risers in November.", text: "Remote Programming +11.5%, No Audio +21.4%, TV+ App +28.4% MoM." }
         ] }
       ] },
+    { lead: "Self-serve held its resolution rate above target in November, but customer experience scores are still below target.",
+      cols: [
+        { head: "November results (Sweepr)", key: "SWEEPR", tiles: [
+          { label: "Resolved sessions", value: "49.1K", sub: "target 46.1K", d: [["+6.3% vs target", "good"], ["−7.1% YoY", "bad"]] },
+          { label: "Web/App resolution rate", value: "65.2%", sub: "target 62.7%", d: [["+253 bps vs target", "good"], ["+840 bps YoY", "good"]] },
+          { label: "CX easy to follow", value: "3.51", sub: "target 4.00", d: [["−0.49 vs target", "bad"], ["+0.02 MoM", "good"]] },
+          { label: "CX comment sentiment", value: "−0.53", sub: "target −0.50", d: [["−0.03 vs target", "bad"], ["+0.01 MoM", "good"]] },
+          { label: "Churn per 100 (Sweepr involved)", value: "1.79", sub: "Nov reporting month", d: [["−0.03 MoM", "good"], ["0.72 below calls only", "good"]] },
+          { label: "Deacts saved", value: "523", sub: "Nov reporting month", d: [["+143 (+37.6%) MoM", "good"], ["5,396 avoided YTD", "good"]] }
+        ] },
+        { head: "What to highlight", bullets: [
+          { lead: "Rate and volume are above target.", text: "Resolved sessions are 6.3% above target and the resolution rate is 253 bps above, holding at 65.2%." },
+          { lead: "Sessions dipped from October's high.", text: "49.1K against 53.7K (−8.5%), and 7.1% below last November, while the rate held." },
+          { lead: "Customer experience is below target.", text: "Easy to follow is 3.51 against 4.00. Sentiment is the best month of the year (−0.53) but short of −0.50. 23% said it solved the issue against a 30% target." },
+          { lead: "Churn benefit is holding.", text: "Sweepr-involved churn is 1.79 against 2.51 for calls only, with 523 deacts saved. About CA$11.3M benefit YTD (CA$6.3M calls, CA$5.0M churn). Churn and deacts are pending sign-off." }
+        ] }
+      ] },
     { lead: "The storyline for the call and the next proof points.",
       cols: [
         { head: "Storyline and next steps", bullets: [
           { lead: "1. TV is recovering.", text: "Tickets, calls and repairs are all down. Lead with this." },
           { lead: "2. HSIA tickets and churn are better, but calls are 17% above last year.", text: "Ask for support on the repeat contact question." },
           { lead: "3. SHS volumes are sharply lower.", text: "Confirm the calls and ticket drops before presenting them as a win. Churn is flat at 1.35." },
-          { lead: "4. Next proof points.", text: "Stuck on Initializing holdback and firmware results, and the HSIA Slow Speeds and No Dataflow work." }
+          { lead: "4. Self-serve is above target on rate and volume.", text: "Customer experience scores are still below target, and November churn and deacts are pending sign-off." },
+          { lead: "5. Next proof points.", text: "Stuck on Initializing holdback and firmware results, and the HSIA Slow Speeds and No Dataflow work." }
         ] }
       ] }
   ]
@@ -3462,7 +3480,7 @@ function deckToPptxSlides(deck) {
     pptxShape({ x: 0, y: 78, w: DECK_W, h: 4, fill: C.green }),
     pptxShape({ x: 36, y: 10, w: 900, h: 20, inset: 0, paras: [{ t: `RELIABILITY STRATEGY · EXECUTIVE SUMMARY · ${deck.month.toUpperCase()}`, sz: 8, b: true, color: C.bandText }] }),
     pptxShape({ x: 36, y: 30, w: 940, h: 40, inset: 0, anchor: "ctr", paras: [{ t: title, sz: 20, b: true, color: "#FFFFFF" }] }),
-    pptxShape({ x: 980, y: 30, w: 104, h: 40, inset: 0, anchor: "ctr", paras: [{ t: `${n} / 4`, sz: 10, color: C.bandText, align: "r" }] }),
+    pptxShape({ x: 980, y: 30, w: 104, h: 40, inset: 0, anchor: "ctr", paras: [{ t: `${n} / ${deck.slides.length}`, sz: 10, color: C.bandText, align: "r" }] }),
     ...shapes,
     pptxShape({ x: 36, y: 600, w: 1048, h: 20, inset: 0, paras: [{ t: DECK_SOURCE, sz: 7.5, color: C.faint }] })
   ];
@@ -3531,7 +3549,7 @@ function downloadBlob(blob, name) {
 function deckToHtml(deck) {
   const C = DECK_LIGHT, e = xmlEsc;
   const tone = (t) => (t === "good" ? C.good : t === "bad" ? C.bad : C.muted);
-  const chrome = (n, title, body) => `<section class="slide"><header><div class="eyebrow">Reliability Strategy · Executive summary · ${e(deck.month)}</div><div class="row"><h1>${e(title)}</h1><span class="num">${n} / 4</span></div></header><div class="body">${body}</div><footer>${e(DECK_SOURCE)}</footer></section>`;
+  const chrome = (n, title, body) => `<section class="slide"><header><div class="eyebrow">Reliability Strategy · Executive summary · ${e(deck.month)}</div><div class="row"><h1>${e(title)}</h1><span class="num">${n} / ${deck.slides.length}</span></div></header><div class="body">${body}</div><footer>${e(DECK_SOURCE)}</footer></section>`;
   const colHtml = (c) => `<div class="card"><div class="prod" style="color:${c.tone ? tone(c.tone) : C.heading}">${e(c.head)}</div>${c.tiles ? `<div class="tiles">${c.tiles.map((t) => `<div class="tile"><div class="lbl">${e(t.label)}</div><div class="val">${e(t.value)}</div><div class="sub">${e(t.sub)}</div><div class="d">${t.d.map(([x, tn]) => `<div style="color:${tone(tn)}">${e(x)}</div>`).join("")}</div></div>`).join("")}</div>` : ""}${c.bullets ? `<ul class="bl">${c.bullets.map((b) => `<li><b>${e(b.lead)}</b> ${e(b.text)}</li>`).join("")}</ul>` : ""}</div>`;
   const sections = deck.slides.map((sl, i) => chrome(i + 1, deck.titles[i], `${sl.lead ? `<div class="lead">${e(sl.lead)}</div>` : ""}<div class="cols" style="grid-template-columns:repeat(${sl.cols.length},1fr)">${sl.cols.map(colHtml).join("")}</div>`));
   const css = `@page{size:13.333in 7.5in;margin:0}html,body{margin:0;background:#fff}body{font-family:'Hanken Grotesk',Arial,Helvetica,sans-serif;color:${C.text};-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide{width:13.333in;height:7.5in;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;overflow:hidden;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}header{background:${C.band};color:#fff;padding:14px 40px 12px;border-bottom:4px solid ${C.green}}.eyebrow{font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.bandText}}.row{display:flex;justify-content:space-between;align-items:baseline}h1{margin:4px 0 0;font-size:20pt;font-weight:700}.num{font-size:10pt;color:${C.bandText}}.body{flex:1;padding:20px 40px;min-height:0}footer{padding:6px 40px 12px;font-size:7.5pt;color:${C.faint}}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:100%}.card{border:1px solid ${C.border};border-radius:10px;padding:14px 16px;background:#fff;box-sizing:border-box;display:flex;flex-direction:column}.prod{font-size:13pt;font-weight:800;margin-bottom:8px}.tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;flex:1}.mv,.spark,.issue,.sub2{flex:none}.tile{background:${C.panel};border-radius:8px;padding:10px 12px}.lbl{font-size:7.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${C.muted}}.val{font-size:18pt;font-weight:700;color:${C.heading};margin-top:4px;line-height:1.1}.val.big{font-size:22pt}.sub{font-size:7.5pt;color:${C.faint};margin-top:3px}.d{font-size:9pt;font-weight:700;margin-top:4px}.issue{font-size:12pt;font-weight:700;margin-top:4px}.sub2{font-size:9.5pt;color:${C.muted};margin-top:2px}.spark{background:${C.panel};border-radius:8px;padding:10px 12px 6px;margin:10px 0}.cap{font-size:7.5pt;color:${C.faint}}.mv{margin-top:10px}.mvr{display:flex;justify-content:space-between;gap:8px;font-size:8.5pt;padding:3px 0;border-bottom:1px solid ${C.border}}table{width:100%;border-collapse:collapse;font-size:9.5pt}th{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.05em;color:${C.muted};padding:6px 8px;border-bottom:1px solid ${C.border}}td{padding:8px;border-bottom:1px solid ${C.border};vertical-align:top}.ss{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.note{font-size:9.5pt;color:${C.muted};margin-top:18px}.empty{color:${C.muted}}.lead{font-size:12.5pt;font-weight:700;color:${C.heading};margin-bottom:12px}.bl{margin:10px 0 0;padding-left:18px;font-size:12pt;line-height:1.45;color:${C.muted}}.bl li{margin-bottom:12px}.bl b{color:${C.text}}.cols{height:auto}.tiles{flex:none;grid-auto-rows:auto}`;
@@ -10895,7 +10913,7 @@ export default function ReliabilityScorecards() {
     }, []);
     const goTo = (i) => {
       const el = scrollRef.current;
-      const n = Math.max(0, Math.min(3, i));
+      const n = Math.max(0, Math.min(deck.slides.length - 1, i));
       if (el) el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" });
       setCur(n);
     };
@@ -10904,7 +10922,7 @@ export default function ReliabilityScorecards() {
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
     }, [cur, deckSlide]);
-    const onScroll = () => { const el = scrollRef.current; if (el && el.clientWidth) setCur(Math.max(0, Math.min(3, Math.round(el.scrollLeft / el.clientWidth)))); };
+    const onScroll = () => { const el = scrollRef.current; if (el && el.clientWidth) setCur(Math.max(0, Math.min(deck.slides.length - 1, Math.round(el.scrollLeft / el.clientWidth)))); };
     const toneCol = (t) => (t === "good" ? T.good : t === "bad" ? T.bad : T.textMuted);
     const fileStem = `Reliability-Strategy-Executive-Summary-${deck.month.replace(/\s+/g, "-")}`;
     const btn = (primary) => ({
@@ -10919,7 +10937,7 @@ export default function ReliabilityScorecards() {
           <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#C9A9E8" }}>Reliability Strategy · Executive summary · {deck.month}</div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>{title}</div>
-            <div style={{ fontSize: 12, color: "#C9A9E8" }}>{n} / 4</div>
+            <div style={{ fontSize: 12, color: "#C9A9E8" }}>{n} / {deck.slides.length}</div>
           </div>
         </div>
         <div style={{ flex: 1, padding: "18px 36px 0", minHeight: 0 }}>{children}</div>
@@ -10976,12 +10994,12 @@ export default function ReliabilityScorecards() {
         {deckSlide != null && <Deck slides={deckSlides} index={deckSlide - 1} onIndex={(k) => setDeckSlide(k + 1)} onExit={() => setDeckSlide(null)} T={T} color={T.heading} isDark={isDark} title={`Executive summary · ${deck.month}`} />}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap", margin: "6px 0 12px" }}>
           <div>
-            <div style={lbl}>Slide {cur + 1} of 4</div>
+            <div style={lbl}>Slide {cur + 1} of {deck.slides.length}</div>
             <div style={{ fontSize: 15, fontWeight: 700, color: T.textSecondary }}>{deck.titles[cur]}</div>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <button onClick={() => goTo(cur - 1)} disabled={cur === 0} style={{ ...btn(false), opacity: cur === 0 ? 0.4 : 1 }} aria-label="Previous slide">‹ Prev</button>
-            <button onClick={() => goTo(cur + 1)} disabled={cur === 3} style={{ ...btn(false), opacity: cur === 3 ? 0.4 : 1 }} aria-label="Next slide">Next ›</button>
+            <button onClick={() => goTo(cur + 1)} disabled={cur === deck.slides.length - 1} style={{ ...btn(false), opacity: cur === deck.slides.length - 1 ? 0.4 : 1 }} aria-label="Next slide">Next ›</button>
             <span style={{ width: 1, height: 22, background: T.border, margin: "0 4px" }} />
             <button onClick={() => setDeckSlide(1)} style={{ ...btn(true), background: T.heading }} title="Present full screen (arrow keys to navigate, Esc to exit)"><span style={{ fontSize: 10 }}>▶</span> Present</button>
             <button onClick={() => downloadBlob(pptxFromDeck(deck), `${fileStem}.pptx`)} style={btn(true)} title="Downloads a .pptx that opens in Google Slides">
