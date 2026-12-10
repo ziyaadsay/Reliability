@@ -210,3 +210,4 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
 - The TV base for November is the TV Customer Base Breakdown total (1,153,948), as above; the executive summary quotes it.
 - B2B VoC October 2026 was added on 10 Dec at the user's request: HSIA 20.6% and SHS 31% (TV has no October reading yet, so it stays at September 21.5; SHS has no September value). The B2B figures are typed in `DATA.b2bVoC`; the executive summary quotes HSIA October.
 - The first Executive Summary slide also carries a Self-serve column (resolved sessions and resolution rate, `tileCols: 1` in `EXEC_DECK`).
+- Font: the dashboard uses Hanken Grotesk (Google Fonts, `FONT` in `site/App.jsx`). Adding `?font=inter` to the URL previews Inter instead (nothing saved; the PDF print keeps Hanken). Anthropic Sans is not available here, so it has not been previewed.
