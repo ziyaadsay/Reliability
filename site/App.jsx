@@ -205,9 +205,9 @@ const DATA = {
   // I:T, 2026 actuals in AG:AO). Lower is better. SmartHome is not yet restated in the source, so
   // SHS keeps the earlier pull until that row is populated.
   b2bVoC: {
-    HSIA: [23.7,23.2,20.8,19.5,20.4,22.2,22.3,21.6,18.7,20.3,21.9,18.4,22.1,20.8,21.6,20.4,20.9,20.9,20.7,21.1,20.9,20.6,null],
-    TV:   [23.9,25.2,22.2,20.7,23.0,23.6,22.6,22.8,20.2,21.2,25.1,21.4,23.3,22.3,22.9,24.5,22.5,21.5,22.8,21.7,21.5,null,null],
-    SHS:  [29.0,32.0,26.0,27.0,30.0,27.0,31.0,28.0,32.0,32.0,29.0,27.0,28.0,28.0,22.0,28.0,30.0,28.0,24.0,29.0,null,31.0,null]
+    HSIA: [23.7,23.2,20.8,19.5,20.4,22.2,22.3,21.6,18.7,20.3,21.9,18.4,22.1,20.8,21.6,20.4,20.9,20.9,20.7,21.1,20.9,20.6,25.6],
+    TV:   [23.9,25.2,22.2,20.7,23.0,23.6,22.6,22.8,20.2,21.2,25.1,21.4,23.3,22.3,22.9,24.5,22.5,21.5,22.8,21.7,21.5,25.5,25.3],
+    SHS:  [29.0,32.0,26.0,27.0,30.0,27.0,31.0,28.0,32.0,32.0,29.0,27.0,28.0,28.0,22.0,28.0,30.0,28.0,24.0,29.0,null,31.0,29.9]
   }
 };
 
@@ -3365,7 +3365,7 @@ const EXEC_DECK = {
           { lead: "Calls up 17% YoY.", text: "84.1K offered, 4.04 per 100 against 3.47, while tickets are up 4.9%. Repeat and status contact is the question to raise." },
           { lead: "Rising issues.", text: "Historical Data +15.7% MoM (2.9K), No Sync +3.6% MoM and +7.7% YoY, Wireless Can't Connect up again (5.4K)." },
           { lead: "Tickets still above last year.", text: "52.6K, up 4.9% YoY (2.53 against 2.42 per 100)." },
-          { lead: "B2B voice of customer.", text: "Latest reading is October (20.6, 30 bps worse than last October), not a November figure." }
+          { lead: "B2B voice of customer.", text: "Latest reading is November (25.6, up from 20.6 in October and 370 bps worse than last November)." }
         ] }
       ] },
     { lead: "Every TV KPI improved. Channel issues and a few small risers in November are the points to watch.",
