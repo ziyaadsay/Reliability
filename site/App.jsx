@@ -977,6 +977,7 @@ const SHP_SYMPTOMS = {"TELUS Outdoor › Self-install support":{"tickets":173,"i
 const HSA = {"months":["Aug 2026","Sep 2026","Oct 2026","Nov 2026"],"tickets":{"total":[58787,56761,53440,54151],"c1":[{"name":"Connectivity","v":[42732,41325,38212,38671],"pct":1.2},{"name":"Wireless","v":[13135,12565,12532,12761],"pct":1.8},{"name":"Incompatible Equipment","v":[1994,2118,1989,1909],"pct":-4.0},{"name":"Abandon","v":[848,702,643,717],"pct":11.5},{"name":"NWH","v":[75,46,58,92],"pct":58.6}],"agentCat":[{"name":"Connectivity › No Dataflow","v":[13151,13255,12151,11980],"pct":-1.4},{"name":"Connectivity › Slow Speeds","v":[6348,6574,6591,6486],"pct":-1.6},{"name":"Connectivity › ONT Not Ranged","v":[7117,6358,5592,5785],"pct":3.5},{"name":"Connectivity › Losing Sync","v":[6391,6307,5984,5658],"pct":-5.4},{"name":"Wireless › Can't Connect","v":[5728,5162,5312,5552],"pct":4.5},{"name":"Wireless › Disconnects","v":[4149,4253,4318,4270],"pct":-1.1},{"name":"Connectivity › No Sync","v":[3717,3170,2707,2902],"pct":7.2},{"name":"Wireless › Slow Speeds","v":[3258,3149,2901,2939],"pct":1.3},{"name":"Connectivity › Historical Data","v":[2593,2600,2456,2937],"pct":19.6},{"name":"Incompatible Equipment › Incompatible","v":[1994,2117,1987,1909],"pct":-3.9},{"name":"Connectivity › No IP","v":[1920,1710,1546,1725],"pct":11.6},{"name":"Connectivity › Incompatible Equipment","v":[1494,1349,1183,1198],"pct":1.3},{"name":"Abandon › Abandon","v":[848,702,643,717],"pct":11.5}],"rising":[{"name":"Wireless › Can't Connect › Some Devices Affected","v":[865,840,1020],"delta":180,"pct":21.4},{"name":"Connectivity › Slow Speeds › Some Devices Affected","v":[654,659,733],"delta":74,"pct":11.2},{"name":"Wireless › Can't Connect › Single Device Affected","v":[1338,1266,1334],"delta":68,"pct":5.4},{"name":"Wireless › Disconnects › All Devices Affected","v":[2972,2990,3025],"delta":35,"pct":1.2},{"name":"Wireless › Disconnects › Some Devices Affected","v":[870,955,973],"delta":18,"pct":1.9},{"name":"Wireless › Disconnects › Single Device Affected","v":[306,306,319],"delta":13,"pct":4.2},{"name":"Connectivity › No Dataflow › Single Device Affected","v":[725,727,733],"delta":6,"pct":0.8}],"falling":[{"name":"Connectivity › No Dataflow › All Devices Affected","v":[11925,12026,10918],"delta":-1108,"pct":-9.2},{"name":"Connectivity › ONT Not Ranged › Alarm Light","v":[3988,3688,3245],"delta":-443,"pct":-12.0},{"name":"Connectivity › No Sync › No DSL Light","v":[2595,2273,1952],"delta":-321,"pct":-14.1},{"name":"Connectivity › Losing Sync › Intermittent Connectivity","v":[6100,6065,5801],"delta":-264,"pct":-4.4},{"name":"Connectivity › ONT Not Ranged › No Power","v":[2003,1861,1646],"delta":-215,"pct":-11.6},{"name":"Wireless › Slow Speeds › All Devices Affected","v":[2135,2091,1909],"delta":-182,"pct":-8.7},{"name":"Connectivity › Incompatible Equipment › Not Required","v":[951,863,707],"delta":-156,"pct":-18.1},{"name":"Connectivity › No IP › No Internet Light","v":[1691,1543,1390],"delta":-153,"pct":-9.9}],"techR1":[{"name":"Education","v":[12410,11990,11123,11805],"pct":-7.2},{"name":"Connectivity","v":[10663,10390,10345,10090],"pct":-0.4},{"name":"(no closure code)","v":[7843,8061,8067,8467],"pct":0.1},{"name":"GPON","v":[7544,7612,6896,6541],"pct":-9.4},{"name":"HSIA","v":[7490,7030,6309,6588],"pct":-10.3},{"name":"Customer","v":[4986,4666,4374,4641],"pct":-6.3},{"name":"Cancel Ticket","v":[1370,1281,1186,1244],"pct":-7.4},{"name":"Found OK","v":[1451,1138,929,787],"pct":-18.4},{"name":"Outside Plant","v":[1243,1190,903,834],"pct":-24.1},{"name":"IPTV","v":[753,771,709,615],"pct":-8.0},{"name":"Network Service Wire","v":[689,691,545,572],"pct":-21.1},{"name":"NetCracker","v":[702,460,493,447],"pct":7.2}],"techRising":[{"name":"Connectivity › Modem/Gateway","v":[7688,7701,7828],"delta":127,"pct":1.6},{"name":"HSIA › Boost Wi-Fi 6","v":[326,228,293],"delta":65,"pct":28.5},{"name":"Found OK › Avoidable Dispatch","v":[260,214,272],"delta":58,"pct":27.1},{"name":"NetCracker › Stuck","v":[645,411,452],"delta":41,"pct":10.0},{"name":"HSIA › Ethernet Card/Switch/Router/Hub","v":[125,182,201],"delta":19,"pct":10.4},{"name":"GPON › Provisioning","v":[404,388,389],"delta":1,"pct":0.3}],"techFalling":[{"name":"Education › HSIA","v":[11583,11174,10449],"delta":-725,"pct":-6.5},{"name":"HSIA › Modem/Gateway","v":[4410,4241,3617],"delta":-624,"pct":-14.7},{"name":"GPON › Inside Premise Equipment","v":[5130,5200,4742],"delta":-458,"pct":-8.8},{"name":"Customer › Customer Training/Education/Inquiry Only","v":[4311,4029,3754],"delta":-275,"pct":-6.8},{"name":"GPON › Outside Plant","v":[2010,2024,1765],"delta":-259,"pct":-12.8},{"name":"Found OK › Not Required","v":[965,705,452],"delta":-253,"pct":-35.9}],"divergence":{"all":[{"alignment":54.5,"nofault":39.6,"nontelus":4.0,"reattribution":45.5,"closed":50118},{"alignment":54.9,"nofault":39.0,"nontelus":4.1,"reattribution":45.1,"closed":48025},{"alignment":54.9,"nofault":38.7,"nontelus":3.6,"reattribution":45.1,"closed":44755},{"alignment":53.7,"nofault":40.4,"reattribution":46.3,"closed":44949,"nontelus":3.1}],"field":[{"alignment":84.9,"nofault":6.4,"nontelus":13.8,"reattribution":15.1,"visits":14452},{"alignment":83.6,"nofault":6.9,"nontelus":13.4,"reattribution":16.4,"visits":14636},{"alignment":83.9,"nofault":6.6,"nontelus":12.8,"reattribution":16.1,"visits":12543},{"alignment":84.8,"nofault":6.0,"nontelus":11.7,"reattribution":15.2,"visits":11972}],"perCat":[{"cat":"Connectivity › No Dataflow","n":11980,"alignment":53.9,"nofault":38.8,"techTop":["Education / no fault","Modem / gateway"]},{"cat":"Connectivity › Slow Speeds","n":6486,"alignment":55.1,"nofault":42.4,"techTop":["Education / no fault","Modem / gateway"]},{"cat":"Connectivity › ONT Not Ranged","n":5785,"alignment":66.3,"nofault":30.6,"techTop":["Access line / fibre / ONT","Education / no fault"]},{"cat":"Connectivity › Losing Sync","n":5658,"alignment":59.1,"nofault":34.3,"techTop":["Education / no fault","Modem / gateway"]},{"cat":"Wireless › Can't Connect","n":5552,"alignment":33.0,"nofault":59.8,"techTop":["Education / no fault","Modem / gateway"]},{"cat":"Wireless › Disconnects","n":4270,"alignment":35.6,"nofault":53.4,"techTop":["Education / no fault","Modem / gateway"]},{"cat":"Wireless › Slow Speeds","n":2939,"alignment":32.8,"nofault":57.9,"techTop":["Education / no fault","Modem / gateway"]},{"cat":"Connectivity › Historical Data","n":2937,"alignment":79.6,"nofault":16.9,"techTop":["Access line / fibre / ONT","Education / no fault"]},{"cat":"Connectivity › No Sync","n":2902,"alignment":61.6,"nofault":33.8,"techTop":["Education / no fault","Access line / fibre / ONT"]},{"cat":"Incompatible Equipment › Incompatible","n":1909,"alignment":75.1,"nofault":21.8,"techTop":["Access line / fibre / ONT","Modem / gateway"]},{"cat":"Connectivity › No IP","n":1725,"alignment":50.3,"nofault":45.8,"techTop":["Education / no fault","Modem / gateway"]},{"cat":"Connectivity › Incompatible Equipment","n":1198,"alignment":62.6,"nofault":32.6,"techTop":["Education / no fault","Modem / gateway"]}],"perCatField":[{"cat":"Connectivity › ONT Not Ranged","n":2504,"alignment":91.7,"nofault":4.5,"nontelus":18.8,"techTop":"Access line / fibre / ONT"},{"cat":"Connectivity › Historical Data","n":1745,"alignment":93.3,"nofault":3.3,"nontelus":13.3,"techTop":"Access line / fibre / ONT"},{"cat":"Connectivity › No Dataflow","n":1546,"alignment":84.7,"nofault":7.5,"nontelus":11.3,"techTop":"Access line / fibre / ONT"},{"cat":"Connectivity › Losing Sync","n":1473,"alignment":82.5,"nofault":6.3,"nontelus":7.5,"techTop":"Access line / fibre / ONT"},{"cat":"Incompatible Equipment › Incompatible","n":1026,"alignment":91.4,"nofault":5.3,"nontelus":4.5,"techTop":"Access line / fibre / ONT"},{"cat":"Connectivity › Slow Speeds","n":971,"alignment":85.0,"nofault":9.9,"nontelus":10.2,"techTop":"Access line / fibre / ONT"},{"cat":"Connectivity › No Sync","n":927,"alignment":88.7,"nofault":5.1,"nontelus":8.5,"techTop":"Access line / fibre / ONT"},{"cat":"Wireless › Disconnects","n":552,"alignment":47.0,"nofault":9.3,"nontelus":10.2,"techTop":"Access line / fibre / ONT"},{"cat":"Connectivity › Incompatible Equipment","n":354,"alignment":86.4,"nofault":7.3,"nontelus":6.2,"techTop":"Access line / fibre / ONT"},{"cat":"Wireless › Can't Connect","n":326,"alignment":52.8,"nofault":7.1,"nontelus":14.7,"techTop":"Modem / gateway"},{"cat":"Connectivity › No IP","n":318,"alignment":86.4,"nofault":7.6,"nontelus":13.9,"techTop":"Access line / fibre / ONT"},{"cat":"Wireless › Slow Speeds","n":270,"alignment":51.9,"nofault":6.3,"nontelus":8.9,"techTop":"Modem / gateway"}]},"closure":[{"tickets":58787,"field_visit_pct":24.7,"agent_education_closure_pct":28.8,"no_closure_code_pct":13.3},{"tickets":56761,"field_visit_pct":25.9,"agent_education_closure_pct":28.4,"no_closure_code_pct":14.2},{"tickets":53440,"field_visit_pct":23.6,"agent_education_closure_pct":28.3,"no_closure_code_pct":15.1},{"tickets":54151,"field_visit_pct":22.2,"agent_education_closure_pct":29.7,"no_closure_code_pct":15.6}],"determination":[[12490,2000],[12704,1969],[10977,1608],[10610,1405]],"fixes":[{"name":"ONT replaced / light level / fibre splice","v":[4631,4647,4115,3995],"pct":-2.9},{"name":"Wi-Fi / Boost extender placement or replaced","v":[3887,4167,3686,3580],"pct":-2.9},{"name":"Drop / service wire / outside plant","v":[1733,1597,1319,1307],"pct":-0.9},{"name":"Inside wiring / jack / ethernet","v":[1352,1350,1176,1168],"pct":-0.7},{"name":"Provisioning / profile / port fix","v":[1114,1046,998,859],"pct":-13.9},{"name":"Modem / gateway replaced","v":[1160,1109,901,846],"pct":-6.1},{"name":"Education / no fault found / working on arrival","v":[799,817,710,682],"pct":-3.9},{"name":"Power cycle / factory reset / firmware","v":[675,733,641,612],"pct":-4.5},{"name":"Power supply / power","v":[157,151,167,141],"pct":-15.6},{"name":"Customer-owned equipment / third-party router","v":[74,64,54,69],"pct":27.8}],"commentCoverage":[null,41728,40000,38736],"themes":[{"name":"ONT / fibre / light level","v":[null,16060,15578,15241],"pct":-2.2},{"name":"Dispatch / technician booked","v":[null,12147,11358,11319],"pct":-0.3},{"name":"Slow speed / buffering","v":[null,11467,11543,11523],"pct":-0.2},{"name":"No internet / all devices down","v":[null,10870,10022,10335],"pct":3.1},{"name":"Boost / Wi-Fi extender","v":[null,9869,10118,9724],"pct":-3.9},{"name":"Firmware / settings / factory reset","v":[null,8789,8779,7977],"pct":-9.1},{"name":"Intermittent drops / disconnects","v":[null,8326,8555,8076],"pct":-5.6},{"name":"Work from home / streaming / gaming impact","v":[null,7772,7946,7629],"pct":-4.0},{"name":"DSL / copper line","v":[null,6613,6014,5577],"pct":-7.3},{"name":"Repeat / recurring issue","v":[null,5300,5278,5045],"pct":-4.4},{"name":"Red / alarm light / LOS on ONT or modem","v":[null,5101,4895,4968],"pct":1.5},{"name":"Wi-Fi: cannot connect / single device","v":[null,3102,3250,3067],"pct":-5.6},{"name":"Outage / active network event","v":[null,3045,2978,3555],"pct":19.4},{"name":"No power / dead equipment","v":[null,2785,2747,2640],"pct":-3.9},{"name":"Modem / gateway swap shipped","v":[null,1359,1374,960],"pct":-30.1},{"name":"Customer wants tech / refuses troubleshooting","v":[null,964,1023,853],"pct":-16.6},{"name":"Third-party / customer-owned router","v":[null,438,453,597],"pct":31.8}],"devices":[{"name":"ONT (Nokia / Huawei / Calix)","v":[null,12181,11616,11692],"pct":0.7},{"name":"NH20 / NAH (Network Access Hub)","v":[null,9370,9353,8882],"pct":-5.0},{"name":"T3200M gateway","v":[null,6992,6344,5624],"pct":-11.3},{"name":"Actiontec / legacy modem","v":[null,4019,3623,3418],"pct":-5.7},{"name":"Boost Wi-Fi 6","v":[null,1820,1636,1388],"pct":-15.2},{"name":"Boost Wi-Fi 7 (BV3)","v":[null,1033,1106,988],"pct":-10.7},{"name":"Wi-Fi Hub / WFH","v":[null,1013,919,1013],"pct":10.2},{"name":"Boost Lite (BLite)","v":[null,405,413,361],"pct":-12.6}],"access":[{"name":"Fibre (PureFibre / ONT)","v":[null,21030,20079,19879],"pct":-1.0},{"name":"Copper (DSL / bonded)","v":[null,6277,5494,5356],"pct":-2.5}],"domainMix":[{"agent":"Gateway / dataflow","n":11970,"v":[1809,3746,630,713,32,86,4744,199]},{"agent":"Access line & ONT","n":14189,"v":[5594,2898,308,702,85,173,4255,165]},{"agent":"Speed","n":5524,"v":[607,1877,347,209,3,51,2341,88]},{"agent":"Wi-Fi","n":10758,"v":[639,2882,672,144,1,76,6161,176]},{"agent":"Equipment compatibility","n":2508,"v":[809,780,103,59,0,33,657,63]}],"closureDomains":["Access line / fibre / ONT","Modem / gateway","Wi-Fi / extenders","Provisioning / back office","Outage","Customer / non-TELUS equipment","Education / no fault","Other product"],"insight":{"coverage":[null,{"tickets":56761,"agent":41728,"insight":36902,"both":33636,"quoted":3508},{"tickets":53440,"agent":40000,"insight":34957,"both":32122,"quoted":2821},{"tickets":54151,"agent":38736,"insight":33948,"both":30755,"quoted":1566}],"findings":[{"name":"ONT is down (ONT operational state)","v":[null,17.4,16.7,17.6],"n":[null,27725,27136,26601]},{"name":"Active network event found","v":[null,3.0,2.3,4.8],"n":[null,35266,33583,32689]},{"name":"Pending service order found","v":[null,9.9,9.9,9.3],"n":[null,29374,28736,28056]},{"name":"No sync (copper)","v":[null,28.0,27.8,31.4],"n":[null,3425,2943,2559]},{"name":"Losing sync in the last 24 hrs (copper)","v":[null,7.7,6.3,5.0],"n":[null,6019,5111,4795]},{"name":"Train rate acceptable but low (copper)","v":[null,6.1,6.1,6.8],"n":[null,2132,1876,1539]},{"name":"Loop disqualified (copper)","v":[null,8.4,10.2,12.8],"n":[null,1932,1603,1466]},{"name":"ONT optical Rx level out of range","v":[null,0.5,0.3,0.3],"n":[null,17440,16943,16303]},{"name":"ONT optical Rx level marginal","v":[null,0.4,0.3,0.3],"n":[null,17440,16943,16303]},{"name":"Gateway firmware out of date","v":[null,0.3,0.3,0.3],"n":[null,28707,27698,27035]}],"themeVs":[{"theme":"Outage / active network event","check":"Active network event found","v":[null,[2814,699,2115],[2761,536,2225],[3316,1083,2233]]},{"theme":"No internet / all devices down","check":"ONT is down (ONT operational state)","v":[null,[7683,1975,5708],[7305,1861,5444],[7409,1997,5412]]},{"theme":"Red / alarm light / LOS on ONT or modem","check":"ONT is down (ONT operational state)","v":[null,[3910,1887,2023],[3832,1771,2061],[3850,1791,2059]]},{"theme":"ONT / fibre / light level","check":"ONT is down (ONT operational state)","v":[null,[13522,3880,9642],[13116,3592,9524],[12752,3673,9079]]},{"theme":"No power / dead equipment","check":"ONT is down (ONT operational state)","v":[null,[1853,238,1615],[1930,231,1699],[1769,203,1566]]},{"theme":"DSL / copper line","check":"No sync (copper)","v":[null,[1678,573,1105],[1434,482,952],[1274,491,783]]},{"theme":"Intermittent drops / disconnects","check":"Losing sync in the last 24 hrs (copper)","v":[null,[1619,183,1436],[1397,116,1281],[1191,94,1097]]}]}},"days":[31,30,31,30.0]};
 // HSIA outside plant to ONT health, Aug to Oct 2026 (analysis/hsia/osp_health.py): agent categories, InSight network state, technician closures. Per-day basis; closures on days 1 to 25.
 const HSIA_OSP = {"months":["2026-08","2026-09","2026-10"],"days":[31,30,30],"lastDate":"2026-10-30","closeDays":25,"tickets":[58787,56761,53440],"symptoms":[{"name":"ONT Not Ranged","v":[7117,6360,5592]},{"name":"ONT Not Ranged › Alarm Light","v":[3988,3690,3245]},{"name":"ONT Not Ranged › No Power","v":[2003,1861,1646]},{"name":"ONT Not Ranged › Outage","v":[1016,713,622]},{"name":"Historical Data › Severe Line Issues","v":[2593,2600,2456]},{"name":"No Sync (copper)","v":[3717,3170,2708]},{"name":"No Sync › No DSL Light","v":[2595,2273,1953]},{"name":"Losing Sync","v":[6391,6307,5984]},{"name":"No Dataflow (not plant: ONT up on 97%)","v":[13151,13255,12151]}],"closures":[{"name":"Fibre outside plant (GPON › Outside Plant)","v":[1646,1705,1567]},{"name":"  FDH","v":[411,430,354]},{"name":"  Drop","v":[343,333,299]},{"name":"  Splice","v":[159,165,164]},{"name":"ONT and premise fibre (GPON › Inside Premise Equipment)","v":[4114,4375,4195]},{"name":"  ONT replaced or repaired","v":[2239,2342,2252]},{"name":"  ONT power supply","v":[307,385,313]},{"name":"Light level (outside plant and premise)","v":[1988,2108,2107]},{"name":"GPON provisioning and registration","v":[320,318,338]},{"name":"Drop wire, NID and protector (Network Service Wire)","v":[553,588,490]},{"name":"Copper outside plant (Outside Plant)","v":[991,1016,815]},{"name":"Found OK (visit, no fault)","v":[1143,968,809]}],"visits":{"v":[11604,12427,11182],"plant":[6709,7051,6362]},"ontNotRangedClosure":[{"n":7117,"plantOrOnt":0.3818,"education":0.1919,"noCode":0.136},{"n":6360,"plantOrOnt":0.4086,"education":0.1763,"noCode":0.1443},{"n":5592,"plantOrOnt":0.4006,"education":0.1735,"noCode":0.1642}],"historicalData":[{"n":2593,"visit":0.641,"plant":0.5596,"ontDown":0.6346},{"n":2600,"visit":0.6473,"plant":0.5627,"ontDown":0.5839},{"n":2456,"visit":0.6376,"plant":0.5505,"ontDown":0.6112}],"network":[{"insightShare":0.6874,"ontChecked":29998,"ontDown":5704,"ontDownShare":0.1901,"outageShare":0.0297,"outageTickets":1143,"rxN":18264,"rxMedian":-15.764,"rxP5":-19.898,"rxBelow25":0.0054,"rxOutOfRange":0.0029,"oltMedian":-18.1,"oltBelow24":0.0355,"noDataflowOntDown":0.029},{"insightShare":0.6501,"ontChecked":27725,"ontDown":4828,"ontDownShare":0.1741,"outageShare":0.03,"outageTickets":1058,"rxN":17440,"rxMedian":-15.8,"rxP5":-20.188,"rxBelow25":0.0088,"rxOutOfRange":0.0053,"oltMedian":-18.2,"oltBelow24":0.042,"noDataflowOntDown":0.029},{"insightShare":0.6541,"ontChecked":27136,"ontDown":4528,"ontDownShare":0.1669,"outageShare":0.0233,"outageTickets":784,"rxN":16943,"rxMedian":-15.786,"rxP5":-19.936,"rxBelow25":0.0062,"rxOutOfRange":0.0032,"oltMedian":-18.1,"oltBelow24":0.0344,"noDataflowOntDown":0.0278}],"weekly":[{"week":"2026-08-03","days":7,"ontNotRangedPerDay":222.1,"ontDownShare":17.8},{"week":"2026-08-10","days":7,"ontNotRangedPerDay":249.0,"ontDownShare":21.6},{"week":"2026-08-17","days":7,"ontNotRangedPerDay":218.7,"ontDownShare":17.7},{"week":"2026-08-24","days":7,"ontNotRangedPerDay":233.6,"ontDownShare":18.9},{"week":"2026-08-31","days":7,"ontNotRangedPerDay":219.0,"ontDownShare":17.4},{"week":"2026-09-07","days":7,"ontNotRangedPerDay":221.6,"ontDownShare":17.8},{"week":"2026-09-14","days":7,"ontNotRangedPerDay":199.1,"ontDownShare":17.3},{"week":"2026-09-21","days":7,"ontNotRangedPerDay":211.0,"ontDownShare":17.2},{"week":"2026-09-28","days":7,"ontNotRangedPerDay":198.3,"ontDownShare":17.3},{"week":"2026-10-05","days":7,"ontNotRangedPerDay":174.4,"ontDownShare":17.0},{"week":"2026-10-12","days":7,"ontNotRangedPerDay":185.6,"ontDownShare":17.6},{"week":"2026-10-19","days":7,"ontNotRangedPerDay":191.0,"ontDownShare":16.0},{"week":"2026-10-26","days":5,"ontNotRangedPerDay":193.8,"ontDownShare":15.4}],"eventCount":[24,9,7],"eventTickets":[425,92,94],"topEvents":[{"date":"2026-08-01","fdh":"5025A","tickets":20,"flagged":0},{"date":"2026-08-11","fdh":"2131A","tickets":23,"flagged":0},{"date":"2026-08-14","fdh":"1031A","tickets":79,"flagged":0},{"date":"2026-08-14","fdh":"1033M","tickets":45,"flagged":0},{"date":"2026-08-14","fdh":"1033B","tickets":27,"flagged":0},{"date":"2026-08-14","fdh":"1033D","tickets":17,"flagged":0},{"date":"2026-08-26","fdh":"7105A","tickets":25,"flagged":22},{"date":"2026-10-13","fdh":"2045C","tickets":18,"flagged":9},{"date":"2026-10-14","fdh":"2045C","tickets":19,"flagged":19},{"date":"2026-10-30","fdh":"2112A","tickets":18,"flagged":9}],"ontDownPerDay":[184.0,160.9,150.9],"ontDownMedianDay":162,"peakDay":{"date":"2026-08-14","ontDown":430,"flagged":0,"tickets":2180},"ontDownExEvents":[5279,4736,4434],"chronic":{"count":46,"share":0.2526,"top":[{"fdh":"1011A","v":[72,46,93]},{"fdh":"2011A","v":[77,39,44]},{"fdh":"1021A","v":[39,48,49]},{"fdh":"1012A","v":[44,49,30]},{"fdh":"2021A","v":[42,40,41]},{"fdh":"2012A","v":[47,42,33]},{"fdh":"4011A","v":[41,45,35]},{"fdh":"3011A","v":[47,39,32]}]},"top50Share":[0.285,0.278,0.282],"models":[{"model":"Nokia 7360","n":11508,"v":[22.3,21.8,20.0]},{"model":"Nokia 7342","n":10548,"v":[17.6,15.6,15.5]},{"model":"Nokia ALU7342","n":5009,"v":[14.0,11.2,11.5]}]};
+const HSIA_LIGHT = {"months":["2026-09","2026-10","2026-11"],"labels":["Sep 2026","Oct 2026","Nov 2026"],"m":[{"rows":9600,"payload":6343,"readings":3048,"scored":3040,"errors":8,"ds":0.46,"us":1.45,"either":1.48,"both":0.43,"severe":0.66,"rxMedian":-15.8,"oltMedian":-18.2,"short":{"n":2994,"ds":0.47,"us":1.44},"long":{"n":46,"ds":0.0,"us":2.17},"failing":45,"where":[["Historical Data",26],["ONT Not Ranged",5],["No Dataflow",4],["Losing Sync",4],["Can't Connect",3]],"histN":89,"histFail":29.21,"fibreN":605,"fibreFail":5.79,"otherN":2435,"otherFail":0.41,"dispatchFail":68.89,"dispatchPass":23.41},{"rows":9600,"payload":6258,"readings":3075,"scored":3075,"errors":0,"ds":0.88,"us":1.76,"either":1.89,"both":0.75,"severe":0.75,"rxMedian":-15.8,"oltMedian":-18.1,"short":{"n":3032,"ds":0.89,"us":1.78},"long":{"n":43,"ds":0.0,"us":0.0},"failing":58,"where":[["Historical Data",35],["No Dataflow",6],["ONT Not Ranged",4],["Incompatible Equipment",3],["Slow Speeds",3]],"histN":104,"histFail":33.65,"fibreN":626,"fibreFail":6.55,"otherN":2449,"otherFail":0.69,"dispatchFail":72.41,"dispatchPass":23.9},{"rows":12000,"payload":7582,"readings":3666,"scored":3666,"errors":0,"ds":0.57,"us":1.34,"either":1.47,"both":0.44,"severe":0.71,"rxMedian":-15.8,"oltMedian":-18.2,"short":{"n":3623,"ds":0.58,"us":1.35},"long":{"n":43,"ds":0.0,"us":0.0},"failing":54,"where":[["Historical Data",33],["No Dataflow",9],["ONT Not Ranged",3],["Slow Speeds",3],["Disconnects",2]],"histN":113,"histFail":29.2,"fibreN":723,"fibreFail":5.26,"otherN":2943,"otherFail":0.54,"dispatchFail":72.22,"dispatchPass":22.73}]};
 // Hand-written read of HSIA_OSP (Aug to Oct 2026): what to flag and why. Update with each new window.
 const HSIA_OSP_FLAGS = [
   { sev: "Check", title: "Light-level repairs are rising while ticket volume falls", body: "Light-level closures (outside plant and premise) run 79.5, 84.3 and 84.3 a day on days 1 to 25, up 6% on August while all tickets fell 7%. They are now the largest fibre repair type, yet only 0.3% of tickets with an optical reading are out of range in InSight. Either the closure code is used for any fibre rework, or the failing level is not the one InSight read. Validate the code with the access team." },
@@ -6724,6 +6725,158 @@ export default function ReliabilityScorecards() {
     );
   }
 
+  // HSIA ONT light levels read from the InSight payload (HSIA_LIGHT, analysis/hsia/light_levels.py) against the Light Levels pass thresholds.
+  // Shares are of scored readings in a sample of each month's notes export, so they are rates, not volumes.
+  function lightLevelBlock() {
+    const L = HSIA_LIGHT, M = L.m, lab = L.labels, last = M.length - 1, prev = last - 1;
+    const K = HSA.tickets, p2 = (x) => (x == null ? "n/a" : x.toFixed(2) + "%"), p1 = (x) => (x == null ? "n/a" : x.toFixed(1) + "%");
+    const cov = (i) => { const tot = K.total[AN_NN - M.length + i]; return tot ? Math.round((M[i].rows / tot) * 100) : null; };
+    const ptsMv = (a, b) => {
+      if (a == null || b == null) return <span style={{ color: T.textFaint }}>n/a</span>;
+      const x = b - a, c = Math.abs(x) < 0.1 ? T.textMuted : x < 0 ? T.good : T.bad;
+      return <span style={{ color: c, fontWeight: 700, whiteSpace: "nowrap" }}>{x > 0 ? "▲ +" : x < 0 ? "▼ " : ""}{x.toFixed(2)} pts</span>;
+    };
+    const rows = [
+      ["Tickets read (a sample of the export)", M.map((m) => m.rows), fmtNum],
+      ["Tickets with an InSight payload", M.map((m) => m.payload), fmtNum],
+      ["Tickets with scored ONT light readings", M.map((m) => m.scored), fmtNum],
+      ["Downstream (ONT Rx 1490nm) failing", M.map((m) => m.ds), p2, true],
+      ["Upstream (OLT Rx 1310nm) failing", M.map((m) => m.us), p2, true],
+      ["Either direction failing", M.map((m) => m.either), p2, true],
+      ["Both directions failing", M.map((m) => m.both), p2, true],
+      ["Failing by more than 3 dB", M.map((m) => m.severe), p2, true],
+      ["Median ONT Rx (dBm)", M.map((m) => m.rxMedian), (x) => x.toFixed(1)],
+      ["Median OLT Rx (dBm)", M.map((m) => m.oltMedian), (x) => x.toFixed(1)],
+      ["Readings beyond 17.5 km", M.map((m) => m.long.n), fmtNum],
+      ["Error values not scored", M.map((m) => m.errors), fmtNum]
+    ];
+    const names = [...new Set(M[last].where.map((w) => w[0]).concat(M.flatMap((m) => m.where.slice(0, 2).map((w) => w[0]))))].slice(0, 6);
+    const share = (m, n) => { const w = m.where.find((x) => x[0] === n); return w && m.failing ? (w[1] / m.failing) * 100 : 0; };
+    const sm = { fontSize: 14, fontWeight: 700, color: T.textSecondary, margin: "16px 0 8px" };
+    const d = M[last], hist = d.where[0] && d.where[0][0] === "Historical Data" ? d.where[0] : null;
+    return (
+      <>
+        <div style={{ fontSize: 14, fontWeight: 700, color: T.textSecondary, margin: "20px 0 8px" }}>ONT light levels in the payload against the pass thresholds</div>
+        <p style={{ fontSize: 12.5, color: T.textMuted, margin: "0 0 12px", lineHeight: 1.6 }}>
+          This reads only the InSight payload, the worklog entries whose summary is [InSight Case Data], never what the agent wrote. Each ticket's ONT Rx @ 1490nm (Down), OLT Rx @ 1310nm (Up) and Est Distance To OLT are scored against the Light Levels table in the next section: a reading passes when it is above the limit for its distance. {lab[0]} to {lab[last]}, about {M.map((m, i) => (cov(i) == null ? null : cov(i) + "%")).filter(Boolean).join(", ")} of each month's notes export was read ({M.map((m) => fmtNum(m.rows)).join(", ")} tickets), so the figures are shares of readings and carry a sampling margin of about a quarter of a point.
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 14, marginBottom: 6 }}>
+          <StatCard T={T} color={colors.HSIA} icon="issues" label="Readings failing a threshold" value={p2(d.either)} sub={`${lab[last]} · ${fmtNum(d.scored)} scored readings · ${lab[prev]} ${p2(M[prev].either)}`} deltas={[ptsMv(M[prev].either, d.either)]} />
+          <StatCard T={T} color={colors.HSIA} icon="issues" label="Downstream failing (ONT Rx)" value={p2(d.ds)} sub={`${lab[last]} · ${lab[prev]} ${p2(M[prev].ds)}`} deltas={[ptsMv(M[prev].ds, d.ds)]} />
+          <StatCard T={T} color={colors.HSIA} icon="issues" label="Upstream failing (OLT Rx)" value={p2(d.us)} sub={`${lab[last]} · ${lab[prev]} ${p2(M[prev].us)}`} deltas={[ptsMv(M[prev].us, d.us)]} />
+          <StatCard T={T} color={colors.HSIA} icon="repairs" label="Failing readings dispatched" value={p1(d.dispatchFail)} sub={`${lab[last]} · passing readings ${p1(d.dispatchPass)}`} deltas={[<span key="n" style={{ color: T.textMuted }}>{fmtNum(d.failing)} failing tickets</span>]} />
+        </div>
+        <div style={sm}>Light level results by month</div>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>
+              <th style={anTh}>Measure</th>
+              {lab.map((m) => <th key={m} style={{ ...anTh, textAlign: "right" }}>{m}</th>)}
+              <th style={{ ...anTh, textAlign: "right" }}>{lab[last].slice(0, 3)} vs {lab[prev].slice(0, 3)}</th>
+            </tr></thead>
+            <tbody>
+              {rows.map(([name, v, f, isPct]) => (
+                <tr key={name}>
+                  <td style={{ ...anTd, fontWeight: 600, color: T.textSecondary }}>{name}</td>
+                  {v.map((x, i) => <td key={i} style={{ ...anNum, fontWeight: i === last ? 700 : 400 }}>{f(x)}</td>)}
+                  <td style={anNum}>{isPct ? ptsMv(v[prev], v[last]) : <span style={{ color: T.textFaint }}>n/a</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div style={sm}>By distance to the OLT</div>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>
+              <th style={anTh}>Distance class and direction</th>
+              {lab.map((m) => <th key={m} style={{ ...anTh, textAlign: "right" }}>{m}</th>)}
+            </tr></thead>
+            <tbody>
+              {[["Up to 17.5 km, downstream failing (limit -25 dBm)", "short", "ds"], ["Up to 17.5 km, upstream failing (limit -26 dBm)", "short", "us"], ["Beyond 17.5 km, downstream failing (limit -28 dBm)", "long", "ds"], ["Beyond 17.5 km, upstream failing (limit -30 dBm)", "long", "us"]].map(([name, cl, dir]) => (
+                <tr key={name}>
+                  <td style={{ ...anTd, fontWeight: 600, color: T.textSecondary }}>{name}</td>
+                  {M.map((m, i) => <td key={i} style={{ ...anNum, fontWeight: i === last ? 700 : 400 }}>{p2(m[cl][dir])}{cl === "long" ? <span style={{ color: T.textFaint, fontWeight: 400 }}> (n={m[cl].n})</span> : null}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div style={sm}>Where the failing readings sit (agent category on the same ticket)</div>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr>
+              <th style={anTh}>Agent category (Category 2)</th>
+              {lab.map((m) => <th key={m} style={{ ...anTh, textAlign: "right" }}>{m}</th>)}
+            </tr></thead>
+            <tbody>
+              {names.map((n) => (
+                <tr key={n}>
+                  <td style={{ ...anTd, fontWeight: 600, color: T.textSecondary }}>{n}</td>
+                  {M.map((m, i) => <td key={i} style={{ ...anNum, fontWeight: i === last ? 700 : 400 }}>{p1(share(m, n))}</td>)}
+                </tr>
+              ))}
+              <tr>
+                <td style={{ ...anTd, color: T.textMuted }}>Failing readings (share of all failing)</td>
+                {M.map((m, i) => <td key={i} style={{ ...anNum, color: T.textMuted }}>{fmtNum(m.failing)} tickets</td>)}
+              </tr>
+              <tr>
+                <td style={{ ...anTd, fontWeight: 600, color: T.textSecondary }}>Historical Data readings that fail</td>
+                {M.map((m, i) => <td key={i} style={{ ...anNum, fontWeight: i === last ? 700 : 400 }}>{p1(m.histFail)} <span style={{ color: T.textFaint, fontWeight: 400 }}>(n={m.histN})</span></td>)}
+              </tr>
+              <tr>
+                <td style={{ ...anTd, fontWeight: 600, color: T.textSecondary }}>Line categories that fail (ONT Not Ranged, Historical Data, Losing Sync, No Sync)</td>
+                {M.map((m, i) => <td key={i} style={{ ...anNum, fontWeight: i === last ? 700 : 400 }}>{p1(m.fibreFail)} <span style={{ color: T.textFaint, fontWeight: 400 }}>(n={m.fibreN})</span></td>)}
+              </tr>
+              <tr>
+                <td style={{ ...anTd, fontWeight: 600, color: T.textSecondary }}>Every other category that fails</td>
+                {M.map((m, i) => <td key={i} style={{ ...anNum, fontWeight: i === last ? 700 : 400 }}>{p2(m.otherFail)} <span style={{ color: T.textFaint, fontWeight: 400 }}>(n={m.otherN})</span></td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style={sm}>The read</div>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.8, lineHeight: 1.65, color: T.textSecondary }}>
+          <li>Light levels are rarely the cause. {p1(d.either)} of scored readings fail in {lab[last]} ({p1(M[0].either)} in {lab[0]}), and the upstream side ({p2(d.us)}) fails more often than the downstream side ({p2(d.ds)}).</li>
+          {hist && <li>The failures are concentrated. Historical Data (Severe Line Issues from the GPONe health check) holds {Math.round((hist[1] / d.failing) * 100)}% of failing readings, and {p1(d.histFail)} of its readings fail, against {p2(d.otherFail)} for the categories outside the line group.</li>}
+          <li>A failing reading leads to a dispatch: {p1(d.dispatchFail)} of failing tickets were dispatched against {p1(d.dispatchPass)} of passing ones.</li>
+          <li>Only {fmtNum(d.long.n)} readings in {lab[last]} are beyond 17.5 km, so the long-distance limits (-28 and -30 dBm) are not yet measured well.</li>
+        </ul>
+        <Disclosure label="Sources & notes" T={T}><p style={{ fontSize: 12, color: T.textFaint, margin: 0, lineHeight: 1.5 }}>Method: analysis/hsia/light_levels.py. Whole rows of the weekly notes exports are read in blocks spread across each month, so these are shares of readings, not ticket volumes. The first InSight payload on a ticket that carries the readings is used. Est Distance To OLT is in metres. A reading passes when it is above the limit, so a reading exactly on the limit counts as failing. Readings outside 0 to -60 dBm are an error value (for example -9597) and are counted but not scored. ONT Not Ranged tickets often have no reading because the ONT is down, which keeps their failing share low. August is not included because its export was not read.</p></Disclosure>
+      </>
+    );
+  }
+
+  // Light Levels pass thresholds (the team's table), the reference for the light level analysis in the InSight section and the outside plant section.
+  function lightThresholdsSection() {
+    const cell = { padding: "10px 14px", border: `1px solid ${T.borderStrong}`, textAlign: "center", fontSize: 13.5, color: T.text, lineHeight: 1.5 };
+    return (
+      <>
+        <p style={{ fontSize: 12.5, color: T.textMuted, margin: "0 0 12px", lineHeight: 1.6 }}>
+          The pass limits for optical receive power, by the estimated distance from the customer's ONT to the OLT. A reading passes when it is above the limit. The light level analysis in the InSight checks section scores the InSight payload readings against this table.
+        </p>
+        <div style={{ overflowX: "auto", maxWidth: 640 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr><th colSpan={3} style={{ ...cell, textAlign: "left", background: "#66CC02", color: "#2C2E30", fontWeight: 700 }}>Light Levels</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style={{ ...cell, textAlign: "left" }}>DS Received Power<div style={{ fontSize: 11.5, color: T.textFaint }}>ONT Rx @ 1490nm (Down)</div></td>
+                <td style={cell}>Distance &lt;= 17.5 KM<br />Pass: &gt; -25 dBM</td>
+                <td style={cell}>Distance &gt; 17.5 KM<br />Pass: &gt; -28 dBM</td>
+              </tr>
+              <tr>
+                <td style={{ ...cell, textAlign: "left" }}>US Received Power<div style={{ fontSize: 11.5, color: T.textFaint }}>OLT Rx @ 1310nm (Up)</div></td>
+                <td style={cell}>Distance &lt;=17.5 KM<br />Pass: &gt; -26 dBM</td>
+                <td style={cell}>Distance &gt; 17.5 KM<br />Pass: &gt; -30 dBM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <Disclosure label="How the payload is read" T={T}><p style={{ fontSize: 12, color: T.textFaint, margin: 0, lineHeight: 1.5 }}>The readings come from the InSight payload on the ticket, for example "ONT Rx @ 1490nm (Down): -15.476" and "OLT Rx @ 1310nm (Up): -18.1", with the distance from "Est Distance To OLT" (metres, so 17.5 km is 17,500). Payload entries are the worklog entries whose summary is "[InSight Case Data]". The outside plant section below still shows its earlier fixed window (ONT Rx below -25 dBm, OLT Rx below -24 dBm) across the full August to October exports; the OLT limit there was an assumption and is not distance based.</p></Disclosure>
+      </>
+    );
+  }
+
   // HSIA outside plant to ONT health (HSIA_OSP, analysis/hsia/osp_health.py): what was reported, what InSight showed and what the
   // technician fixed, compared per day across the three analysis months. Lower is better for every row.
   function ospSection() {
@@ -6762,7 +6915,7 @@ export default function ReliabilityScorecards() {
       ["ONT down, share of tickets with the ONT check", N.map((n) => n.ontDownShare * 100), (x) => x.toFixed(1) + "%", "pts"],
       ["Active network event found, share of tickets", N.map((n) => n.outageShare * 100), (x) => x.toFixed(1) + "%", "pts"],
       ["ONT optical Rx below -25 dBm, share of readings", N.map((n) => n.rxBelow25 * 100), (x) => x.toFixed(2) + "%", "pts"],
-      ["OLT receive below -24 dBm, share of readings", N.map((n) => n.oltBelow24 * 100), (x) => x.toFixed(1) + "%", "pts"]
+      ["OLT receive below -24 dBm, share of readings (earlier assumed limit, see Light level thresholds)", N.map((n) => n.oltBelow24 * 100), (x) => x.toFixed(1) + "%", "pts"]
     ];
     const closeRows = O.closures.map((c) => ({ name: c.name, v: perDay(c.v, [O.closeDays, O.closeDays, O.closeDays]) }));
     const wk = O.weekly, wl = wk.map((w) => { const d = new Date(w.week + "T12:00:00"); return d.toLocaleDateString("en-CA", { month: "short", day: "numeric" }); });
@@ -7290,7 +7443,7 @@ export default function ReliabilityScorecards() {
         {sec("What agents are writing", "notes",
           <>
             <p style={{ fontSize: 12.5, color: T.textMuted, margin: "0 0 12px", lineHeight: 1.6 }}>
-              Themes are keyword-classified from what the agent wrote (the call flow notes and dispatch comments); the InSight payload, links and templates are excluded, and a negated mention such as "no outage" is not counted. Agent-written text was found on {fmtNum(K.commentCoverage[AN_NL])} of {fmtNum(K.total[AN_NL])} {AN_NLAST} tickets; counts are tickets whose comment mentions the theme.
+              Themes are keyword-classified from what the agent wrote (the call flow notes and dispatch comments); the InSight payload (the entries whose worklog summary is [InSight Case Data]), links and templates are excluded, and a negated mention such as "no outage" is not counted. Agent-written text was found on {fmtNum(K.commentCoverage[AN_NL])} of {fmtNum(K.total[AN_NL])} {AN_NLAST} tickets; counts are tickets whose comment mentions the theme.
             </p>
             <div style={{ overflowX: "auto", marginBottom: 16 }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -7856,7 +8009,7 @@ export default function ReliabilityScorecards() {
         {sec("What agents are writing", "notes",
           <>
             <p style={{ fontSize: 12.5, color: T.textMuted, margin: "0 0 12px", lineHeight: 1.6 }}>
-              Themes are keyword-classified from what the agent wrote (the call flow notes and dispatch comments); the InSight payload, links and templates are excluded, and a negated mention such as "no outage" is not counted. Agent-written text was found on {fmtNum(K.commentCoverage[AN_NL])} of {fmtNum(K.total[AN_NL])} {AN_NLAST} tickets; counts are tickets whose comment mentions the theme.
+              Themes are keyword-classified from what the agent wrote (the call flow notes and dispatch comments); the InSight payload (the entries whose worklog summary is [InSight Case Data]), links and templates are excluded, and a negated mention such as "no outage" is not counted. Agent-written text was found on {fmtNum(K.commentCoverage[AN_NL])} of {fmtNum(K.total[AN_NL])} {AN_NLAST} tickets; counts are tickets whose comment mentions the theme.
             </p>
             <div style={{ overflowX: "auto", marginBottom: 16 }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -7911,7 +8064,9 @@ export default function ReliabilityScorecards() {
           </>
         )}
 
-        {sec("InSight checks vs what agents called out", "notes", insightSection(K.insight, "HSIA"))}
+        {sec("InSight checks vs what agents called out", "notes", <>{insightSection(K.insight, "HSIA")}{lightLevelBlock()}</>)}
+
+        {sec("Light level thresholds", "repairs", lightThresholdsSection())}
 
         {sec("Outside plant and ONT health", "repairs", ospSection())}
 
