@@ -3368,7 +3368,7 @@ const EXEC_DECK = {
           { lead: "B2B voice of customer.", text: "Latest reading is October (20.6, 30 bps worse than last October), not a November figure." }
         ] }
       ] },
-    { lead: "Every TV KPI improved. Channel issues, annual churn and the shrinking base are the points to watch.",
+    { lead: "Every TV KPI improved. Channel issues and a few small risers in November are the points to watch.",
       cols: [
         { head: "What improved", tone: "good", bullets: [
           { lead: "Every KPI improved.", text: "Tickets −7.3% MoM and −13.8% YoY (36.3K), calls −6.6% and −12.3% (58.8K), repairs −10.9% (1.6K)." },
@@ -3377,8 +3377,6 @@ const EXEC_DECK = {
         ] },
         { head: "What to watch", tone: "bad", bullets: [
           { lead: "Channel issues are up on last year.", text: "Channel Not Working +61% YoY (2.3K), Missing Channels +28% YoY (1.7K, down 21.7% MoM), Stop/Stuttering/Freezing +11% YoY." },
-          { lead: "Annual churn is 1.87 against 1.51 in 2025 (+0.36).", text: "This runs against the monthly trend (1.31, down 0.04 YoY)." },
-          { lead: "The base is down 2.9% YoY.", text: "1.15M subscribers, about 34K fewer than a year ago." },
           { lead: "Small risers in November.", text: "Remote Programming +11.5%, No Audio +21.4%, TV+ App +28.4% MoM." }
         ] }
       ] },
