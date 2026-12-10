@@ -1221,9 +1221,13 @@ const DARK_THEME = {
   chipIdea: "#2b2830", chipIdeaText: "#A79EB6", chipStalled: "#3d2323", chipStalledText: "#FF8a8a"
 };
 
-// Font preview: open the site with ?font=inter to try Inter in place of the default Hanken Grotesk (nothing is saved).
+// Font preview: open the site with ?font=inter or ?font=telus to try Inter or the TELUS brand font in place of the default Hanken Grotesk (nothing is saved).
 const FONT_PREVIEW = typeof location !== "undefined" ? new URLSearchParams(location.search).get("font") : null;
-const FONT = FONT_PREVIEW === "inter"
+// ?font=telus uses the TELUS brand typeface from the brand guidelines, Helvetica Neue (Arial fallback). It is a system font, not a web font:
+// it renders as Helvetica Neue on Mac and iOS, and as Arial where it is not installed (for example Windows).
+const FONT = FONT_PREVIEW === "telus"
+  ? "'Helvetica Neue',Helvetica,Arial,sans-serif"
+  : FONT_PREVIEW === "inter"
   ? "'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica Neue,Arial,sans-serif"
   : "'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica Neue,Arial,sans-serif";
 
