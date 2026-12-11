@@ -930,6 +930,13 @@ const polarityCols = (months) => [col("polarity", "Polarity"), ...months.flatMap
 const quoteItems = (quotes) => Object.entries(quotes).map(([theme, qs]) => ({ title: theme, body: qs.map((q) => `“${q}”`).join(" "), meta: { quotes: qs } }));
 const themeMovers = (themes, { skipPositive = true, withPct = false } = {}) => themes.filter((t) => !(skipPositive && t.name.startsWith("Positive"))).map((t) => ({ name: t.name, delta: Math.round((t.pct[2] - t.pct[1]) * 100), pct: withPct && t.pct[1] ? +(((t.pct[2] - t.pct[1]) / t.pct[1]) * 100).toFixed(0) : null, unit: " bps" })).filter((t) => t.delta !== 0);
 
+// 2026 monthly series (Jan to Oct, November excluded) from the combined CF&R survey exports: one row per month.
+function yearTable(id, title, rows, unit, note) {
+  const cols = [col("month", "Month"), ...rows.map((r, i) => col("c" + i, r.label, unit))];
+  const data = YEAR_SURVEY.months.map((m, mi) => Object.fromEntries([["month", m], ...rows.map((r, i) => ["c" + i, r.data[mi] ?? null])]));
+  return tableSec(id, title, cols, data, `${note} ${Object.entries(YEAR_SURVEY.gaps).map(([k, w]) => `${k}: ${w}`).join(" ")} November is excluded.`);
+}
+
 function hsiaSentimentPage() {
   const S = HSS, M = AN_SURVEY_MONTHS, MOD = HSS_REVIEW_FROZEN, A = MOD.attributes, MODM = MOD.months.map((m) => m.slice(0, 3)), out = [];
   const chatTot = S.chatbot.positive.map((_, i) => S.chatbot.positive[i] + S.chatbot.neutral[i] + S.chatbot.negative[i]);
@@ -961,6 +968,8 @@ function hsiaSentimentPage() {
   out.push(tableSec("s06-issue-themes", "06 · Issue descriptions and digital support · Themes in the issue descriptions", monthCols("Theme", M), monthRows(S.issueThemes, M), "Issue descriptions mentioning each theme, from respondents who had an issue in the past month, those who never contacted TELUS about it and the Wi-Fi Plus impact question. Connection and speed complaints lead; speed descriptions fell for a second month (138, 109, 97) while Wi-Fi coverage rose in October (59 to 68)."));
   out.push(tableSec("s06-chatbot", "06 · Chatbot and digital support comments", [col("polarity", "Polarity"), ...M.map((m) => col(m, m, "count"))], [...["positive", "neutral", "negative"].map((p) => { const r = { polarity: p }; M.forEach((m, i) => { r[m] = S.chatbot[p][i]; }); return r; }), (() => { const r = { polarity: "Negative share (%)" }; M.forEach((m, i) => { r[m] = chatNegPct[i]; }); return r; })()], `The chatbot improvement seen in August has reversed: the negative share of chatbot comments rose from ${chatNegPct[0]}% in August to ${chatNegPct[1]}% in September and ${chatNegPct[2]}% in October, on a steady volume of about 640 comments in the last two months. Needing to reach a person remains the dominant complaint.`));
   out.push(listSec("s07-quotes", "07 · What customers said", quoteItems(S.quotes), `${SV_LAST} verbatims that scored clearly negative and match the theme shown, quoted as written including typing errors. No customer identifiers are held in this dashboard.`));
+  out.push(yearTable("s09-year-trend", "09 · Sentiment across 2026 · Monthly measures", [{ label: "Reliability fair or poor (%)", data: YEAR_SURVEY.hsia.bottom2 }, { label: "Negative verbatims (%)", data: YEAR_SURVEY.hsia.negVerbatim }, { label: "Considering switching or cancelling (%)", data: YEAR_SURVEY.hsia.atRisk }, { label: "NPS (points)", data: YEAR_SURVEY.hsia.nps }, { label: "Issue not resolved (%)", data: YEAR_SURVEY.hsia.unresolved }, { label: "Respondents", data: YEAR_SURVEY.hsia.respondents }], undefined, "TELUS Internet respondents, CF&R Core Products survey, unweighted."));
+  out.push(yearTable("s03-year-top5", "03 · What drives a poor reliability rating · Top 5 reasons, Jan to Oct 2026 (% of those who explained a fair or poor rating)", YEAR_SURVEY.hsia.top5.map((k) => ({ label: k, data: YEAR_SURVEY.hsia.reasons[k] })), "%", "V3 comment keyword themes among respondents who rated reliability fair or poor; ranked by average share across the year."));
   out.push(listSec("s08-recommendations", "08 · Recommendations", recItems(HSIA_SENTIMENT_RECS, "HSIA")));
   return out;
 }
@@ -992,6 +1001,8 @@ function tvSentimentPage() {
   out.push(listSec("s03-quotes", "03 · In their words", quoteItems(S.quotes)));
   out.push(tableSec("s04-chatbot", "04 · Digital support (chatbot) verbatims", [col("polarity", "Polarity"), ...M.map((m) => col(m, m, "count")), col("latestShare", `${SV_M2} share`, "%")], ["positive", "neutral", "negative"].map((p) => { const r = { polarity: p }; M.forEach((m, i) => { r[m] = S.support[p][i]; }); r.latestShare = round((S.support[p][2] / supTot[2]) * 100, 1); return r; }), "Comments about the chatbot and digital support run about four negative for every positive, and the negative share has risen each month (25.4% in August, 26.0% in September, 28.9% in October). The recurring complaint is being unable to reach a person for anything beyond a simple question."));
   out.push(listSec("s05-recommendations", "05 · Recommendations", recItems(TV_SENTIMENT_RECS, "TV")));
+  out.push(yearTable("s09-year-trend", "09 · Sentiment across 2026 · Optik TV negative verbatims", [{ label: "Negative verbatims (%)", data: YEAR_SURVEY.tv.negVerbatim }, { label: "Respondents", data: YEAR_SURVEY.tv.respondents }], undefined, "Verbatims only (scores excluded)."));
+  out.push(yearTable("s09-year-top5", "09 · Sentiment across 2026 · Top 5 TV issues described (per 100 respondents)", YEAR_SURVEY.tv.top5.map((k) => ({ label: k, data: YEAR_SURVEY.tv.issues[k] })), undefined, "From the issue description and the reason for a fair or poor reliability rating; ranked by average across the year."));
   return out;
 }
 
