@@ -207,7 +207,7 @@ const DATA = {
   b2bVoC: {
     HSIA: [23.7,23.2,20.8,19.5,20.4,22.2,22.3,21.6,18.7,20.3,21.9,18.4,22.1,20.8,21.6,20.4,20.9,20.9,20.7,21.1,20.9,20.6,null],
     TV:   [23.9,25.2,22.2,20.7,23.0,23.6,22.6,22.8,20.2,21.2,25.1,21.4,23.3,22.3,22.9,24.5,22.5,21.5,22.8,21.7,21.5,null,null],
-    SHS:  [29.0,32.0,26.0,27.0,30.0,27.0,31.0,28.0,32.0,32.0,29.0,27.0,28.0,28.0,22.0,28.0,30.0,28.0,24.0,29.0,null,31.0,null]
+    SHS:  [29.0,32.0,26.0,27.0,30.0,27.0,31.0,28.0,32.0,32.0,29.0,27.0,28.0,28.0,22.0,28.0,30.0,28.0,24.0,29.0,27.0,31.0,null]
   }
 };
 
@@ -1622,14 +1622,40 @@ function StackedBarChart(props) {
 
 const YEAR_COLORS = ["#4B286D", "#2B8000", "#7733BB", "#D4790E", "#0B7FA6"];
 // 2026 monthly series (Jan to Oct, November excluded) from the combined CF&R survey exports; gaps are months with no usable source.
-function YearSurveyChart({ T, rows, fmt = (v) => `${v}%`, height = 260, note }) {
+function YearSurveyChart({ T, rows, fmt = (v) => `${v}%`, height = 260, note, title }) {
   const Y = YEAR_SURVEY;
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => {
+    if (!zoom) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setZoom(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom]);
   const defs = rows.map((r, i) => ({ key: r.label, label: r.label, data: r.data, color: r.color || YEAR_COLORS[i % YEAR_COLORS.length] }));
   const colors = Object.fromEntries(defs.map((d) => [d.key, d.color]));
+  const labels = Y.months.map((m) => m.slice(0, 3));
+  const heading = title || rows.map((r) => r.label).join(", ");
   return (
     <div>
-      <LineChart labels={Y.months.map((m) => m.slice(0, 3))} seriesDefs={defs} height={height} yFmt={fmt} colors={colors} T={T} />
+      <div style={{ display: "flex", justifyContent: "flex-end", margin: "-2px 0 2px" }}>
+        <button type="button" onClick={() => setZoom(true)} aria-label={`Enlarge chart: ${heading}`} title="Enlarge"
+          style={{ fontSize: 11.5, fontWeight: 600, fontFamily: FONT, cursor: "pointer", borderRadius: 999, padding: "2px 10px", border: `1px solid ${T.borderStrong}`, background: "transparent", color: T.textMuted }}>⤢ Enlarge</button>
+      </div>
+      <LineChart labels={labels} seriesDefs={defs} height={height} yFmt={fmt} colors={colors} T={T} />
       <p style={{ fontSize: 12, color: T.textFaint, marginTop: 6, lineHeight: 1.5 }}>{note}</p>
+      {zoom && (
+        <div role="dialog" aria-modal="true" aria-label={heading} onClick={() => setZoom(false)}
+          style={{ position: "fixed", inset: 0, background: "rgba(20,12,30,.55)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: T.surface, borderRadius: 14, padding: "18px 22px 20px", width: "min(1280px, 96vw)", maxHeight: "94vh", overflow: "auto", boxShadow: "0 12px 40px rgba(0,0,0,.35)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 8 }}>
+              <span style={{ fontSize: 16, fontWeight: 800, color: T.heading }}>{heading}</span>
+              <button type="button" onClick={() => setZoom(false)} style={{ fontSize: 12.5, fontWeight: 700, fontFamily: FONT, cursor: "pointer", borderRadius: 8, padding: "5px 14px", border: `1px solid ${T.borderStrong}`, background: "transparent", color: T.textSecondary }}>Close</button>
+            </div>
+            <LineChart labels={labels} seriesDefs={defs} height={460} yFmt={fmt} colors={colors} T={T} />
+            <p style={{ fontSize: 12.5, color: T.textFaint, marginTop: 8, lineHeight: 1.5 }}>{note}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -7697,7 +7723,7 @@ export default function ReliabilityScorecards() {
               <div><div style={{ fontSize: 13, fontWeight: 700, color: T.textSecondary, marginBottom: 6 }}>Negative verbatims</div>
                 <YearSurveyChart T={T} rows={[{ label: "Negative verbatims", data: YEAR_SURVEY.tv.negVerbatim }]} note="Share of Optik TV reason-for-rating comments that read negative (verbatims only, scores excluded)." height={230} /></div>
               <div><div style={{ fontSize: 13, fontWeight: 700, color: T.textSecondary, marginBottom: 6 }}>Top 5 TV issues described</div>
-                <YearSurveyChart T={T} rows={YEAR_SURVEY.tv.top5.map((k) => ({ label: k, data: YEAR_SURVEY.tv.issues[k] }))} note="Issues named per 100 respondents in the issue description and in the reason for a fair or poor reliability rating, ranked by average across the year." height={230} fmt={(v) => `${v}`} /></div>
+                <YearSurveyChart T={T} title="Top 5 TV issues described, Jan to Oct 2026" rows={YEAR_SURVEY.tv.top5.map((k) => ({ label: k, data: YEAR_SURVEY.tv.issues[k] }))} note="Issues named per 100 respondents in the issue description and in the reason for a fair or poor reliability rating, ranked by average across the year." height={230} fmt={(v) => `${v}`} /></div>
             </div>
             <p style={{ fontSize: 12, color: T.textFaint, marginTop: 10, lineHeight: 1.5 }}>Respondents by month: {YEAR_SURVEY.months.map((m, i) => `${m.slice(0, 3)} ${YEAR_SURVEY.tv.respondents[i] != null ? fmtNum(YEAR_SURVEY.tv.respondents[i]) : "n/a"}`).join(", ")}. {Object.entries(YEAR_SURVEY.gaps).map(([m, w]) => `${m}: ${w}`).join(" ")} Lines run across those months. November is excluded. The tables below compare August to October.</p>
           </>
@@ -8499,7 +8525,7 @@ export default function ReliabilityScorecards() {
             </div>
             <div style={{ marginTop: 18 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: T.textSecondary, marginBottom: 6 }}>Top 5 reasons behind a fair or poor reliability rating, Jan to Oct 2026</div>
-              <YearSurveyChart T={T} rows={YEAR_SURVEY.hsia.top5.map((k) => ({ label: k, data: YEAR_SURVEY.hsia.reasons[k] }))} note={`Share of respondents who rated reliability fair or poor and explained why (V3 comment, keyword themes; ${fmtNum(YEAR_SURVEY.hsia.reasonBase.filter((x) => x != null).reduce((a, b) => a + b, 0))} usable comments across the months shown). A comment can carry several themes. Ranked by average share across the year. ${Object.entries(YEAR_SURVEY.gaps).map(([m, w]) => `${m}: ${w}`).join(" ")} Lines run across those months; November is excluded.`} />
+              <YearSurveyChart T={T} title="Top 5 reasons behind a fair or poor reliability rating, Jan to Oct 2026" rows={YEAR_SURVEY.hsia.top5.map((k) => ({ label: k, data: YEAR_SURVEY.hsia.reasons[k] }))} note={`Share of respondents who rated reliability fair or poor and explained why (V3 comment, keyword themes; ${fmtNum(YEAR_SURVEY.hsia.reasonBase.filter((x) => x != null).reduce((a, b) => a + b, 0))} usable comments across the months shown). A comment can carry several themes. Ranked by average share across the year. ${Object.entries(YEAR_SURVEY.gaps).map(([m, w]) => `${m}: ${w}`).join(" ")} Lines run across those months; November is excluded.`} />
             </div>
             <p style={{ fontSize: 12, color: T.textFaint, marginTop: 10, lineHeight: 1.5 }}>
               Respondents who rated reliability fair or poor were asked why. This table classifies those comments by keyword ({fmtNum(S.reasonBase[0])} / {fmtNum(S.reasonBase[1])} / {fmtNum(S.reasonBase[2])} usable comments in {SV_M0} / {SV_M1} / {SV_M2}); a comment can carry several themes and {fmtNum(S.reasonNone[2])} in {SV_M2} matched none, so shares do not sum to 100%. Connection drops and outages lead at {S.reasons[0].pct[2]}%, ahead of slow or inconsistent speeds, the same order as the structured driver question below and as Connection Instability and Disconnects in the ticket data. Wi-Fi coverage has risen in each month (5.8% to 8.0%).
