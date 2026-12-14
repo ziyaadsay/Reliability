@@ -3337,9 +3337,9 @@ const INIT_FILTER_KEYS = ["theme", "status", "timeline", "prime"];
 
 // TV sub-pages (nested under TV in the nav, collapsed by default)
 // Sub-menu pages nested under a product in the left nav (collapsed by default)
-const CHILD_PAGES = { home: ["execsummary", "yearreview"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch", "hsiaoctreview", "tvoctreview"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvtelemetry", "tvsoireview"] };
+const CHILD_PAGES = { home: ["execsummary", "yearreview", "jamesrooke"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch", "hsiaoctreview", "tvoctreview"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvtelemetry", "tvsoireview"] };
 const CHILD_LABEL = {
-  execsummary: "Executive Summary", yearreview: "2026 Year in Review",
+  execsummary: "Executive Summary", yearreview: "2026 Year in Review", jamesrooke: "James Rooke Update",
   shplustickets: "Notes Analysis",
   hsiaoctreview: "HSIA Oct Review", hsiatelemetry: "Telemetry", tvtelemetry: "Telemetry", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
   tvplatforms: "By Platform", tvtickets: "Notes Analysis", tvcalls: "Call Analysis", tvsentiment: "Customer Sentiment Analysis", tvcross: "Cross Analysis", tvbrief: "TV Review (Sep 2026)", tvoctreview: "TV Oct Review", tvsoireview: "Stuck on Initializing Review"
@@ -3725,7 +3725,7 @@ function printDeck(deck) {
 export default function ReliabilityScorecards() {
   // Pages are addressable by URL hash (#HSIA, #hsiabrief, #execsummary ...), so links
   // from the MCP server's list_pages open the right page.
-  const PAGE_IDS = ["home", "execsummary", "yearreview", "HSIA", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry", "tvtelemetry", "hsiaoctreview", "hsiawest", "hsiatq", "hsiapfe", "hsiaarch", "hsiaarchdeck", "TV", "tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvoctreview", "tvsoireview", "SHS", "SH+", "shplustickets", "selfserve", "ffps", "rbd", "governance", "archive", "hsiabrief", "tvbrief"];
+  const PAGE_IDS = ["home", "execsummary", "yearreview", "jamesrooke", "HSIA", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry", "tvtelemetry", "hsiaoctreview", "hsiawest", "hsiatq", "hsiapfe", "hsiaarch", "hsiaarchdeck", "TV", "tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvoctreview", "tvsoireview", "SHS", "SH+", "shplustickets", "selfserve", "ffps", "rbd", "governance", "archive", "hsiabrief", "tvbrief"];
   // A page hash may carry a slide number (#tvbrief/3) to open that page's presentation
   // mode (Deck) on a given slide.
   const parseHash = () => {
@@ -3836,6 +3836,7 @@ export default function ReliabilityScorecards() {
     { id: "home", label: "Overview", icon: "overview", color: T.heading },
     { id: "execsummary", label: "Executive Summary", icon: "slides", color: T.heading, child: true, parent: "home" },
     { id: "yearreview", label: "2026 Year in Review", icon: "brief", color: T.heading, child: true, parent: "home" },
+    { id: "jamesrooke", label: "James Rooke Update", icon: "brief", color: T.heading, child: true, parent: "home" },
     { id: "HSIA", label: "HSIA", icon: "hsia", color: colors.HSIA },
     { id: "hsiawest", label: "HSIA West", icon: "hsia", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiatq", label: "TQ ILEC", icon: "hsia", color: colors.TQ, child: true, parent: "HSIA" },
@@ -11343,6 +11344,26 @@ export default function ReliabilityScorecards() {
   }
   // One data model drives the on-screen slides, the .pptx and the printable PDF.
   function buildDeck() { return EXEC_DECK; }
+  // Overview › James Rooke Update: the brief for an executive document, as supplied by the user.
+  function JamesRookePage() {
+    const asks = [
+      "Overall strategy of: CPE instrumentation, RbD, Proactive, and Frontline Enablement (self assure/agent/tech)",
+      "metrics used to measure health of customer reliability - calls offered, dispatches, NPS scores, CPE telemetry",
+      "Top 3-5 highest impacting areas to reliability of customer service",
+      "Major initiatives to address the top issues"
+    ];
+    return (
+      <Section num="01" eyebrow="Overview · James Rooke Update" title="James Rooke Update" icon="brief" T={T}>
+        <div style={{ fontSize: 14.5, color: T.textSecondary, lineHeight: 1.65 }}>
+          <p style={{ margin: "0 0 12px" }}>Using the info on the link below, develop an executive document that will address:</p>
+          <ol style={{ margin: 0, paddingLeft: 22 }}>
+            {asks.map((a) => <li key={a} style={{ marginBottom: 8 }}>{a}</li>)}
+          </ol>
+        </div>
+      </Section>
+    );
+  }
+
   function YearReviewPage() {
     const Y = YEAR_REVIEW;
     const yrId = (title) => "yr-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -11604,6 +11625,8 @@ export default function ReliabilityScorecards() {
       ? "Executive summary"
       : page === "yearreview"
       ? "2026 Year in Review"
+      : page === "jamesrooke"
+      ? "James Rooke Update"
       : page === "archive"
       ? "Previously completed reviews and other pages"
       : page === "hsiabrief"
@@ -11806,13 +11829,15 @@ export default function ReliabilityScorecards() {
           <Eyebrow T={T}>Product Health · Reliability{page !== "home" ? ` · ${CHILD_LABEL[page] ? `${PARENT_LABEL[CHILD_PARENT[page]] || CHILD_PARENT[page]} · ${CHILD_LABEL[page]}` : page === "ffps" ? "Friction Free Program" : page === "rbd" ? "Reliability by Design" : page === "governance" ? "Reliability Program Governance" : page}` : ""}</Eyebrow>
           <h1 style={{ fontSize: 27, fontWeight: 700, margin: "8px 0 0", color: T.heading, letterSpacing: "-.01em" }}>{pageTitle}</h1>
           <div style={{ height: 3, width: 96, background: `linear-gradient(90deg, ${T.heading}, #66CC02)`, borderRadius: 2, margin: "12px 0 14px" }} />
-          {page !== "governance" && page !== "rbd" && page !== "yearreview" && <div style={{ display: "flex", gap: 22, flexWrap: "wrap", fontSize: 12.5, color: T.textMuted, borderBottom: `1px solid ${T.border}`, paddingBottom: 16, marginBottom: 6 }}>
+          {page !== "governance" && page !== "rbd" && page !== "yearreview" && page !== "jamesrooke" && <div style={{ display: "flex", gap: 22, flexWrap: "wrap", fontSize: 12.5, color: T.textMuted, borderBottom: `1px solid ${T.border}`, paddingBottom: 16, marginBottom: 6 }}>
             <span><b style={{ color: T.textSecondary }}>Scope</b> · {page === "selfserve"
               ? "Self-serve workflows (Sweepr): resolved sessions, resolution rates, CX, churn impact"
               : page === "governance"
               ? "Weekly VP Deacts call · calendar of topics, takeaways by category and the topics backlog · from the Churn Measurement 2026 workbook"
               : page === "ffps"
               ? `Friction Free Product Systems (FFPS) · ${FFPS.period} · CR and ticket burndown, benefits, billing tickets, CR delivery, finance`
+              : page === "jamesrooke"
+              ? "James Rooke Update · brief for an executive document on customer reliability"
               : page === "yearreview"
               ? "2026 Year in Review · story, highs and lows, accomplishments, and the Friction Free, Reliability by Design and governance programs"
               : page === "execsummary"
@@ -11867,10 +11892,10 @@ export default function ReliabilityScorecards() {
             {!ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>{CHILD_PARENT[page] === "archive" || page === "archive" ? "Archived" : "Reviewing"}</b> · {page === "hsiabrief" ? `final, data to ${HSIA_REVIEW_LATEST}` : page === "tvbrief" ? `final, dashboard KPIs to ${TV_REVIEW_LATEST}` : page === "hsiaoctreview" || page === "tvoctreview" ? "final, data to Oct 2026" : page === "hsiatelemetry" ? `daily snapshots to ${HSIA_TELE.snapshot}` : page === "tvtelemetry" ? `snapshot of ${TV_USAGE.snapshot}` : page === "archive" ? "not refreshed monthly" : latestLabel}</span>}
             {page !== "archive" && CHILD_PARENT[page] !== "archive" && !ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>Operational thru</b> · {MONTHS[MONTHS.length - 1]} (churn: {CHURN_THRU})</span>}
           </div>}
-          {(page === "governance" || page === "rbd" || page === "yearreview") && <div style={{ borderBottom: `1px solid ${T.border}`, marginBottom: 6 }} />}
+          {(page === "governance" || page === "rbd" || page === "yearreview" || page === "jamesrooke") && <div style={{ borderBottom: `1px solid ${T.border}`, marginBottom: 6 }} />}
 
           {/* filters */}
-          {page !== "yearreview" && <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, flexWrap: "wrap", margin: "14px 0 4px" }}>
+          {page !== "yearreview" && page !== "jamesrooke" && <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, flexWrap: "wrap", margin: "14px 0 4px" }}>
             {page === "home" && (
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: T.textMuted, textTransform: "uppercase", letterSpacing: ".05em" }}>Products</span>
@@ -11911,6 +11936,7 @@ export default function ReliabilityScorecards() {
             : page === "rbd" ? RbdPage()
             : page === "governance" ? GovernancePage()
             : page === "yearreview" ? YearReviewPage()
+            : page === "jamesrooke" ? JamesRookePage()
             : page === "execsummary" ? <ExecSummaryPage />
             : page === "archive" ? ArchivePage()
             : page === "hsiabrief" ? HsiaBriefPage()
