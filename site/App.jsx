@@ -11345,7 +11345,10 @@ export default function ReliabilityScorecards() {
   function buildDeck() { return EXEC_DECK; }
   function YearReviewPage() {
     const Y = YEAR_REVIEW;
-    const sec = (() => { let n = 0; return (title, icon, children) => { n += 1; return <Section key={title} num={String(n).padStart(2, "0")} eyebrow="Overview · 2026 Year in Review" title={title} icon={icon} T={T} collapsible defaultOpen>{children}</Section>; }; })();
+    const yrId = (title) => "yr-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const sec = (() => { let n = 0; return (title, icon, children) => { n += 1; return <div key={title} id={yrId(title)} style={{ scrollMarginTop: 16 }}><Section num={String(n).padStart(2, "0")} eyebrow="Overview · 2026 Year in Review" title={title} icon={icon} T={T} collapsible defaultOpen>{children}</Section></div>; }; })();
+    const yrSections = ["The story of the year", "Scorecard: November 2026 against November 2025", "Trends through the year", "Highs and lows", "Major accomplishments", "Friction Free Program, Reliability by Design and governance", "What to watch going into 2027"];
+    const goSec = (t) => { const el = document.getElementById(yrId(t)); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
     const pcol = (k) => colors[k] || colors.All;
     const card = { background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12, padding: "16px 18px" };
     const grid = (min) => ({ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 16 });
@@ -11378,6 +11381,18 @@ export default function ReliabilityScorecards() {
           <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", opacity: 0.8 }}>2026 Year in Review · reliability and deactivation program · through {Y.asOf}</div>
           <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.35, marginTop: 10, maxWidth: 980 }}>{Y.headline}</div>
         </div>
+        <nav aria-label="Sections in this review" style={{ ...card, marginTop: 18, padding: "14px 18px" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: T.textMuted, textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 }}>In this review</div>
+          <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "6px 24px" }}>
+            {yrSections.map((t, i) => (
+              <li key={t}>
+                <a href={"#" + yrId(t)} onClick={(e) => { e.preventDefault(); goSec(t); }} style={{ display: "flex", gap: 10, alignItems: "baseline", fontSize: 13.5, fontWeight: 600, color: T.heading, textDecoration: "none", padding: "3px 0" }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: T.textFaint, minWidth: 18 }}>{String(i + 1).padStart(2, "0")}</span>{t}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
         {sec("The story of the year", "brief",
           <>
             <div style={{ maxWidth: 980 }}>{Y.story.map((p, i) => <p key={i} style={{ fontSize: 14.5, lineHeight: 1.7, color: T.textSecondary, margin: i ? "12px 0 0" : 0 }}>{p}</p>)}</div>
@@ -11791,7 +11806,7 @@ export default function ReliabilityScorecards() {
           <Eyebrow T={T}>Product Health · Reliability{page !== "home" ? ` · ${CHILD_LABEL[page] ? `${PARENT_LABEL[CHILD_PARENT[page]] || CHILD_PARENT[page]} · ${CHILD_LABEL[page]}` : page === "ffps" ? "Friction Free Program" : page === "rbd" ? "Reliability by Design" : page === "governance" ? "Reliability Program Governance" : page}` : ""}</Eyebrow>
           <h1 style={{ fontSize: 27, fontWeight: 700, margin: "8px 0 0", color: T.heading, letterSpacing: "-.01em" }}>{pageTitle}</h1>
           <div style={{ height: 3, width: 96, background: `linear-gradient(90deg, ${T.heading}, #66CC02)`, borderRadius: 2, margin: "12px 0 14px" }} />
-          {page !== "governance" && page !== "rbd" && <div style={{ display: "flex", gap: 22, flexWrap: "wrap", fontSize: 12.5, color: T.textMuted, borderBottom: `1px solid ${T.border}`, paddingBottom: 16, marginBottom: 6 }}>
+          {page !== "governance" && page !== "rbd" && page !== "yearreview" && <div style={{ display: "flex", gap: 22, flexWrap: "wrap", fontSize: 12.5, color: T.textMuted, borderBottom: `1px solid ${T.border}`, paddingBottom: 16, marginBottom: 6 }}>
             <span><b style={{ color: T.textSecondary }}>Scope</b> · {page === "selfserve"
               ? "Self-serve workflows (Sweepr): resolved sessions, resolution rates, CX, churn impact"
               : page === "governance"
@@ -11852,10 +11867,10 @@ export default function ReliabilityScorecards() {
             {!ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>{CHILD_PARENT[page] === "archive" || page === "archive" ? "Archived" : "Reviewing"}</b> · {page === "hsiabrief" ? `final, data to ${HSIA_REVIEW_LATEST}` : page === "tvbrief" ? `final, dashboard KPIs to ${TV_REVIEW_LATEST}` : page === "hsiaoctreview" || page === "tvoctreview" ? "final, data to Oct 2026" : page === "hsiatelemetry" ? `daily snapshots to ${HSIA_TELE.snapshot}` : page === "tvtelemetry" ? `snapshot of ${TV_USAGE.snapshot}` : page === "archive" ? "not refreshed monthly" : latestLabel}</span>}
             {page !== "archive" && CHILD_PARENT[page] !== "archive" && !ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>Operational thru</b> · {MONTHS[MONTHS.length - 1]} (churn: {CHURN_THRU})</span>}
           </div>}
-          {(page === "governance" || page === "rbd") && <div style={{ borderBottom: `1px solid ${T.border}`, marginBottom: 6 }} />}
+          {(page === "governance" || page === "rbd" || page === "yearreview") && <div style={{ borderBottom: `1px solid ${T.border}`, marginBottom: 6 }} />}
 
           {/* filters */}
-          <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, flexWrap: "wrap", margin: "14px 0 4px" }}>
+          {page !== "yearreview" && <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, flexWrap: "wrap", margin: "14px 0 4px" }}>
             {page === "home" && (
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: T.textMuted, textTransform: "uppercase", letterSpacing: ".05em" }}>Products</span>
@@ -11885,7 +11900,7 @@ export default function ReliabilityScorecards() {
                 {MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
               </select>
             </div>}
-          </div>
+          </div>}
 
           {/* Page renderers are plain functions (no hooks) called inline, so a
               state change re-renders the existing DOM instead of remounting the
