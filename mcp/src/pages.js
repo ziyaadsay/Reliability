@@ -38,9 +38,9 @@ const shortM = (m) => (m ? m.replace(/ \d{2}(\d{2})$/, "'$1") : m);
 const LATEST_IDX = MONTHS.length - 1;
 
 // ---- page registry ----
-const PAGE_LABEL = { telemetry: "Telemetry", executive: "Executive Summary", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", soireview: "Stuck on Initializing Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
+const PAGE_LABEL = { telemetry: "Telemetry", executive: "Executive Summary", yearreview: "2026 Year in Review", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", soireview: "Stuck on Initializing Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
 const PAGE_HASH = {
-  "All|executive": "execsummary", "All|overview": "home", "All|selfserve": "selfserve", "All|ffps": "ffps", "All|governance": "governance", "All|rbd": "rbd",
+  "All|executive": "execsummary", "All|yearreview": "yearreview", "All|overview": "home", "All|selfserve": "selfserve", "All|ffps": "ffps", "All|governance": "governance", "All|rbd": "rbd",
   "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|calls": "hsiacalls", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|telemetry": "hsiatelemetry", "HSIA|review": "hsiabrief",
   "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|calls": "tvcalls", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|telemetry": "tvtelemetry", "TV|review": "tvbrief", "TV|octreview": "tvoctreview", "TV|soireview": "tvsoireview",
   "SHS|overview": "SHS", "SH+|overview": "SH+"
@@ -48,6 +48,7 @@ const PAGE_HASH = {
 const PAGES = [
   { product: "All", id: "overview", nav: "Overview" },
   { product: "All", id: "executive", nav: "Overview › Executive Summary" },
+  { product: "All", id: "yearreview", nav: "Overview › 2026 Year in Review" },
   { product: "HSIA", id: "overview", nav: "HSIA" },
   { product: "HSIA", id: "notes", nav: "HSIA › Notes Analysis" },
   { product: "HSIA", id: "calls", nav: "HSIA › Call Analysis" },
@@ -878,6 +879,23 @@ function callsPage(product) {
 
 // ---- Reliability Program Governance (mirrors GovernancePage): the weekly VP Deacts call ----
 // Topics are the workbook's; the dashboard lets viewers edit a topic in their own browser, and those edits are not served here.
+function yearReviewPage() {
+  const Y = YEAR_REVIEW, S = [];
+  S.push(textSec("s00-headline", "2026 Year in Review · Headline", [Y.headline], null, `Hand-written for the Senior VP and VP audience; figures as of ${Y.asOf}.`));
+  S.push(textSec("s01-story", "01 · The story of the year", Y.story));
+  const rows = Y.scorecard.flatMap((sc) => sc.rows.map((r) => ({ product: sc.p, metric: r.m, nov2025: r.from, nov2026: r.to, change: +(r.to - r.from).toFixed(r.d), read: r.to < r.from ? "improving" : r.to > r.from ? "deteriorating" : "flat" })));
+  S.push(tableSec("s02-scorecard", "02 · Scorecard: November 2026 against November 2025 (per 100 subscribers)", [col("product", "Product"), col("metric", "Metric"), col("nov2025", "Nov 2025"), col("nov2026", "Nov 2026"), col("change", "Change"), col("read", "Read")], rows, Y.scoreNote));
+  const trendRows = (series) => Y.months.map((m, i) => ({ month: `${m} 2026`, ...Object.fromEntries(Object.keys(series).map((k) => [k, series[k][i]])) }));
+  S.push(tableSec("s03-ticket-rate", "03 · Trends · Ticket rate per 100 subscribers, 2026", [col("month", "Month"), col("HSIA", "HSIA"), col("TV", "TV"), col("SHS", "SHS")], trendRows(Y.ticketRate)));
+  S.push(tableSec("s03-calls-rate", "03 · Trends · Calls offered rate per 100 subscribers, 2026", [col("month", "Month"), col("HSIA", "HSIA"), col("TV", "TV"), col("SHS", "SHS")], trendRows(Y.callsRate)));
+  S.push(listSec("s04-highs", "04 · Highs", Y.highs.map((x) => ({ title: x.h, body: x.t }))));
+  S.push(listSec("s04-lows", "04 · Lows", Y.lows.map((x) => ({ title: x.h, body: x.t }))));
+  S.push(listSec("s05-accomplishments", "05 · Major accomplishments", Y.wins.map((w) => ({ title: w.p, body: w.items.join("; ") }))));
+  S.push(listSec("s06-programs", "06 · Friction Free Program, Reliability by Design and governance", Object.values(Y.programs).map((P) => ({ title: P.title, body: `${P.text} ${P.stats.map(([v, l]) => `${v} ${l}`).join("; ")}. ${P.note}` }))));
+  S.push(listSec("s07-watch", "07 · What to watch going into 2027", Y.watch.map((w) => ({ title: w, body: "" }))));
+  return S;
+}
+
 function governancePage() {
   const G = GOVERNANCE, S = [], today = new Date().toISOString().slice(0, 10);
   const items = G.meetings.flatMap((m) => m.i.map((it) => ({ ...it, d: m.d })));
@@ -1449,6 +1467,7 @@ function tvSoiReviewPage() {
 const PAGE_SCOPE = {
   "All|overview": `Overview home page, All scope: KPI cards, Health Read, scorecard, recurring issues, initiatives by pillar, initiative timeline`,
   "All|executive": `Executive summary · slide view of the overview: KPIs, top ticket issues, initiative milestones, self-serve`,
+  "All|yearreview": "2026 Year in Review: story of the year, scorecard, highs and lows, accomplishments, and the Friction Free, Reliability by Design and governance programs (hand-written, as of Nov 2026)",
   "All|selfserve": "Self-serve workflows (Sweepr): resolved sessions, resolution rates, CX, churn impact",
   "All|ffps": `Friction Free Product Systems (FFPS) · ${FFPS.period} · CR and ticket burndown, benefits, billing tickets, CR delivery, finance`,
   "All|rbd": "Weekly Reliability by Design forum (Thursdays) · launch approvals, meeting notes, sign-offs and the action item register · from the RbD summary notes and agenda sheet",
@@ -1473,11 +1492,12 @@ const PAGE_SCOPE = {
   "SHS|overview": "SHS: calls, tickets, repairs/dispatches, churn, base, initiatives, ticket issues and movers, B2B VoC",
   "SH+|overview": "SH+: calls, tickets, repairs/dispatches, base"
 };
-const FIXED_WINDOW = new Set(["telemetry", "notes", "calls", "sentiment", "cross", "review", "octreview", "soireview", "ffps", "governance", "rbd"]);
+const FIXED_WINDOW = new Set(["yearreview", "telemetry", "notes", "calls", "sentiment", "cross", "review", "octreview", "soireview", "ffps", "governance", "rbd"]);
 function buildPage(product, id, a, b) {
   switch (id) {
     case "overview": return product === "All" ? homePage(a, b) : overviewPage(product, a, b);
     case "executive": return executivePage(a, b);
+    case "yearreview": return yearReviewPage();
     case "platforms": return platformsPage(a, b);
     case "notes": return notesPage(product);
     case "telemetry": return product === "HSIA" ? hsiaTelemetryPage() : tvTelemetryPage();

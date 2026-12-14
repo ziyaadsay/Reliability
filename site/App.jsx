@@ -589,6 +589,72 @@ const HSS = {"months":["Aug 2026","Sep 2026","Oct 2026"],"respondents":[2518,192
 // importance (Jul) batteries shown on the Customer Sentiment page.
 const HSS_REVIEW_FROZEN = {"months":["Jun 2026","Jul 2026","Aug 2026"],"respondents":[1914,1934,2518],"nps":{"score":[-1.4,1.2,-0.1],"promoters":[33.8,35.3,34.2],"passives":[31.1,30.6,31.4],"detractors":[35.1,34.1,34.4]},"reliability":{"top2":[58.9,55.8,57.3],"good":[23.0,25.5,23.9],"bottom2":[17.9,18.4,18.8],"bottom2N":[342,355,473],"dist":{"Excellent":[449,429,568],"Very good":[679,650,875],"Good":[440,493,601],"Fair":[212,218,288],"Poor":[130,137,185]}},"service":{"top2":[40.6,39.8,40.6],"bottom2":[32.2,32.5,30.9]},"easy":{"agree":[60.3,64.4,65.0],"disagree":[23.3,20.7,20.8],"base":[146,174,197]},"contact":{"contacted":[14.1,15.7,14.1],"issue_no_contact":[15.1,14.8,14.6],"no_issue":[65.9,65.5,66.7],"contactedN":[270,304,356],"issue_no_contactN":[289,286,367]},"churn":{"at_risk":[11.8,12.1,11.4],"downgrade":[4.2,4.6,4.2],"stay":[60.1,59.3,58.5],"upgrade":[5.9,6.8,6.1],"at_riskN":[225,234,288]},"drivers":[{"name":"Frequent loss of connection","v":[140,166,218],"pct":[40.9,46.8,46.1]},{"name":"Inconsistent Internet speeds","v":[133,125,179],"pct":[38.9,35.2,37.8]},{"name":"Slow Internet speeds","v":[119,111,152],"pct":[34.8,31.3,32.1]},{"name":"Home Wi-Fi","v":[114,119,145],"pct":[33.3,33.5,30.7]},{"name":"Interrupted video streaming","v":[83,78,121],"pct":[24.3,22.0,25.6]},{"name":"TELUS customer service","v":[71,96,107],"pct":[20.8,27.0,22.6]},{"name":"Other TELUS services","v":[45,49,85],"pct":[13.2,13.8,18.0]},{"name":"TELUS technical support","v":[52,60,67],"pct":[15.2,16.9,14.2]},{"name":"Other","v":[17,9,22],"pct":[5.0,2.5,4.7]},{"name":"TELUS email problems","v":[9,7,16],"pct":[2.6,2.0,3.4]}],"driverBase":[342,355,473],"attributes":{"perfMonth":"Aug 2026","impMonth":"Jul 2026","rows":[{"name":"Customer service / tech support","bad":643,"base":2059,"pct":31.2,"imp":81.7},{"name":"Wi-Fi performance at home","bad":697,"base":2412,"pct":28.9,"imp":85.8},{"name":"Wi-Fi coverage at home","bad":657,"base":2402,"pct":27.4,"imp":85.4},{"name":"Speed consistency","bad":599,"base":2363,"pct":25.3,"imp":85.6},{"name":"Connection stability","bad":610,"base":2430,"pct":25.1,"imp":89.8},{"name":"Online gaming","bad":216,"base":862,"pct":25.1,"imp":45.6},{"name":"Max upload speed","bad":448,"base":2074,"pct":21.6,"imp":73.3},{"name":"Max download speed","bad":452,"base":2129,"pct":21.2,"imp":76.3},{"name":"Data-usage allowance","bad":300,"base":2118,"pct":14.2,"imp":75.8}]},"verbatimBase":[1877,1887,2460],"polarity":{"positive":[42.9,40.7,40.0],"neutral":[35.9,36.5,35.7],"negative":[21.2,22.8,24.2]},"polarityN":{"positive":[805,768,985],"neutral":[674,689,879],"negative":[398,430,596]},"themes":[{"name":"Positive: satisfied / no issues","v":[984,959,1282],"pct":[52.4,50.8,52.1],"neg":[82,81,150]},{"name":"Price, value & contract increases","v":[616,645,853],"pct":[32.8,34.2,34.7],"neg":[197,220,295]},{"name":"Customer service & support access","v":[586,592,777],"pct":[31.2,31.4,31.6],"neg":[188,192,258]},{"name":"Slow or inconsistent speeds","v":[364,346,492],"pct":[19.4,18.3,20.0],"neg":[100,111,164]},{"name":"Billing & account","v":[352,341,445],"pct":[18.8,18.1,18.1],"neg":[125,142,161]},{"name":"Connection drops & outages","v":[259,268,322],"pct":[13.8,14.2,13.1],"neg":[103,106,143]},{"name":"Chatbot & digital self-serve","v":[217,233,297],"pct":[11.6,12.3,12.1],"neg":[53,60,89]},{"name":"Equipment: modem, router, ONT","v":[181,190,252],"pct":[9.6,10.1,10.2],"neg":[62,75,107]},{"name":"Competitor / switching","v":[147,155,192],"pct":[7.8,8.2,7.8],"neg":[75,67,90]},{"name":"Technician & installation","v":[147,141,184],"pct":[7.8,7.5,7.5],"neg":[56,39,69]},{"name":"Wi-Fi coverage & dead zones","v":[83,103,143],"pct":[4.4,5.5,5.8],"neg":[30,43,55]},{"name":"Email problems","v":[33,28,29],"pct":[1.8,1.5,1.2],"neg":[9,11,14]}],"issueVerbatims":[{"name":"Issue described at contact","v":[526,564,682]},{"name":"Connection / speed","v":[135,143,177]},{"name":"Why never contacted","v":[91,79,100]},{"name":"Customer service / tech support","v":[44,58,71]},{"name":"Home Wi-Fi","v":[47,46,49]},{"name":"Video streaming interrupted","v":[27,32,44]},{"name":"Wi-Fi Plus impact","v":[25,30,33]},{"name":"Other TELUS service issue","v":[21,17,32]}],"issueThemes":[{"name":"Slow or inconsistent speeds","v":[186,161,247]},{"name":"Connection drops & outages","v":[148,159,164]},{"name":"Equipment: modem, router, ONT","v":[99,111,128]},{"name":"Customer service & support access","v":[73,74,103]},{"name":"Billing & account","v":[91,97,100]},{"name":"Wi-Fi coverage & dead zones","v":[60,76,94]},{"name":"Price, value & contract increases","v":[48,55,76]},{"name":"Positive: satisfied / no issues","v":[52,49,66]},{"name":"Technician & installation","v":[41,37,45]},{"name":"Chatbot & digital self-serve","v":[24,34,41]},{"name":"Competitor / switching","v":[16,11,21]}],"chatbot":{"positive":[42,36,49],"neutral":[400,420,576],"negative":[149,182,164]},"reliabilityByContact":{"contacted":{"bad":[86,86,116],"base":[269,302,355],"pct":[32.0,28.5,32.7]},"issue_no_contact":{"bad":[132,133,203],"base":[289,286,367],"pct":[45.7,46.5,55.3]},"no_issue":{"bad":[91,99,113],"base":[1260,1263,1680],"pct":[7.2,7.8,6.7]}},"quotes":{"Competitor / switching":["I had basic cable for two years.  I had many issues and they were never resolved on many calls.  I have now cancelled the cable.","I got apple TV years ago and needed help with setting it up. It was never resolved and I pay for something I don't want and every time I try to cancel it I can't figure out how","Terrible connections and no one wants to do anything about it. Never had these issues with Rogers. Can't wait to get out of my contract."],"Customer service & support access":["Any time we attempt to contact Telus when there's an issue, we wind up on hold for a ridiculous amount of time. Help is slow and often difficult to deal with.","Total lack of humans after business hours, AI has never been able to help with my poor internet. Without internet for days waiting on tech then still having issues spotty internet","Waiting for fibre optic to correct but lots of dropped service in my area and slow"],"Slow or inconsistent speeds":["Any time we attempt to contact Telus when there's an issue, we wind up on hold for a ridiculous amount of time. Help is slow and often difficult to deal with.","Waiting for fibre optic to correct but lots of dropped service in my area and slow","Service is bad human and internet is not reliable. Slow does not keep the speed consistent no help"],"Price, value & contract increases":["Any time we attempt to contact Telus when there's an issue, we wind up on hold for a ridiculous amount of time. Help is slow and often difficult to deal with.","I have never received a proactive call, offering a promotion to bring my fees down or recognizing that my changing needs over time might suit new, less expensive offerings.","Same as the first question I answered. Expensive for what I get. Poor value"],"Wi-Fi coverage & dead zones":["Poor customer and wifi service. Issues never resolved","very poor wifi and internet. none listen to yor request or billing problem. this is very dishonest company.","Expensive, wifi has been slow at times"],"Connection drops & outages":["Waiting for fibre optic to correct but lots of dropped service in my area and slow","Slow performance at peak times and dropped connection while paying for top speed","It’s at times slow for no apparent reasons. There are outages as well."],"Billing & account":["very poor wifi and internet. none listen to yor request or billing problem. this is very dishonest company.","Yes! I’m so frustrated with the lies I feel betrayed! I don’t have the time to sit on long phone calls with agents because bills are not consistent","Rarely have outages… but when there was there was never a billing credit to reflect the lost day."],"Technician & installation":["Total lack of humans after business hours, AI has never been able to help with my poor internet. Without internet for days waiting on tech then still having issues spotty internet","Extremely poor customer service and horrible attitude from your field tech","The tech you sent on July 18th was useless and did not solve my issue.  Internet performance still poor with no ability to connect my smoke alarm, garage opener to wifi"],"Chatbot & digital self-serve":["Total lack of humans after business hours, AI has never been able to help with my poor internet. Without internet for days waiting on tech then still having issues spotty internet","Everyone I deal with is wonderful.   Only one thing hate your AI that answers your calls, they are frustrating and doesn’t matter how you improve it’s still horrible","AI is why Telus gets fair.  There needs to be an easier access to human contact.  Takes too long and frustrating to get help when AI is useless!"],"Equipment: modem, router, ONT":["I had basic cable for two years.  I had many issues and they were never resolved on many calls.  I have now cancelled the cable.","Poor internet performance router is old and drops connection. Peak time receive slow internet even for paying for top package","Again, it never works, has poor connection and I continually have to reset it."]}};
 const YEAR_SURVEY = {"months":["Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026"],"gaps":{"Apr":"The April export is over the Drive download limit and was not read.","Jul":"The July extract carries no verbatims or reliability rating."},"hsia":{"respondents":[1148,1694,1719,null,2144,1914,1934,2518,1924,2048],"nps":[1.4,0.6,0.7,null,3.7,-1.4,1.2,-0.1,-3.1,4.1],"bottom2":[19.6,18.7,18.6,null,18.1,17.9,null,18.8,19.2,19.1],"bottom2N":[224,316,318,null,388,342,null,473,369,390],"ratedN":[1143,1692,1714,null,2138,1910,null,2517,1917,2043],"reasonBase":[221,306,312,null,371,330,null,446,353,373],"negVerbatim":[22.1,24.8,23.8,null,23.1,21.2,null,24.2,24.1,22.6],"atRisk":[13.3,12.2,11.3,null,11.6,11.8,12.1,11.4,13.9,13.1],"unresolved":[43.6,35.7,29.5,null,30.4,35.0,32.2,32.7,30.1,31.4],"reasons":{"Connection drops & outages":[31.7,30.1,34.0,null,32.1,33.6,null,34.5,29.5,31.1],"Slow or inconsistent speeds":[22.2,24.5,21.5,null,22.4,23.0,null,23.5,22.9,20.9],"Equipment: modem, router, ONT":[8.6,13.7,10.9,null,11.6,11.2,null,13.0,12.5,10.5],"Wi-Fi coverage & dead zones":[8.6,6.9,10.3,null,7.5,7.9,null,5.8,7.4,8.0],"Price, value & contract increases":[3.6,7.2,5.4,null,7.3,6.1,null,8.1,9.3,8.8]},"top5":["Connection drops & outages","Slow or inconsistent speeds","Equipment: modem, router, ONT","Wi-Fi coverage & dead zones","Price, value & contract increases"],"allReasons":{"Connection drops & outages":[31.7,30.1,34.0,null,32.1,33.6,null,34.5,29.5,31.1],"Slow or inconsistent speeds":[22.2,24.5,21.5,null,22.4,23.0,null,23.5,22.9,20.9],"Wi-Fi coverage & dead zones":[8.6,6.9,10.3,null,7.5,7.9,null,5.8,7.4,8.0],"Equipment: modem, router, ONT":[8.6,13.7,10.9,null,11.6,11.2,null,13.0,12.5,10.5],"Price, value & contract increases":[3.6,7.2,5.4,null,7.3,6.1,null,8.1,9.3,8.8],"Customer service & support access":[5.0,6.9,6.7,null,6.2,5.8,null,6.3,5.7,6.2],"Chatbot & digital self-serve":[0.9,2.6,1.0,null,2.2,0.9,null,1.1,1.7,3.8],"Technician & installation":[1.4,2.6,3.2,null,4.3,2.4,null,2.5,3.4,2.7],"Billing & account":[2.3,5.2,4.8,null,3.5,3.3,null,6.5,5.4,5.1],"Email problems":[0.0,0.3,1.3,null,1.1,0.0,null,0.4,0.6,1.3],"Competitor / switching":[1.4,1.6,2.2,null,1.6,2.4,null,1.3,2.5,2.7]}},"tv":{"respondents":[1048,1572,1616,null,2071,1728,1800,2146,1637,1595],"verbBase":[1027,1559,1572,null,2025,1702,null,2103,1613,1575],"negVerbatim":[22.3,22.5,21.1,null,22.6,23.3,null,24.9,24.9,26.3],"issueBase":[434,638,650,null,827,684,null,842,681,701],"issues":{"Interruptions / freezing / restarts":[10.8,10.3,11.0,null,11.3,10.6,null,10.4,10.6,13.0],"Set-top box / equipment":[9.3,9.1,9.5,null,8.4,8.7,null,8.7,8.9,9.2],"Internet & Wi-Fi":[4.5,5.8,6.3,null,5.1,6.0,null,5.7,6.8,7.3],"Channels & content":[5.7,5.2,5.1,null,6.7,5.7,null,5.9,5.9,6.1],"Recording / PVR":[5.5,4.5,5.4,null,6.3,3.7,null,5.0,4.0,4.5]},"top5":["Interruptions / freezing / restarts","Set-top box / equipment","Internet & Wi-Fi","Channels & content","Recording / PVR"]}};
+// 2026 Year in Review (hand-written for the Senior VP and VP audience; figures typed from the dashboard as of Nov 2026, so rewrite it each year).
+const YEAR_REVIEW = {
+  asOf: "Nov 2026",
+  months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+  headline: "2026 was the year the program moved from diagnosing reliability problems to shipping fixes. Smart Home Security and TV ended the year with fewer tickets, calls and repairs than they started it with. HSIA is the pressure point: customers are calling more, and tickets are still above last November.",
+  story: [
+    "The year opened with a clear picture of where customers hurt: connection drops and Wi-Fi in HSIA, set-top box and picture problems in TV, and sensor and battery failures in Smart Home Security. Each became a named program with an owner, a weekly VP forum and a launch gate (Reliability by Design).",
+    "Smart Home Security delivered the biggest improvement. The multi-sensor malfunction and battery work, legacy equipment clean-up and self-serve flows took the ticket rate from 4.86 per 100 subscribers in December 2025 to 3.36 in November, and November repair rate is 0.40 against 0.51 a year earlier.",
+    "TV started the year at a ticket rate of 3.38 and reached a low of 2.70 in May after a run of channel, recording and guide fixes. The rate climbed back to 3.38 in October as Stuck on Initializing and Mediaroom video quality issues grew, then eased to 3.15 in November, still 0.40 better than last November. Calls offered are down 12% year on year.",
+    "HSIA tells a more mixed story. Ticket rate fell to a year low of 2.13 in February, then rose to 2.70 by August as customer volumes and calls grew. November is 2.53 per 100 against 2.42 a year ago, and calls offered are up 17%. Against that, HSIA churn is down 0.19 per 100 year on year, repairs are down 6%, and ten HSIA initiatives have launched, most of them aimed at Wi-Fi, speed and copper to fibre.",
+    "Self-serve (Sweepr) became a structural lever: the web and app resolution rate rose from 54% in December 2025 to 65% in November, above its 63% target, and Sweepr saved 5,396 deactivations across the year."
+  ],
+  scorecard: [
+    { p: "HSIA", color: "HSIA", rows: [
+      { m: "Ticket rate", from: 2.42, to: 2.53, d: 2, down: true, unit: "per 100" }, { m: "Calls offered rate", from: 3.47, to: 4.04, d: 2, down: true, unit: "per 100" },
+      { m: "Repair rate", from: 0.78, to: 0.73, d: 2, down: true, unit: "per 100" }, { m: "Churn rate", from: 1.07, to: 0.88, d: 2, down: true, unit: "per 100" }] },
+    { p: "TV", color: "TV", rows: [
+      { m: "Ticket rate", from: 3.55, to: 3.15, d: 2, down: true, unit: "per 100" }, { m: "Calls offered rate", from: 5.64, to: 5.09, d: 2, down: true, unit: "per 100" },
+      { m: "Repair rate", from: 0.15, to: 0.14, d: 2, down: true, unit: "per 100" }, { m: "Churn rate", from: 1.35, to: 1.31, d: 2, down: true, unit: "per 100" }] },
+    { p: "SHS", color: "SHS", rows: [
+      { m: "Ticket rate", from: 4.74, to: 3.36, d: 2, down: true, unit: "per 100" }, { m: "Calls offered rate", from: 6.59, to: 5.50, d: 2, down: true, unit: "per 100" },
+      { m: "Repair rate", from: 0.51, to: 0.40, d: 2, down: true, unit: "per 100" }, { m: "Churn rate", from: 1.39, to: 1.35, d: 2, down: true, unit: "per 100" }] }
+  ],
+  scoreNote: "Nov 2026 against Nov 2025, per 100 subscribers. SHS November tickets (down 14.7% on October) and calls (SHS 1.0 line) are still being confirmed with the source teams.",
+  ticketRate: { HSIA: [2.43, 2.13, 2.22, 2.42, 2.5, 2.61, 2.59, 2.7, 2.63, 2.56, 2.53], TV: [3.38, 2.88, 2.84, 3.02, 2.7, 2.84, 2.76, 2.92, 3.34, 3.38, 3.15], SHS: [4.68, 4.11, 4.3, 3.89, 3.78, 4.12, 4.29, 4.08, 4.01, 3.94, 3.36] },
+  callsRate: { HSIA: [3.42, 2.83, 3.58, 3.39, 3.81, 3.99, 4.18, 4.28, 3.97, 4.03, 4.04], TV: [5.27, 4.22, 4.94, 4.58, 4.32, 4.42, 4.51, 4.72, 5.2, 5.43, 5.09], SHS: [6.44, 6.03, 6.24, 6.44, 6.83, 6.66, 7.28, 7.45, 6.13, 6.38, 5.5] },
+  highs: [
+    { h: "Smart Home Security tickets down 28% year on year", t: "November ticket volume is 31,153 against 43,331 a year earlier and the lowest monthly volume since the series began in January 2025 (3.36 tickets per 100). Repairs fell from 0.51 to 0.40 per 100 and the annual churn rate is 1.39 against 1.46." },
+    { h: "TV tickets, calls and repairs all down year on year", t: "Ticket volume is 14% lower, calls offered 12% lower and repairs 10% lower than November 2025, with a low of 2.70 tickets per 100 in May after the channel, recording and guide fixes." },
+    { h: "Self-serve beat its targets", t: "Web and app resolution reached 65.2% in November against a 62.7% target and 54.0% in December 2025. Resolved sessions were above target in six of eleven months and Sweepr saved 5,396 deactivations in the year." },
+    { h: "HSIA churn and repairs improved", t: "The HSIA churn rate is 0.88 per 100 in November against 1.07 a year ago, the annual churn rate is 1.10 against 1.15, and repair volume is down 6.4%." },
+    { h: "Fixes shipped at pace", t: "21 initiatives launched across HSIA (10) and TV (11), with another 42 in flight across HSIA, TV and SHS." },
+    { h: "Programs are paying for themselves", t: "The Friction Free Program reports $6.7M of recurring benefit against $5.6M of spend, and 38 weekly Reliability by Design reviews screened firmware, hardware and change launches before customers saw them." }
+  ],
+  lows: [
+    { h: "HSIA calls and tickets are above last year", t: "Calls offered are up 17% (84,098 against 71,863) and the calls rate rose from 3.47 to 4.04 per 100. The ticket rate climbed from 2.13 in February to 2.70 in August and is 0.11 above last November." },
+    { h: "TV reversed its mid-year gains in autumn", t: "The ticket rate rose from 2.70 in May to 3.38 in October, driven by Stuck on Initializing and Mediaroom video quality. The TV base is down 2.9% (34,350 subscribers) and the annual churn rate is 1.87 against 1.51 in 2025." },
+    { h: "Smart Home Security customer ratings slipped in October", t: "The B2B score rose from 27% in September to 31% in October, concentrated in Western Canada and not statistically firm, with more comments about glitches, sensors and batteries, price and upgrade cost, and reaching support." },
+    { h: "Smart Home Security calls peaked in summer", t: "The calls rate hit 7.45 per 100 in August before easing to 5.50 in November." },
+    { h: "Backlogs grew in the Friction Free Program", t: "Open change requests rose from 20 to 41 and open tickets from 292 to 359 between January and October, although open tickets are down from a 407 peak in June." },
+    { h: "Some measures are still short of target", t: "Self-serve customer comment sentiment is -0.53 against a -0.50 target and the 'easy to follow' score is 3.51 against 4.0. HSIA B2B has stayed near 21% all year." }
+  ],
+  wins: [
+    { p: "HSIA", color: "HSIA", items: ["Service Guarantee: Internet Backup to Cellular (Jul), keeping customers online through outages", "Copper to Fibre Repair Intercept (Oct) and proactive C2F migration intervention (Feb)", "Wi-Fi scaling proactive campaigns (Jun), RouteThis RAVA pilot (Jul), technician Wi-Fi certification tool (Jun) and CloudCheck fine tuning (Aug)", "Gigabit speed compatibility intervention (Jun) and the 3 Gig upgrade on TELUS.com (Aug)", "Pulse cluster GUI for outages (Feb)"] },
+    { p: "TV", color: "TV", items: ["Channel fixes: UUID auto sync blocking channels (Mar), Option82 sync (Jun), Mediaroom SD downconvert removal (Oct)", "Recording restart fix and TTV+ guide filter fix (May)", "Video quality: low RSSI and low bitrate proactive campaign (Aug), Mediaroom OVQ campaign restart (Oct)", "Revamped OPUS migration process (Jun), shipment notification redesign (Feb), InSight TV hardware check fix and BYOD support content (Oct)"] },
+    { p: "SHS", color: "SHS", items: ["Multi-sensor malfunction response: JCI escalation, free battery shipping policy and proactive battery pilot (Feb to Apr)", "Legacy equipment support tickets down sharply as the older panel base was addressed", "Smart Home Security telemetry and reliability topic at the VP call (Sep), SH+ app issue deep dives and Sweepr workflow planning", "Ten SHS initiatives in flight into 2027"] },
+    { p: "Self-serve", color: "All", items: ["Sweepr resolution rate up 11 points in the year; resolved sessions averaged about 47,500 a month", "Jarvis platform and web SDK integration in progress (Nov)", "Deactivations saved: 5,396 January to November"] }
+  ],
+  programs: {
+    ffps: { page: "ffps", title: "Friction Free Program", text: "Friction Free Product Systems removes the system defects, billing defects and change requests that create tickets and calls. Through October it reports $6.7M of recurring benefit against $5.6M of spend.",
+      stats: [["$3.9M", "change request benefit, Q4 cumulative"], ["$1.1M", "non-billing defect benefit, Q4 cumulative"], ["$1.74M", "billing defect EBITDA benefit, October cumulative"], ["43 / 22", "change requests opened and closed, Jan to Oct"]],
+      note: "Watch: open change requests (41) and open tickets (359) are higher than at the start of the year." },
+    rbd: { page: "rbd", title: "Reliability by Design", text: "The weekly forum reviews firmware, hardware and change launches before customers see them, so reliability risk is caught at the gate rather than in tickets.",
+      stats: [["38", "weekly forums held in 2026"], ["82", "topic reviews"], ["35", "signed off as approved"], ["10", "approved with conditions"]],
+      note: "Two topics were not approved and 151 action items were raised. Reviews cover Boost Wi-Fi 7 and other gateway firmware, CloudCheck agent changes, SH1.0 and SH+ hardware, cameras and doorbells." },
+    gov: { page: "governance", title: "Reliability Program Governance", text: "The weekly VP Deacts call keeps owners accountable: 39 calls held in 2026 (five cancelled) produced 92 tracked takeaways, with the 4 and 11 December calls covering first 90 days churn, outage communications and the T3200 agent rollback.",
+      stats: [["39", "VP calls held"], ["92", "takeaways tracked"], ["34", "investigations opened"], ["8", "pilots, tests and campaigns"]],
+      note: "Most takeaways concern churn reporting (21), Smart Home (19), TV (11), HSIA (11) and Sweepr (11). The call also set seven decisions or policies, including the free battery shipping change." }
+  },
+  watch: [
+    "HSIA calls and tickets: scale the ONT check rollout in January and finish the Wi-Fi and speed campaigns, with outage communications and the PLT session on outage drivers.",
+    "TV: confirm that the T3200 agent rollback and the December firmware changes bring Stuck on Initializing tickets down.",
+    "Smart Home Security: understand the October rating drop, confirm the November ticket and call figures, and keep the sensor and battery fixes moving.",
+    "Programs: reduce the change request and ticket backlogs in the Friction Free Program, and extend the reliability ecosystem review to TV and smart home."
+  ]
+};
 
 const SWEEPR = {
   resolved: {
@@ -3271,9 +3337,9 @@ const INIT_FILTER_KEYS = ["theme", "status", "timeline", "prime"];
 
 // TV sub-pages (nested under TV in the nav, collapsed by default)
 // Sub-menu pages nested under a product in the left nav (collapsed by default)
-const CHILD_PAGES = { home: ["execsummary"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch", "hsiaoctreview", "tvoctreview"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvtelemetry", "tvsoireview"] };
+const CHILD_PAGES = { home: ["execsummary", "yearreview"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch", "hsiaoctreview", "tvoctreview"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvtelemetry", "tvsoireview"] };
 const CHILD_LABEL = {
-  execsummary: "Executive Summary",
+  execsummary: "Executive Summary", yearreview: "2026 Year in Review",
   shplustickets: "Notes Analysis",
   hsiaoctreview: "HSIA Oct Review", hsiatelemetry: "Telemetry", tvtelemetry: "Telemetry", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
   tvplatforms: "By Platform", tvtickets: "Notes Analysis", tvcalls: "Call Analysis", tvsentiment: "Customer Sentiment Analysis", tvcross: "Cross Analysis", tvbrief: "TV Review (Sep 2026)", tvoctreview: "TV Oct Review", tvsoireview: "Stuck on Initializing Review"
@@ -3659,7 +3725,7 @@ function printDeck(deck) {
 export default function ReliabilityScorecards() {
   // Pages are addressable by URL hash (#HSIA, #hsiabrief, #execsummary ...), so links
   // from the MCP server's list_pages open the right page.
-  const PAGE_IDS = ["home", "execsummary", "HSIA", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry", "tvtelemetry", "hsiaoctreview", "hsiawest", "hsiatq", "hsiapfe", "hsiaarch", "hsiaarchdeck", "TV", "tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvoctreview", "tvsoireview", "SHS", "SH+", "shplustickets", "selfserve", "ffps", "rbd", "governance", "archive", "hsiabrief", "tvbrief"];
+  const PAGE_IDS = ["home", "execsummary", "yearreview", "HSIA", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry", "tvtelemetry", "hsiaoctreview", "hsiawest", "hsiatq", "hsiapfe", "hsiaarch", "hsiaarchdeck", "TV", "tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvoctreview", "tvsoireview", "SHS", "SH+", "shplustickets", "selfserve", "ffps", "rbd", "governance", "archive", "hsiabrief", "tvbrief"];
   // A page hash may carry a slide number (#tvbrief/3) to open that page's presentation
   // mode (Deck) on a given slide.
   const parseHash = () => {
@@ -3769,6 +3835,7 @@ export default function ReliabilityScorecards() {
   const navItems = [
     { id: "home", label: "Overview", icon: "overview", color: T.heading },
     { id: "execsummary", label: "Executive Summary", icon: "slides", color: T.heading, child: true, parent: "home" },
+    { id: "yearreview", label: "2026 Year in Review", icon: "brief", color: T.heading, child: true, parent: "home" },
     { id: "HSIA", label: "HSIA", icon: "hsia", color: colors.HSIA },
     { id: "hsiawest", label: "HSIA West", icon: "hsia", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiatq", label: "TQ ILEC", icon: "hsia", color: colors.TQ, child: true, parent: "HSIA" },
@@ -11276,6 +11343,101 @@ export default function ReliabilityScorecards() {
   }
   // One data model drives the on-screen slides, the .pptx and the printable PDF.
   function buildDeck() { return EXEC_DECK; }
+  function YearReviewPage() {
+    const Y = YEAR_REVIEW;
+    const sec = (() => { let n = 0; return (title, icon, children) => { n += 1; return <Section key={title} num={String(n).padStart(2, "0")} eyebrow="Overview · 2026 Year in Review" title={title} icon={icon} T={T} collapsible defaultOpen>{children}</Section>; }; })();
+    const pcol = (k) => colors[k] || colors.All;
+    const card = { background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12, padding: "16px 18px" };
+    const grid = (min) => ({ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 16 });
+    const trend = (series, fmt = (v) => v.toFixed(1)) => {
+      const defs = Object.entries(series).map(([k, data]) => ({ key: k, label: k, data, color: pcol(k) }));
+      return <LineChart labels={Y.months} seriesDefs={defs} height={250} yFmt={fmt} colors={Object.fromEntries(defs.map((d) => [d.key, d.color]))} T={T} />;
+    };
+    const mv = (r) => {
+      const d = +(r.to - r.from).toFixed(r.d), good = r.down ? d < 0 : d > 0;
+      return <span style={{ color: d === 0 ? T.textMuted : good ? T.good : T.bad, fontWeight: 700, whiteSpace: "nowrap" }}>{d > 0 ? "▲ +" : d < 0 ? "▼ " : ""}{d.toFixed(r.d)}</span>;
+    };
+    const point = (x, i, color) => <li key={i} style={{ marginBottom: 6, lineHeight: 1.55 }}>{x}</li>;
+    const prog = (k, icon) => {
+      const P = Y.programs[k];
+      return (
+        <div key={k} style={{ ...card, display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 16, fontWeight: 800, color: T.heading }}><span style={{ color: colors.All, display: "inline-flex" }}><Icon name={icon} size={17} /></span>{P.title}</div>
+          <div style={{ fontSize: 13.5, color: T.textSecondary, lineHeight: 1.6 }}>{P.text}</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
+            {P.stats.map(([v, l]) => <div key={l} style={{ background: T.band, borderRadius: 10, padding: "10px 12px" }}><div style={{ fontSize: 22, fontWeight: 800, color: T.heading, lineHeight: 1.1 }}>{v}</div><div style={{ fontSize: 11.5, color: T.textMuted, marginTop: 3 }}>{l}</div></div>)}
+          </div>
+          <div style={{ fontSize: 12.5, color: T.textFaint, lineHeight: 1.55 }}>{P.note}</div>
+          <button type="button" onClick={() => setPage(P.page)} style={{ alignSelf: "flex-start", marginTop: "auto", fontSize: 12.5, fontWeight: 700, fontFamily: FONT, cursor: "pointer", borderRadius: 8, padding: "6px 14px", border: `1px solid ${T.borderStrong}`, background: "transparent", color: T.heading }}>Open {P.title} ›</button>
+        </div>
+      );
+    };
+    return (
+      <div>
+        <div style={{ background: `linear-gradient(135deg, ${T.heading}, ${colors.All})`, color: "#fff", borderRadius: 16, padding: "26px 30px" }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", opacity: 0.8 }}>2026 Year in Review · reliability and deactivation program · through {Y.asOf}</div>
+          <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.35, marginTop: 10, maxWidth: 980 }}>{Y.headline}</div>
+        </div>
+        {sec("The story of the year", "brief",
+          <>
+            <div style={{ maxWidth: 980 }}>{Y.story.map((p, i) => <p key={i} style={{ fontSize: 14.5, lineHeight: 1.7, color: T.textSecondary, margin: i ? "12px 0 0" : 0 }}>{p}</p>)}</div>
+          </>
+        )}
+        {sec("Scorecard: November 2026 against November 2025", "tickets",
+          <>
+            <div style={grid(300)}>
+              {Y.scorecard.map((sc) => (
+                <div key={sc.p} style={{ ...card, borderTop: `4px solid ${pcol(sc.color)}` }}>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: T.heading, marginBottom: 8 }}>{sc.p}</div>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                    <thead><tr><th style={anTh}>Metric</th><th style={{ ...anTh, textAlign: "right" }}>Nov 2025</th><th style={{ ...anTh, textAlign: "right" }}>Nov 2026</th><th style={{ ...anTh, textAlign: "right" }}>Change</th></tr></thead>
+                    <tbody>{sc.rows.map((r) => <tr key={r.m}><td style={anTd}>{r.m}</td><td style={anNum}>{r.from.toFixed(r.d)}</td><td style={{ ...anNum, fontWeight: 700 }}>{r.to.toFixed(r.d)}</td><td style={anNum}>{mv(r)}</td></tr>)}</tbody>
+                  </table>
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: 12, color: T.textFaint, marginTop: 10, lineHeight: 1.5 }}>{Y.scoreNote} Green is better, red is worse.</p>
+          </>
+        )}
+        {sec("Trends through the year", "churn",
+          <div style={grid(420)}>
+            <div><div style={{ fontSize: 13, fontWeight: 700, color: T.textSecondary, marginBottom: 6 }}>Ticket rate per 100 subscribers, 2026</div>{trend(Y.ticketRate, (v) => v.toFixed(1))}</div>
+            <div><div style={{ fontSize: 13, fontWeight: 700, color: T.textSecondary, marginBottom: 6 }}>Calls offered rate per 100 subscribers, 2026</div>{trend(Y.callsRate, (v) => v.toFixed(1))}</div>
+          </div>
+        )}
+        {sec("Highs and lows", "issues",
+          <div style={grid(420)}>
+            {[["Highs", Y.highs, T.good], ["Lows", Y.lows, T.bad]].map(([title, items, tone]) => (
+              <div key={title} style={{ ...card, borderLeft: `4px solid ${tone}` }}>
+                <div style={{ fontSize: 15, fontWeight: 800, color: tone, marginBottom: 10 }}>{title}</div>
+                {items.map((x, i) => <div key={i} style={{ marginBottom: 12 }}><div style={{ fontSize: 13.5, fontWeight: 700, color: T.heading }}>{x.h}</div><div style={{ fontSize: 13, color: T.textSecondary, lineHeight: 1.55, marginTop: 2 }}>{x.t}</div></div>)}
+              </div>
+            ))}
+          </div>
+        )}
+        {sec("Major accomplishments", "initiatives",
+          <>
+            <div style={grid(280)}>
+              {Y.wins.map((w) => (
+                <div key={w.p} style={{ ...card, borderTop: `4px solid ${pcol(w.color)}` }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: T.heading, marginBottom: 8 }}>{w.p}</div>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: T.textSecondary }}>{w.items.map(point)}</ul>
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: 12, color: T.textFaint, marginTop: 10, lineHeight: 1.5 }}>{INITIATIVES.length} initiatives are tracked: {INITIATIVES.filter((i) => i.status === "Launched").length} launched, {INITIATIVES.filter((i) => i.status === "In flight").length} in flight and {INITIATIVES.filter((i) => i.status === "Ideation").length} in ideation. Months are launch dates from the initiatives register.</p>
+          </>
+        )}
+        {sec("Friction Free Program, Reliability by Design and governance", "program",
+          <div style={grid(330)}>{prog("ffps", "program")}{prog("rbd", "rbd")}{prog("gov", "calendar")}</div>
+        )}
+        {sec("What to watch going into 2027", "check",
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, color: T.textSecondary, maxWidth: 980 }}>{Y.watch.map(point)}</ul>
+        )}
+      </div>
+    );
+  }
+
   function ExecSummaryPage() {
     const deck = buildDeck();
     const scrollRef = useRef(null);
@@ -11425,6 +11587,8 @@ export default function ReliabilityScorecards() {
       ? "Friction Free Product Systems program"
       : page === "execsummary"
       ? "Executive summary"
+      : page === "yearreview"
+      ? "2026 Year in Review"
       : page === "archive"
       ? "Previously completed reviews and other pages"
       : page === "hsiabrief"
@@ -11634,6 +11798,8 @@ export default function ReliabilityScorecards() {
               ? "Weekly VP Deacts call · calendar of topics, takeaways by category and the topics backlog · from the Churn Measurement 2026 workbook"
               : page === "ffps"
               ? `Friction Free Product Systems (FFPS) · ${FFPS.period} · CR and ticket burndown, benefits, billing tickets, CR delivery, finance`
+              : page === "yearreview"
+              ? "2026 Year in Review · story, highs and lows, accomplishments, and the Friction Free, Reliability by Design and governance programs"
               : page === "execsummary"
               ? `Executive summary · slide view of the overview for ${latestLabel}: KPIs, top ticket issues, initiative milestones, self-serve`
               : page === "archive"
@@ -11729,6 +11895,7 @@ export default function ReliabilityScorecards() {
             : page === "ffps" ? FfpsPage()
             : page === "rbd" ? RbdPage()
             : page === "governance" ? GovernancePage()
+            : page === "yearreview" ? YearReviewPage()
             : page === "execsummary" ? <ExecSummaryPage />
             : page === "archive" ? ArchivePage()
             : page === "hsiabrief" ? HsiaBriefPage()
