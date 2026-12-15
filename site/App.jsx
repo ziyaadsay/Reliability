@@ -663,9 +663,9 @@ const YEAR_REVIEW = {
 // Layered Architecture (context and orchestration layers). Not recalculated when the date range changes.
 const JR_UPDATE = {
   asOf: "Nov 2026",
-  headline: "Reliability improved in TV and Smart Home Security this year. HSIA is the pressure point, with calls up 17% year on year. Each of our four reliability pillars has one clear gap, and 2027 is planned around closing them.",
+  headline: "Reliability improved in TV and Smart Home Security this year. HSIA is the pressure point, with calls up 12% on 2025 so far. Each of our four reliability pillars has one clear gap, and 2027 is planned around closing them.",
   takeaways: [
-    { h: "Where we are", t: "TV and SHS tickets, calls and repairs are all below last November. HSIA repairs improved, but HSIA calls (+17%) and tickets (+5%) are up." },
+    { h: "Where we are", t: "From January to November, TV and SHS tickets, calls and repairs are all below 2025. HSIA calls (+12%), tickets (+11%) and repairs (+14%) are up." },
     { h: "What is holding us back", t: "We find most problems only when the customer calls. Our systems are spread across many tools, defects reach customers faster than we close them, and fixes often take more than one contact." },
     { h: "What we do in 2027", t: "Simplify the context and orchestration layers, fund the Friction Free defect program, make proactive outreach real time and app first, and give every channel the same tests." }
   ],
@@ -684,43 +684,45 @@ const JR_UPDATE = {
       ev: "Self-serve runs fixed step-by-step flows. Agentic AI in the app and on t.com would pass full context to the agent on transfer." }
   ],
   foundation: "Supported by: weekly VP Deacts call (39 in 2026), Reliability by Design forum (38), Friction Free Program ($6.7M recurring benefit)",
+  // Section 2 compares Jan to Nov 2026 with Jan to Nov 2025. Volumes are totals; rates are the period's volume over the
+  // summed monthly bases (an average monthly rate per 100); B2B and self-serve resolution are averages of the monthly values.
   products: [
     { p: "HSIA", name: "Internet (HSIA)", base: "2.08M subscribers", groups: [
       { g: "Business outcomes", rows: [
-        { m: "Calls offered", from: 71863, to: 84098, d: 0, down: true, pct: true },
-        { m: "Calls offered rate", u: "per 100", from: 3.47, to: 4.04, d: 2, down: true },
-        { m: "Repair / dispatch rate", u: "per 100", from: 0.78, to: 0.73, d: 2, down: true },
-        { m: "Top ticket: No Dataflow", u: "tickets", from: 9648, to: 11362, d: 0, down: true, pct: true }] },
+        { m: "Calls offered", from: 767314, to: 861673, d: 0, down: true, pct: true },
+        { m: "Calls offered rate", u: "per 100, monthly avg", from: 3.39, to: 3.78, d: 2, down: true },
+        { m: "Repair / dispatch rate", u: "per 100, monthly avg", from: 0.69, to: 0.79, d: 2, down: true },
+        { m: "Top ticket category: connection instability and disconnects", u: "tickets", from: 335103, to: 338481, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Oct", from: 20.3, to: 20.6, d: 1, down: true, suf: "%", fromL: "Oct'25", toL: "Oct'26" }] }
+        { m: "Reliability rated fair or poor", u: "B2B survey, monthly avg", from: 21.33, to: 21.36, d: 1, down: true, suf: "%" }] }
     ] },
     { p: "TV", name: "TV (Optik and TELUS TV+)", base: "1.15M subscribers", groups: [
       { g: "Business outcomes", rows: [
-        { m: "Calls offered", from: 66999, to: 58764, d: 0, down: true, pct: true },
-        { m: "Calls offered rate", u: "per 100", from: 5.64, to: 5.09, d: 2, down: true },
-        { m: "Repair / dispatch rate", u: "per 100", from: 0.15, to: 0.14, d: 2, down: true },
-        { m: "Top ticket: Stuck on Initializing", u: "tickets", from: 4354, to: 4649, d: 0, down: true, pct: true }] },
+        { m: "Calls offered", from: 691251, to: 616982, d: 0, down: true, pct: true },
+        { m: "Calls offered rate", u: "per 100, monthly avg", from: 5.26, to: 4.79, d: 2, down: true },
+        { m: "Repair / dispatch rate", u: "per 100, monthly avg", from: 0.153, to: 0.147, d: 2, down: true },
+        { m: "Top ticket category: video issues", u: "tickets", from: 104145, to: 80647, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Sep", from: 20.2, to: 21.5, d: 1, down: true, suf: "%", fromL: "Sep'25", toL: "Sep'26" }] }
+        { m: "Reliability rated fair or poor", u: "B2B survey, monthly avg", from: 22.77, to: 22.91, d: 1, down: true, suf: "%" }] }
     ] },
     { p: "SHS", name: "Smart Home Security", base: "0.93M subscribers", groups: [
       { g: "Business outcomes", rows: [
-        { m: "Calls offered", from: 60210, to: 50930, d: 0, down: true, pct: true, note: "November line being confirmed" },
-        { m: "Calls offered rate", u: "per 100", from: 6.59, to: 5.50, d: 2, down: true },
-        { m: "Repair / dispatch rate", u: "per 100", from: 0.51, to: 0.40, d: 2, down: true },
-        { m: "Sensor power issues", u: "tickets", from: 801, to: 1275, d: 0, down: true, pct: true }] },
+        { m: "Calls offered", from: 731486, to: 658330, d: 0, down: true, pct: true, note: "November line being confirmed" },
+        { m: "Calls offered rate", u: "per 100, monthly avg", from: 7.36, to: 6.49, d: 2, down: true },
+        { m: "Repair / dispatch rate", u: "per 100, monthly avg", from: 0.50, to: 0.46, d: 2, down: true },
+        { m: "Top ticket category: main panel", u: "tickets", from: 90261, to: 78993, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Oct", from: 32, to: 31, d: 0, down: true, suf: "%", fromL: "Oct'25", toL: "Oct'26" }] }
+        { m: "Reliability rated fair or poor", u: "B2B survey, monthly avg", from: 29.36, to: 27.64, d: 1, down: true, suf: "%" }] }
     ] }
   ],
   selfServeTitle: "Self Serve Smart Workflows",
   selfServe: [
-    { m: "Self-serve interactions (sessions)", u: "Jan to Oct", to: 782000, d: 0, down: false, toL: "Jan–Oct'26", note: "2026 forecast 929K. No prior-year figure in the source." },
-    { m: "Resolved sessions", u: "Jan to Nov", from: 509787, to: 523047, d: 0, down: false, pct: true, fromL: "Jan–Nov'25", toL: "Jan–Nov'26" },
-    { m: "Resolution rate (web and app)", from: 56.8, to: 65.2, d: 1, down: false, suf: "%" },
-    { m: "Deactivations saved", u: "Jan to Nov", to: 5396, d: 0, down: false, toL: "2026" }
+    { m: "Self-serve interactions (sessions)", to: 782000, d: 0, down: false, toL: "Jan–Oct", note: "2026 forecast 929K. No 2025 figure in the source." },
+    { m: "Resolved sessions", from: 509787, to: 523047, d: 0, down: false, pct: true },
+    { m: "Resolution rate (web and app)", u: "monthly avg", from: 57.84, to: 63.29, d: 1, down: false, suf: "%" },
+    { m: "Deactivations saved", to: 5396, d: 0, down: false, note: "Tracked from 2026, no 2025 figure." }
   ],
-  metricNote: "Year on year compares November 2026 with November 2025 unless a row says otherwise. Rates are per 100 subscribers. Green is better for customers and red is worse. SHS November calls are still being confirmed with the source team. Self-serve sessions come from the Sweepr UX KPI results note (October edition). Its November edition repeats October's session figures, so those are left out.",
+  metricNote: "Each figure is January to November 2026 unless the row says otherwise. The change column compares it with January to November 2025. Volumes are totals. Rates are per 100 subscribers, averaged over the months. Green is better for customers and red is worse. Top tickets are shown by category because issue-level series (such as No Dataflow) exist only for recent months. SHS November calls are still being confirmed with the source team. Self-serve sessions come from the Sweepr UX KPI results note, which has no 2025 figure.",
   priorities: [
     { n: 1, intro: "Simplify and harmonize the context and orchestration layers of the reliability architecture, so every channel works from the same customer data and the same decision.",
       flow: [
@@ -11696,7 +11698,7 @@ export default function ReliabilityScorecards() {
     const fmt = (v, d, suf = "") => v == null ? "—" : (d === 0 ? Math.round(v).toLocaleString("en-CA") : v.toFixed(d)) + suf;
     const chg = (r) => {
       if (r.from == null || r.to == null) return <span style={{ color: T.textFaint }}>—</span>;
-      const diff = r.to - r.from, good = r.down ? diff < 0 : diff > 0, flat = Math.abs(diff) < 1e-9;
+      const diff = r.to - r.from, good = r.down ? diff < 0 : diff > 0, flat = r.pct ? +((diff / r.from) * 100).toFixed(1) === 0 : +diff.toFixed(r.d) === 0;
       const txt = r.pct ? `${diff > 0 ? "+" : ""}${((diff / r.from) * 100).toFixed(1)}%` : `${diff > 0 ? "+" : ""}${diff.toFixed(r.d)}${r.suf === "%" ? " pts" : ""}`;
       return <span style={{ color: flat ? T.textMuted : good ? T.good : T.bad, fontWeight: 700, whiteSpace: "nowrap" }}>{flat ? "" : diff > 0 ? "▲ " : "▼ "}{txt}</span>;
     };
@@ -11713,14 +11715,13 @@ export default function ReliabilityScorecards() {
           {r.m}{r.u && <span style={{ color: T.textFaint, fontSize: 11.5 }}> · {r.u}</span>}
           {r.note && <div style={{ fontSize: 11, color: T.textFaint, marginTop: 1 }}>{r.note}</div>}
         </td>
-        <td style={{ ...td, color: T.textMuted }}>{r.from != null ? <>{fmt(r.from, r.d, r.suf)}{r.fromL && <div style={{ fontSize: 10, color: T.textFaint }}>{r.fromL}</div>}</> : "—"}</td>
         <td style={{ ...td, fontWeight: 700, color: T.heading }}>{fmt(r.to, r.d, r.suf)}{r.toL && <div style={{ fontSize: 10, color: T.textFaint, fontWeight: 400 }}>{r.toL}</div>}</td>
         <td style={td}>{chg(r)}</td>
       </tr>
     );
     const metricTable = (rows) => (
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead><tr><th style={{ ...th, textAlign: "left" }}>Metric</th><th style={th}>{LATEST_PRIOR_SHORT}</th><th style={th}>{LATEST_SHORT}</th><th style={th}>Change</th></tr></thead>
+        <thead><tr><th style={{ ...th, textAlign: "left" }}>Metric</th><th style={th}>Jan–Nov 2026</th><th style={th}>YoY change</th></tr></thead>
         <tbody>{rows.map(metricRow)}</tbody>
       </table>
     );
@@ -11771,7 +11772,7 @@ export default function ReliabilityScorecards() {
           <div style={{ marginTop: 10, background: T.band, border: `1px solid ${T.border}`, borderRadius: "0 0 10px 10px", padding: "10px 14px", textAlign: "center", fontSize: 12.5, color: T.textSecondary }}>{J.foundation}</div>
         </div>)}
 
-        {sec("Reliability metrics by product: year on year", "issues", <div>
+        {sec("Reliability metrics by product: January to November, year on year", "issues", <div>
           <div style={{ fontSize: 13.5, color: T.textSecondary, lineHeight: 1.6, marginBottom: 14, maxWidth: 900 }}>
             Business outcomes show what customers feel: how often they call, need a technician, and what they call about most. Customer voice comes from surveys. Self Serve Smart Workflows show how many customers fix the issue themselves.
           </div>
