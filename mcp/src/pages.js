@@ -948,11 +948,11 @@ const polarityCols = (months) => [col("polarity", "Polarity"), ...months.flatMap
 const quoteItems = (quotes) => Object.entries(quotes).map(([theme, qs]) => ({ title: theme, body: qs.map((q) => `“${q}”`).join(" "), meta: { quotes: qs } }));
 const themeMovers = (themes, { skipPositive = true, withPct = false } = {}) => themes.filter((t) => !(skipPositive && t.name.startsWith("Positive"))).map((t) => ({ name: t.name, delta: Math.round((t.pct[2] - t.pct[1]) * 100), pct: withPct && t.pct[1] ? +(((t.pct[2] - t.pct[1]) / t.pct[1]) * 100).toFixed(0) : null, unit: " bps" })).filter((t) => t.delta !== 0);
 
-// 2026 monthly series (Jan to Oct, November excluded) from the combined CF&R survey exports: one row per month.
+// 2026 monthly series (Jan to Nov) from the combined CF&R survey exports: one row per month.
 function yearTable(id, title, rows, unit, note) {
   const cols = [col("month", "Month"), ...rows.map((r, i) => col("c" + i, r.label, unit))];
   const data = YEAR_SURVEY.months.map((m, mi) => Object.fromEntries([["month", m], ...rows.map((r, i) => ["c" + i, r.data[mi] ?? null])]));
-  return tableSec(id, title, cols, data, `${note} ${Object.entries(YEAR_SURVEY.gaps).map(([k, w]) => `${k}: ${w}`).join(" ")} November is excluded.`);
+  return tableSec(id, title, cols, data, `${note} ${Object.entries(YEAR_SURVEY.gaps).map(([k, w]) => `${k}: ${w}`).join(" ")}`);
 }
 
 function hsiaSentimentPage() {
@@ -987,7 +987,7 @@ function hsiaSentimentPage() {
   out.push(tableSec("s06-chatbot", "06 · Chatbot and digital support comments", [col("polarity", "Polarity"), ...M.map((m) => col(m, m, "count"))], [...["positive", "neutral", "negative"].map((p) => { const r = { polarity: p }; M.forEach((m, i) => { r[m] = S.chatbot[p][i]; }); return r; }), (() => { const r = { polarity: "Negative share (%)" }; M.forEach((m, i) => { r[m] = chatNegPct[i]; }); return r; })()], `The chatbot improvement seen in August has reversed: the negative share of chatbot comments rose from ${chatNegPct[0]}% in August to ${chatNegPct[1]}% in September and ${chatNegPct[2]}% in October, on a steady volume of about 640 comments in the last two months. Needing to reach a person remains the dominant complaint.`));
   out.push(listSec("s07-quotes", "07 · What customers said", quoteItems(S.quotes), `${SV_LAST} verbatims that scored clearly negative and match the theme shown, quoted as written including typing errors. No customer identifiers are held in this dashboard.`));
   out.push(yearTable("s09-year-trend", "09 · Sentiment across 2026 · Monthly measures", [{ label: "Reliability fair or poor (%)", data: YEAR_SURVEY.hsia.bottom2 }, { label: "Negative verbatims (%)", data: YEAR_SURVEY.hsia.negVerbatim }, { label: "Considering switching or cancelling (%)", data: YEAR_SURVEY.hsia.atRisk }, { label: "NPS (points)", data: YEAR_SURVEY.hsia.nps }, { label: "Issue not resolved (%)", data: YEAR_SURVEY.hsia.unresolved }, { label: "Respondents", data: YEAR_SURVEY.hsia.respondents }], undefined, "TELUS Internet respondents, CF&R Core Products survey, unweighted."));
-  out.push(yearTable("s03-year-top5", "03 · What drives a poor reliability rating · Top 5 reasons, Jan to Oct 2026 (% of those who explained a fair or poor rating)", YEAR_SURVEY.hsia.top5.map((k) => ({ label: k, data: YEAR_SURVEY.hsia.reasons[k] })), "%", "V3 comment keyword themes among respondents who rated reliability fair or poor; ranked by average share across the year."));
+  out.push(yearTable("s03-year-top5", "03 · What drives a poor reliability rating · Top 5 reasons, Jan to Nov 2026 (% of those who explained a fair or poor rating)", YEAR_SURVEY.hsia.top5.map((k) => ({ label: k, data: YEAR_SURVEY.hsia.reasons[k] })), "%", "V3 comment keyword themes among respondents who rated reliability fair or poor; ranked by average share across the year."));
   out.push(listSec("s08-recommendations", "08 · Recommendations", recItems(HSIA_SENTIMENT_RECS, "HSIA")));
   return out;
 }

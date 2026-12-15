@@ -3,7 +3,7 @@
 Reads the monthly combined CF&R Core Products exports (raw/cfr_2026-MM.xlsx) and writes
 year_survey.json, reusing the classifiers of analysis/hsia/analyze_hsia_survey.py and
 analysis/tv/analyze_survey.py (their definitions are exec'd, their file loops are not run).
-Months with no file are left out of FILES and come out as null: April (the file is over the
+Months with no file come out as null: April (the file is over the
 Drive connector's 10 MB download limit). July's extract has no verbatims or reliability
 rating, so those measures are null for July. Unweighted counts. Raw files hold PII, never commit.
 Usage: python3 analyze_year.py RAWDIR   (RAWDIR holds 01.xlsx ... 10.xlsx)
@@ -16,7 +16,7 @@ T = open(os.path.join(here, '..', 'tv', 'analyze_survey.py')).read().split("out 
 hs, tv = {}, {}
 exec(H, hs)
 exec(T, tv)
-MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']
+MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']
 n = len(MON)
 nul = lambda: [None] * n
 def pc(a, b): return round(a / b * 100, 1) if b else None
@@ -37,6 +37,8 @@ for mi in range(n):
     ix = {h: i for i, h in enumerate(hdr)}
     g = lambda r, c: r[ix[c]] if c in ix else None
     has_v = 'v3' in ix
+    # November's extract is shorter (no v1 / v6 general comments), so the all-comments polarity and theme shares are not comparable for it
+    full = has_v and 'v1' in ix and 'v6' in ix
     hc = dict(resp=0, nps=collections.Counter(), p1a=collections.Counter(), rb=0, rs=collections.Counter(), vb=0, neg=0, p5=collections.Counter(), q10=collections.Counter())
     tc = dict(resp=0, vb=0, neg=0, ib=0, iss=collections.Counter(), th=collections.Counter())
     for r in it:
@@ -51,14 +53,14 @@ for mi in range(n):
                 if g(r, 'p1a') in (4, 5) and v3:
                     hc['rb'] += 1
                     for t in hs['classify_reason'](v3): hc['rs'][t] += 1
-                texts = [t for t in (hs['clean'](g(r, c)) for c in hs['GENERAL']) if t]
+                texts = [t for t in (hs['clean'](g(r, c)) for c in hs['GENERAL']) if t] if full else []
                 if texts:
                     hc['vb'] += 1
                     if hs['polarity'](' '.join(texts)) == 'negative': hc['neg'] += 1
         elif sp == 2:
             tc['resp'] += 1
             if has_v:
-                texts = [t for t in (tv['clean'](g(r, c)) for c in tv['GENERAL']) if t]
+                texts = [t for t in (tv['clean'](g(r, c)) for c in tv['GENERAL']) if t] if full else []
                 if texts:
                     j = ' | '.join(dict.fromkeys(texts)); tc['vb'] += 1
                     for th in tv['classify'](j): tc['th'][th] += 1
@@ -86,11 +88,13 @@ for mi in range(n):
         H_['bottom2'][mi] = pc(hc['p1a'][4] + hc['p1a'][5], rt)
         H_['reasonBase'][mi] = hc['rb']
         for t in H_['reasons']: H_['reasons'][t][mi] = pc(hc['rs'][t], hc['rb'])
-        H_['verbBase'][mi] = hc['vb']; H_['negVerbatim'][mi] = pc(hc['neg'], hc['vb'])
-        T_['verbBase'][mi] = tc['vb']; T_['negVerbatim'][mi] = pc(tc['neg'], tc['vb'])
+        if full:
+            H_['verbBase'][mi] = hc['vb']; H_['negVerbatim'][mi] = pc(hc['neg'], hc['vb'])
+            T_['verbBase'][mi] = tc['vb']; T_['negVerbatim'][mi] = pc(tc['neg'], tc['vb'])
         T_['issueBase'][mi] = tc['ib']
         for k in T_['issues']: T_['issues'][k][mi] = pc(tc['iss'][k], tc['resp'])
-        for k in T_['themes']: T_['themes'][k][mi] = pc(tc['th'][k], tc['resp'])
+        if full:
+            for k in T_['themes']: T_['themes'][k][mi] = pc(tc['th'][k], tc['resp'])
     T_['respondents'][mi] = tc['resp']
     print(MON[mi], 'HSIA', hc['resp'], 'rb', hc['rb'], '| TV', tc['resp'], flush=True)
 json.dump({'hsia': H_, 'tv': T_}, open(os.path.join(here, 'year_survey.json'), 'w'), indent=1)
