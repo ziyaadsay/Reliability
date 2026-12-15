@@ -3161,8 +3161,8 @@ function Deck({ slides, index, onIndex, onExit, T, color, isDark, title }) {
 // ---------------------------------------------------------------------------
 // Commentary editor (Health Read). Commentary is an HTML document per product and
 // month: the repo's HEALTH_COMMENTARY seeds it for the latest month, and edits made
-// in the dashboard are saved in the viewer's own browser (localStorage), keyed by
-// product and month. All HTML is passed through sanitizeHtml before it is shown or
+// in the dashboard by the commentary editors are published to the shared store (D1 behind
+// /api/commentary), keyed by product and month, and show for every viewer at once. All HTML is passed through sanitizeHtml before it is shown or
 // saved, so pasted or stored markup can never run script.
 // ---------------------------------------------------------------------------
 const CM_LIMIT = 6000;
@@ -3238,6 +3238,46 @@ const cmStore = {
   set(sc, m, html) { try { window.localStorage.setItem(cmStore.k(sc, m), JSON.stringify({ html, at: Date.now() })); return true; } catch (e) { return false; } },
   clear(sc, m) { try { window.localStorage.removeItem(cmStore.k(sc, m)); return true; } catch (e) { return false; } }
 };
+// Shared commentary: published text lives on the server (D1 behind /api/commentary), so every viewer sees it.
+// Only the listed editors can change it (checked again on the server); a save goes live at once.
+const cmRemote = { state: "idle", rows: {}, me: { user: "", canEdit: false }, subs: new Set() };
+const cmNotify = () => cmRemote.subs.forEach((f) => f());
+async function cmLoad() {
+  cmRemote.state = "loading";
+  try {
+    const r = await fetch("/api/commentary", { headers: { accept: "application/json" } });
+    const j = r.ok ? await r.json() : null;
+    if (!j || !Array.isArray(j.rows)) throw new Error("no service");
+    cmRemote.rows = Object.fromEntries(j.rows.map((x) => [`${x.sc}|${x.month}`, { html: x.html, by: x.by, at: x.at }]));
+    cmRemote.me = j.me || { user: "", canEdit: false };
+    cmRemote.state = "ok";
+  } catch (e) { cmRemote.state = "error"; }
+  cmNotify();
+}
+async function cmCall(method, sc, month, html) {
+  try {
+    const r = method === "PUT"
+      ? await fetch("/api/commentary", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ sc, month, html }) })
+      : await fetch(`/api/commentary?sc=${encodeURIComponent(sc)}&month=${encodeURIComponent(month)}`, { method: "DELETE" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { ok: false, error: j.error || `The server answered ${r.status}` };
+    if (method === "PUT") cmRemote.rows = { ...cmRemote.rows, [`${sc}|${month}`]: { html: j.row.html, by: j.row.by, at: j.row.at } };
+    else { const n = { ...cmRemote.rows }; delete n[`${sc}|${month}`]; cmRemote.rows = n; }
+    cmNotify();
+    return { ok: true };
+  } catch (e) { return { ok: false, error: "Could not reach the server" }; }
+}
+function useCmRemote() {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const f = () => tick((n) => n + 1);
+    cmRemote.subs.add(f);
+    if (cmRemote.state === "idle") cmLoad();
+    return () => { cmRemote.subs.delete(f); };
+  }, []);
+  return cmRemote;
+}
+const cmWho = (email) => String(email || "").split("@")[0].split(/[._-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 function commentaryCss(T) {
   return `
 .cm-doc{font-size:13px;line-height:1.6;color:${T.textSecondary}}
@@ -3273,7 +3313,11 @@ function commentaryCss(T) {
 `;
 }
 function CommentaryEditor({ T, sc, month, seedHtml, label, noun = "commentary", docStyle, onSaved }) {
-  const [saved, setSaved] = useState(() => cmStore.get(sc, month));
+  const R = useCmRemote();
+  const saved = R.rows[`${sc}|${month}`] || null;
+  const canEdit = R.state === "ok" && R.me.canEdit;
+  const [localDraft, setLocalDraft] = useState(() => cmStore.get(sc, month));
+  const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState("view");
   const [dirty, setDirty] = useState(false);
   const [count, setCount] = useState(0);
@@ -3308,14 +3352,27 @@ function CommentaryEditor({ T, sc, month, seedHtml, label, noun = "commentary", 
     try { document.execCommand("insertHTML", false, html ? sanitizeHtml(html) : cmEsc(text).replace(/\r?\n/g, "<br>")); } catch (er) { /* ignore */ }
     touch();
   };
-  const save = () => {
-    const el = ref.current; if (!el) return;
+  const save = async () => {
+    const el = ref.current; if (!el || busy) return;
     if (el.innerText.trim().length > CM_LIMIT) { setMsg(`Over the ${CM_LIMIT.toLocaleString()} character limit`); return; }
     const html = sanitizeHtml(el.innerHTML);
-    if (!cmStore.set(sc, month, html)) { setMsg("Could not save: this browser is blocking storage"); return; }
-    setSaved({ html, at: Date.now() }); setMode("view"); setDirty(false); setConfirm(null); setMsg("");
+    setBusy(true); setMsg("Publishing...");
+    const r = await cmCall("PUT", sc, month, html);
+    setBusy(false);
+    if (!r.ok) { setMsg(`Not saved: ${r.error}`); return; }
+    setMode("view"); setDirty(false); setConfirm(null); setMsg("");
     if (onSaved) onSaved();
   };
+  const publishLocal = async () => {
+    if (!localDraft || busy) return;
+    setBusy(true);
+    const r = await cmCall("PUT", sc, month, sanitizeHtml(localDraft.html));
+    setBusy(false);
+    if (!r.ok) { setMsg(`Not saved: ${r.error}`); return; }
+    cmStore.clear(sc, month); setLocalDraft(null); setMsg("");
+    if (onSaved) onSaved();
+  };
+  const dropLocal = () => { cmStore.clear(sc, month); setLocalDraft(null); };
   const close = () => {
     if (dirty && confirm !== "discard") { setConfirm("discard"); return; }
     setMode("view"); setDirty(false); setConfirm(null); setMsg("");
@@ -3324,7 +3381,13 @@ function CommentaryEditor({ T, sc, month, seedHtml, label, noun = "commentary", 
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); save(); }
     else if (e.key === "Escape") { e.preventDefault(); close(); }
   };
-  const resetToOriginal = () => { cmStore.clear(sc, month); setSaved(null); setConfirm(null); if (onSaved) onSaved(); };
+  const resetToOriginal = async () => {
+    setBusy(true);
+    const r = await cmCall("DELETE", sc, month);
+    setBusy(false); setConfirm(null);
+    if (!r.ok) { setMsg(`Not reset: ${r.error}`); return; }
+    if (onSaved) onSaved();
+  };
 
   const btn = (primary) => ({ fontFamily: FONT, fontSize: 12.5, fontWeight: 700, borderRadius: 8, padding: "5px 14px", cursor: "pointer",
     border: `1px solid ${primary ? "transparent" : T.borderStrong}`, background: primary ? T.heading : "transparent", color: primary ? T.surface : T.textSecondary });
@@ -3347,7 +3410,7 @@ function CommentaryEditor({ T, sc, month, seedHtml, label, noun = "commentary", 
                   <button type="button" style={btn(false)} onClick={() => setConfirm(null)}>Keep editing</button>
                   <button type="button" style={{ ...btn(false), color: T.bad, borderColor: T.bad }} onClick={close}>Discard</button></>
               : <><button type="button" style={btn(false)} onClick={close}>Close</button>
-                  <button type="button" title="Ctrl+Enter" disabled={over} style={{ ...btn(true), opacity: over ? 0.5 : 1, cursor: over ? "not-allowed" : "pointer" }} onClick={save}>Save</button></>}
+                  <button type="button" title="Ctrl+Enter" disabled={over || busy} style={{ ...btn(true), opacity: over || busy ? 0.5 : 1, cursor: over || busy ? "not-allowed" : "pointer" }} onClick={save}>Publish</button></>}
           </div>
           <div role="toolbar" aria-label="Formatting" style={{ display: "flex", gap: 5, flexWrap: "wrap", padding: "6px 10px", background: T.panel, border: `1px solid ${T.borderStrong}`, borderBottom: `1px solid ${T.border}` }}>
             {tool("bold", <b>B</b>, "Bold (Ctrl+B)")}
@@ -3362,7 +3425,7 @@ function CommentaryEditor({ T, sc, month, seedHtml, label, noun = "commentary", 
             data-ph="Write it here" onInput={touch} onPaste={onPaste} onKeyDown={onKeyDown} />
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginTop: 6, fontSize: 11.5, color: over ? T.bad : T.textFaint }}>
             <span>{count.toLocaleString()} of {CM_LIMIT.toLocaleString()}</span>
-            <span>Ctrl+Enter to save · Esc to close · saved in this browser</span>
+            <span>Ctrl+Enter to publish · Esc to close · goes live for everyone when saved</span>
           </div>
         </div>
       ) : (
@@ -3371,14 +3434,23 @@ function CommentaryEditor({ T, sc, month, seedHtml, label, noun = "commentary", 
             ? <p style={{ margin: 0, fontSize: 13, fontStyle: "italic", color: T.textFaint }}>{label ? "Nothing has been added here yet." : `No commentary has been added for ${month} yet.`}</p>
             : <div className="cm-doc cm-cards" style={docStyle} dangerouslySetInnerHTML={{ __html: viewHtml }} />}
           <div className="cm-actions" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
-            <button type="button" style={btn(false)} onClick={() => { setMode("edit"); setDirty(false); setMsg(""); }}>{isEmpty ? `Add ${noun}` : `Edit ${noun}`}</button>
-            {saved && <span style={{ fontSize: 11.5, color: T.textFaint }}>Edited in this browser · {new Date(saved.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
-            {saved && seedHtml && (confirm === "reset"
-              ? <><span style={{ fontSize: 12, color: T.bad, fontWeight: 600 }}>Replace your edits with the published text?</span>
+            {canEdit && <button type="button" style={btn(false)} onClick={() => { setMode("edit"); setDirty(false); setMsg(""); }}>{isEmpty ? `Add ${noun}` : `Edit ${noun}`}</button>}
+            {saved && <span style={{ fontSize: 11.5, color: T.textFaint }}>Updated by {cmWho(saved.by) || "an editor"} · {new Date(saved.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
+            {!canEdit && R.state === "ok" && <span style={{ fontSize: 11.5, color: T.textFaint }}>Commentary is maintained by Alison Broten, Faraz Ahmed and Ansel Schmidt.</span>}
+            {canEdit && saved && seedHtml && (confirm === "reset"
+              ? <><span style={{ fontSize: 12, color: T.bad, fontWeight: 600 }}>Replace the published commentary with the original text for everyone?</span>
                   <button type="button" style={btn(false)} onClick={() => setConfirm(null)}>Cancel</button>
-                  <button type="button" style={{ ...btn(false), color: T.bad, borderColor: T.bad }} onClick={resetToOriginal}>Reset</button></>
-              : <button type="button" onClick={() => setConfirm("reset")} style={{ background: "none", border: "none", padding: 0, fontFamily: FONT, fontSize: 11.5, fontWeight: 600, color: T.textMuted, textDecoration: "underline", textUnderlineOffset: 2, cursor: "pointer" }}>Reset to published</button>)}
+                  <button type="button" disabled={busy} style={{ ...btn(false), color: T.bad, borderColor: T.bad }} onClick={resetToOriginal}>Reset</button></>
+              : <button type="button" onClick={() => setConfirm("reset")} style={{ background: "none", border: "none", padding: 0, fontFamily: FONT, fontSize: 11.5, fontWeight: 600, color: T.textMuted, textDecoration: "underline", cursor: "pointer" }}>Reset to original</button>)}
+            {msg && <span style={{ fontSize: 11.5, color: T.bad }}>{msg}</span>}
           </div>
+          {canEdit && localDraft && localDraft.html && (
+            <div style={{ marginTop: 12, background: T.band, border: `1px solid ${T.border}`, borderRadius: 10, padding: "10px 14px", fontSize: 12.5, color: T.textSecondary, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <span>You have a version of this commentary saved only in this browser (from before commentary was shared). Publish it for everyone?</span>
+              <button type="button" disabled={busy} style={btn(true)} onClick={publishLocal}>Publish it</button>
+              <button type="button" disabled={busy} style={btn(false)} onClick={dropLocal}>Discard it</button>
+            </div>
+          )}
         </div>
       )}
     </div>
