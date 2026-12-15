@@ -205,9 +205,9 @@ const DATA = {
   // I:T, 2026 actuals in AG:AO). Lower is better. SmartHome is not yet restated in the source, so
   // SHS keeps the earlier pull until that row is populated.
   b2bVoC: {
-    HSIA: [23.7,23.2,20.8,19.5,20.4,22.2,22.3,21.6,18.7,20.3,21.9,18.4,22.1,20.8,21.6,20.4,20.9,20.9,20.7,21.1,20.9,20.6,null],
-    TV:   [23.9,25.2,22.2,20.7,23.0,23.6,22.6,22.8,20.2,21.2,25.1,21.4,23.3,22.3,22.9,24.5,22.5,21.5,22.8,21.7,21.5,null,null],
-    SHS:  [29.0,32.0,26.0,27.0,30.0,27.0,31.0,28.0,32.0,32.0,29.0,27.0,28.0,28.0,22.0,28.0,30.0,28.0,24.0,29.0,27.0,31.0,null]
+    HSIA: [23.7,23.2,20.8,19.5,20.4,22.2,22.3,21.6,18.7,20.3,21.9,18.4,22.1,20.8,21.6,20.4,20.9,20.9,20.7,21.1,20.9,20.6,25.0],
+    TV:   [23.9,25.2,22.2,20.7,23.0,23.6,22.6,22.8,20.2,21.2,25.1,21.4,23.3,22.3,22.9,24.5,22.5,21.5,22.8,21.7,21.5,23.0,26.0],
+    SHS:  [29.0,32.0,26.0,27.0,30.0,27.0,31.0,28.0,32.0,32.0,29.0,27.0,28.0,28.0,22.0,28.0,30.0,28.0,24.0,29.0,27.0,31.0,29.0]
   }
 };
 
@@ -629,7 +629,7 @@ const YEAR_REVIEW = {
     { h: "Smart Home Security customer ratings slipped in October", t: "The B2B score rose from 27% in September to 31% in October, concentrated in Western Canada and not statistically firm, with more comments about glitches, sensors and batteries, price and upgrade cost, and reaching support." },
     { h: "Smart Home Security calls peaked in summer", t: "The calls rate hit 7.45 per 100 in August before easing to 5.50 in November." },
     { h: "Backlogs grew in the Friction Free Program", t: "Open change requests rose from 20 to 41 and open tickets from 292 to 359 between January and October, although open tickets are down from a 407 peak in June." },
-    { h: "Some measures are still short of target", t: "Self-serve customer comment sentiment is -0.53 against a -0.50 target and the 'easy to follow' score is 3.51 against 4.0. HSIA B2B has stayed near 21% all year." }
+    { h: "Some measures are still short of target", t: "Self-serve customer comment sentiment is -0.53 against a -0.50 target and the 'easy to follow' score is 3.51 against 4.0. HSIA B2B stayed near 21% until November, when it rose to 25%, 3.1 points worse than last November." }
   ],
   wins: [
     { p: "HSIA", color: "HSIA", items: ["Service Guarantee: Internet Backup to Cellular (Jul), keeping customers online through outages", "Copper to Fibre Repair Intercept (Oct) and proactive C2F migration intervention (Feb)", "Wi-Fi scaling proactive campaigns (Jun), RouteThis RAVA pilot (Jul), technician Wi-Fi certification tool (Jun) and CloudCheck fine tuning (Aug)", "Gigabit speed compatibility intervention (Jun) and the 3 Gig upgrade on TELUS.com (Aug)", "Pulse cluster GUI for outages (Feb)"] },
@@ -693,7 +693,7 @@ const JR_UPDATE = {
         { m: "Churn rate", u: "per 100", from: 1.07, to: 0.88, d: 2, down: true },
         { m: "Top ticket: No Dataflow", u: "tickets", from: 9648, to: 11362, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Oct", from: 20.3, to: 20.6, d: 1, down: true, suf: "%", fromL: "Oct'25", toL: "Oct'26" },
+        { m: "Reliability rated fair or poor", u: "B2B survey, Nov", from: 21.9, to: 25, d: 1, down: true, suf: "%", fromL: "Nov'25", toL: "Nov'26" },
         { m: "Net Promoter Score", u: "consumer survey", from: -0.1, to: 4.1, d: 1, down: false, fromL: "Aug'26", toL: "Oct'26", note: "Survey started Aug 2026, no prior year" }] },
       { g: "Key telemetry", rows: [
         { m: "Severely degraded fibre", u: "% of HSIA repairs, Sep", from: 15.09, to: 9.96, d: 1, down: true, suf: "%", fromL: "Sep'25", toL: "Sep'26" },
@@ -710,7 +710,7 @@ const JR_UPDATE = {
         { m: "Churn rate", u: "per 100", from: 1.35, to: 1.31, d: 2, down: true },
         { m: "Top ticket: Stuck on Initializing", u: "tickets", from: 4354, to: 4649, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Sep", from: 20.2, to: 21.5, d: 1, down: true, suf: "%", fromL: "Sep'25", toL: "Sep'26" }] },
+        { m: "Reliability rated fair or poor", u: "B2B survey, Nov", from: 25.1, to: 26, d: 1, down: true, suf: "%", fromL: "Nov'25", toL: "Nov'26" }] },
       { g: "Key telemetry", note: "Latest snapshot (1 Dec 2026), no history yet", rows: [
         { m: "OPUS buffering ratio", to: 0.153, d: 3, down: true, suf: "%", toL: "Dec'26" },
         { m: "OPUS startup errors", u: "per 1,000 viewing hours", to: 6.7, d: 1, down: true, toL: "Dec'26" },
@@ -725,7 +725,7 @@ const JR_UPDATE = {
         { m: "Churn rate", u: "per 100", from: 1.39, to: 1.35, d: 2, down: true },
         { m: "Sensor power issues", u: "tickets", from: 801, to: 1275, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Oct", from: 32, to: 31, d: 0, down: true, suf: "%", fromL: "Oct'25", toL: "Oct'26" }] },
+        { m: "Reliability rated fair or poor", u: "B2B survey, Nov", from: 29, to: 29, d: 0, down: true, suf: "%", fromL: "Nov'25", toL: "Nov'26" }] },
       { g: "Key telemetry", note: "No device reliability telemetry in our reporting yet. This is part of the Pillar 1 gap.", rows: [] }
     ] }
   ],
@@ -3661,7 +3661,7 @@ const EXEC_DECK = {
           { lead: "Calls up 17% YoY.", text: "84.1K offered, 4.04 per 100 against 3.47, while tickets are up 4.9%. Repeat and status contact is the question to raise." },
           { lead: "Rising issues.", text: "Historical Data +15.7% MoM (2.9K), No Sync +3.6% MoM and +7.7% YoY, Wireless Can't Connect up again (5.4K)." },
           { lead: "Tickets still above last year.", text: "52.6K, up 4.9% YoY (2.53 against 2.42 per 100)." },
-          { lead: "B2B voice of customer.", text: "Latest reading is October (20.6, 30 bps worse than last October), not a November figure." }
+          { lead: "B2B voice of customer.", text: "Latest reading is November (25.0, up from 20.6 in October and 3.1 points worse than last November)." }
         ] }
       ] },
     { lead: "Every TV KPI improved. Channel issues and a few small risers in November are the points to watch.",
