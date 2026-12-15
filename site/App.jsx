@@ -3529,7 +3529,7 @@ const CHILD_PAGES = { home: ["execsummary", "yearreview", "jamesrooke"], HSIA: [
 const CHILD_LABEL = {
   execsummary: "Executive Summary", yearreview: "2026 Year in Review", jamesrooke: "James Rooke Update",
   shplustickets: "Notes Analysis",
-  hsiaoctreview: "HSIA Oct Review", hsiatelemetry: "Telemetry", hsiatelemetryv2: "Telemetry V2", hsiatelemetryv3: "Telemetry V3", tvtelemetry: "Telemetry", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
+  hsiaoctreview: "HSIA Oct Review", hsiatelemetry: "Telemetry", hsiatelemetryv2: "Telemetry Internet Downtime", hsiatelemetryv3: "Telemetry Degraded fibre", tvtelemetry: "Telemetry", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
   tvplatforms: "By Platform", tvtickets: "Notes Analysis", tvcalls: "Call Analysis", tvsentiment: "Customer Sentiment Analysis", tvcross: "Cross Analysis", tvbrief: "TV Review (Sep 2026)", tvoctreview: "TV Oct Review", tvsoireview: "Stuck on Initializing Review"
 };
 const CHILD_PARENT = Object.fromEntries(Object.entries(CHILD_PAGES).flatMap(([parent, ids]) => ids.map((id) => [id, parent])));
@@ -4034,8 +4034,8 @@ export default function ReliabilityScorecards() {
     { id: "hsiasentiment", label: "Customer Sentiment Analysis", icon: "sentiment", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiacross", label: "Cross Analysis", icon: "cross", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiatelemetry", label: "Telemetry", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
-    { id: "hsiatelemetryv2", label: "Telemetry V2", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
-    { id: "hsiatelemetryv3", label: "Telemetry V3", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
+    { id: "hsiatelemetryv2", label: "Telemetry Internet Downtime", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
+    { id: "hsiatelemetryv3", label: "Telemetry Degraded fibre", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "TV", label: "TV", icon: "tv", color: colors.TV },
     { id: "tvplatforms", label: "By Platform", icon: "tv", color: colors.TV, child: true, parent: "TV" },
     { id: "tvtickets", label: "Notes Analysis", icon: "notes", color: colors.TV, child: true, parent: "TV" },
@@ -5531,7 +5531,7 @@ export default function ReliabilityScorecards() {
         </p>
         <p style={{ ...note, color: T.bad, fontWeight: 600 }}>Read with care: the number of lines in each band swings with source changes (see the notes on each chart), so compare volumes and ratios inside a stable stretch, from June on, not across April to June.</p>
 
-        <Section num="01" eyebrow="HSIA · Telemetry V2" title="Customers with the signal" icon="hsia" T={T} collapsible defaultOpen>
+        <Section num="01" eyebrow="HSIA · Telemetry Internet Downtime" title="Customers with the signal" icon="hsia" T={T} collapsible defaultOpen>
           {grid([
             chart("Customers with the signal, month end", S("c", "cust_end"), fmtBig),
             chart("Share of HSIA West + TQ ILEC base, all three bands", [{ label: "All three bands", data: ratio(), color: col }, ...bands.map(([b, label, color]) => ({ label, data: ratio(b), color, dash: true }))], p2, "Customers with the signal divided by HSIA West (copper and fibre) plus TQ ILEC subscribers, month end."),
@@ -5544,15 +5544,15 @@ export default function ReliabilityScorecards() {
             </table>
           </div>
         </Section>
-        <Section num="02" eyebrow="HSIA · Telemetry V2" title="Ticket volumes" icon="tickets" T={T} collapsible defaultOpen>
+        <Section num="02" eyebrow="HSIA · Telemetry Internet Downtime" title="Ticket volumes" icon="tickets" T={T} collapsible defaultOpen>
           {chart("Tickets created on lines in each band", S("t", "tickets"), f0)}
           {table("Tickets · per month", "tickets", f0)}
         </Section>
-        <Section num="03" eyebrow="HSIA · Telemetry V2" title="Repair volumes" icon="repairs" T={T} collapsible defaultOpen>
+        <Section num="03" eyebrow="HSIA · Telemetry Internet Downtime" title="Repair volumes" icon="repairs" T={T} collapsible defaultOpen>
           {chart("Repair dispatches initiated on lines in each band", S("r", "dispatch"), f0, "Repair volume is the snapshot's Dispatch Initiated count.")}
           {table("Repair dispatches · per month", "dispatch", f0)}
         </Section>
-        <Section num="04" eyebrow="HSIA · Telemetry V2" title="Deact volumes" icon="issues" T={T} collapsible defaultOpen>
+        <Section num="04" eyebrow="HSIA · Telemetry Internet Downtime" title="Deact volumes" icon="issues" T={T} collapsible defaultOpen>
           {chart("Net deactivations on lines in each band", S("d", "deacts"), f0)}
           {table("Deactivations · per month", "deacts", f0)}
         </Section>
@@ -5604,11 +5604,11 @@ export default function ReliabilityScorecards() {
           <StatCard T={T} color="#B0447C" icon="issues" label="Deactivations (Nov)" value={f0(end("deacts"))} sub={`${f0(tot("deacts")[0])} in Jan`} />
         </div>
         <p style={{ ...note, fontSize: 12.5, marginTop: 12 }}>
-          Same view as Telemetry V2, for fibre (Access Technology Fibre - FIFA) lines whose ONT link quality is Severely degraded that day (Gpone Pe Ont Link Quality Description, CPR Data Internet product instance snapshot). Each daily snapshot counts those lines and the tickets created, dispatches initiated (shown as repair volume) and net deactivations on them; months add the days, customers are the month-end snapshot. The share of base uses the HSIA West (copper and fibre) plus TQ ILEC subscriber base, so it is a share of all HSIA lines, not of fibre lines. December runs to 13 Dec and has no base yet, so its ratio is n/a.
+          Same view as Telemetry Internet Downtime, for fibre (Access Technology Fibre - FIFA) lines whose ONT link quality is Severely degraded that day (Gpone Pe Ont Link Quality Description, CPR Data Internet product instance snapshot). Each daily snapshot counts those lines and the tickets created, dispatches initiated (shown as repair volume) and net deactivations on them; months add the days, customers are the month-end snapshot. The share of base uses the HSIA West (copper and fibre) plus TQ ILEC subscriber base, so it is a share of all HSIA lines, not of fibre lines. December runs to 13 Dec and has no base yet, so its ratio is n/a.
         </p>
         <p style={{ ...note, color: T.bad, fontWeight: 600 }}>Read with care: the number of lines reported as severely degraded drops by more than half on 31 Oct (definition change), so the ratio and volumes before and after are not comparable.</p>
 
-        <Section num="01" eyebrow="HSIA · Telemetry V3" title="Customers with the signal (severely degraded fibre)" icon="hsia" T={T} collapsible defaultOpen>
+        <Section num="01" eyebrow="HSIA · Telemetry Degraded fibre" title="Customers with the signal (severely degraded fibre)" icon="hsia" T={T} collapsible defaultOpen>
           {grid([
             chart("Fibre lines severely degraded, month end", S("c", "cust_end"), fmtBig),
             chart("Share of HSIA West + TQ ILEC base", [{ label: "Severely degraded fibre", data: ratio(), color: col }, ...bands.map(([b, label, color]) => ({ label, data: ratio(b), color, dash: true }))], p2, "Customers with the signal divided by HSIA West (copper and fibre) plus TQ ILEC subscribers, month end."),
@@ -5621,15 +5621,15 @@ export default function ReliabilityScorecards() {
             </table>
           </div>
         </Section>
-        <Section num="02" eyebrow="HSIA · Telemetry V3" title="Ticket volumes" icon="tickets" T={T} collapsible defaultOpen>
+        <Section num="02" eyebrow="HSIA · Telemetry Degraded fibre" title="Ticket volumes" icon="tickets" T={T} collapsible defaultOpen>
           {chart("Tickets created on lines in each band", S("t", "tickets"), f0)}
           {table("Tickets · per month", "tickets", f0)}
         </Section>
-        <Section num="03" eyebrow="HSIA · Telemetry V3" title="Repair volumes" icon="repairs" T={T} collapsible defaultOpen>
+        <Section num="03" eyebrow="HSIA · Telemetry Degraded fibre" title="Repair volumes" icon="repairs" T={T} collapsible defaultOpen>
           {chart("Repair dispatches initiated on lines in each band", S("r", "dispatch"), f0, "Repair volume is the snapshot's Dispatch Initiated count.")}
           {table("Repair dispatches · per month", "dispatch", f0)}
         </Section>
-        <Section num="04" eyebrow="HSIA · Telemetry V3" title="Deact volumes" icon="issues" T={T} collapsible defaultOpen>
+        <Section num="04" eyebrow="HSIA · Telemetry Degraded fibre" title="Deact volumes" icon="issues" T={T} collapsible defaultOpen>
           {chart("Net deactivations on lines in each band", S("d", "deacts"), f0)}
           {table("Deactivations · per month", "deacts", f0)}
         </Section>
@@ -12113,9 +12113,9 @@ export default function ReliabilityScorecards() {
     : page === "hsiatelemetry"
       ? "HSIA telemetry"
     : page === "hsiatelemetryv2"
-      ? "HSIA telemetry V2 · internet downtime"
+      ? "HSIA telemetry · Internet downtime · internet downtime"
     : page === "hsiatelemetryv3"
-      ? "HSIA telemetry V3 · severely degraded fibre"
+      ? "HSIA telemetry · Degraded fibre · severely degraded fibre"
     : page === "tvtelemetry"
       ? "TV telemetry"
     : page === "hsiacalls"
