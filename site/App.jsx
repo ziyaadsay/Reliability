@@ -657,116 +657,114 @@ const YEAR_REVIEW = {
 };
 
 // Overview › James Rooke Update: executive reliability update for the CPO (hand-written, Dec 2026).
-// Figures are typed from DATA, CALLS_SPLIT, SWEEPR, HSS, HSIA_TELE, TV_USAGE, SOI_CONTEXT and LOOKER issue rows
-// (not recalculated when the date range changes), and the initiatives are taken from INITIATIVES by name.
+// Figures are typed from DATA, CALLS_SPLIT, SWEEPR, HSS, SOI_CONTEXT and the LOOKER issue rows, plus three outside sources:
+// the Sweepr UX KPI results note (self-serve sessions), the Friction Free Product Systems Director PLT update (Nov 2026)
+// and the Proactive Assurance 2026 Year in Review and 2027 strategy doc. Pillar 1 priorities follow the HSIA Reliability
+// Layered Architecture (context and orchestration layers). Not recalculated when the date range changes.
 const JR_UPDATE = {
   asOf: "Nov 2026",
   headline: "Reliability improved in TV and Smart Home Security this year. HSIA is the pressure point, with calls up 17% year on year. Each of our four reliability pillars has one clear gap, and 2027 is planned around closing them.",
   takeaways: [
-    { h: "Where we are", t: "TV and SHS tickets, calls and repairs are all below last November. HSIA churn and repairs improved, but HSIA calls (+17%) and tickets (+5%) are up." },
-    { h: "What is holding us back", t: "We still find out about most problems when the customer calls. When they do call, it often takes more than one contact or ends in a truck roll." },
-    { h: "What we do in 2027", t: "There are 12 priority initiatives, three per pillar. Ten are already in flight. Two need 2027 capital and one still needs a start date." }
+    { h: "Where we are", t: "TV and SHS tickets, calls and repairs are all below last November. HSIA repairs improved, but HSIA calls (+17%) and tickets (+5%) are up." },
+    { h: "What is holding us back", t: "We find most problems only when the customer calls. Our systems are spread across many tools, defects reach customers faster than we close them, and fixes often take more than one contact." },
+    { h: "What we do in 2027", t: "Simplify the context and orchestration layers, fund the Friction Free defect program, make proactive outreach real time and app first, and give every channel the same tests." }
   ],
   pillars: [
-    { n: 1, name: "Instrument for reliability", means: "Measure the line, the equipment and the home network so we can see a problem before the customer reports it.",
+    { n: 1, name: "Instrument for reliability", means: "Measure the line, the equipment and the home network, and bring that data into one customer view, so we see a problem before the customer reports it.",
       gap: "We still learn about most problems from the customer", stat: "60%", statL: "of HSIA slow-speed tickets show no poor telemetry",
-      ev: "Our data covers the line, the equipment and Wi-Fi, but it is not real time and is not joined into one customer view. Smart Home Security devices have no reliability telemetry in our reporting yet. TV measures differ by platform (playback quality on OPUS, box reboots on Mediaroom)." },
-    { n: 2, name: "Reliability by design", means: "Build reliability into hardware, firmware and network changes before they reach customers, through the weekly Reliability by Design gate.",
-      gap: "Firmware and gateway changes still reach customers as defects", stat: "+60%", statL: "TV 'all set-top boxes stuck' tickets, Nov vs Nov 2025",
-      ev: "TV Stuck on Initializing is the top TV ticket (4,649 in November, up 6.8% on last year). The growth is homes where every box is stuck, and the notes point to the T3200M gateway and its CloudCheck agent. The gate reviewed 82 launch topics in 2026, but changes made after a product is in service can bypass it." },
+      ev: "The data exists but sits in separate systems: seven context systems and two knowledge bases, and seven orchestration tools that each decide what to do on their own. Telemetry is not real time, Smart Home Security devices have no reliability telemetry in our reporting, and TV measures differ by platform." },
+    { n: 2, name: "Reliability by design", means: "Design defects out of our products and systems, and gate every change before it reaches customers, through the Friction Free Program and the Reliability by Design forum.",
+      gap: "Product and system defects reach customers faster than we close them", stat: "20 → 41", statL: "open change requests, January to October 2026",
+      ev: "Open defect tickets rose from 292 to 359 (402 at the Q3 peak). Firmware changes add to this: TV homes where every set-top box is stuck are up 60% on last year, linked to the T3200M gateway's CloudCheck agent. Each fix pays back. Friction Free has returned $6.7M of recurring benefit on $5.1M spent." },
     { n: 3, name: "Shift to proactive", means: "Find and fix issues, or tell the customer, before they have to contact us.",
-      gap: "Customers who have a problem but don't call us are the least happy, and we rarely reach them", stat: "51%", statL: "of HSIA customers with an issue who did not contact us rate reliability fair or poor (8% with no issue)",
-      ev: "About 1 in 7 surveyed Internet customers had an issue last month and did not contact us. Proactive outreach is still narrow: campaigns target a few signatures (degraded fibre, speed compatibility, SHS sensors), and 60 to 70% of campaign recipients say they have no issue." },
+      gap: "We reach too few customers, too late, before they call", stat: "16%", statL: "of residential trouble tickets were messaged proactively first (Oct 2026)",
+      ev: "30% of trouble tickets come from customers already on a proactive list, but only about half of those were messaged. It takes 1 to 2 days on average from an event to a notification. Customers with an issue who don't call us are the least happy: 51% rate reliability fair or poor, against 8% with no issue." },
     { n: 4, name: "Resolve first time", means: "Give customers, agents and technicians the same tests and answers so the first contact fixes it, without a truck roll.",
       gap: "Problems take more than one contact and too often end in a truck roll", stat: "55%", statL: "of HSIA customers who contacted support needed more than one contact",
-      ev: "31% of those customers said the issue was still not resolved. A technician dispatch is the most common fix in HSIA notes (27% of classified October tickets). Tools are separate by channel, with no shared decision engine, so guidance differs across self-serve, agents and techs." }
+      ev: "31% of those customers said the issue was still not resolved. A technician dispatch is the most common fix in HSIA notes (27% of classified October tickets). Guidance differs across self-serve, agents and techs because each channel uses its own tools." }
   ],
   foundation: "Supported by: weekly VP Deacts call (39 in 2026), Reliability by Design forum (38), Friction Free Program ($6.7M recurring benefit)",
-  // rows: m = metric, u = unit, from / to with fromL / toL labels, d = decimals, down = lower is better, pct = show % change
   products: [
     { p: "HSIA", name: "Internet (HSIA)", base: "2.08M subscribers", groups: [
       { g: "Business outcomes", rows: [
         { m: "Calls offered", from: 71863, to: 84098, d: 0, down: true, pct: true },
         { m: "Calls offered rate", u: "per 100", from: 3.47, to: 4.04, d: 2, down: true },
-        { m: "Ticket rate", u: "per 100", from: 2.42, to: 2.53, d: 2, down: true },
         { m: "Repair / dispatch rate", u: "per 100", from: 0.78, to: 0.73, d: 2, down: true },
-        { m: "Churn rate", u: "per 100", from: 1.07, to: 0.88, d: 2, down: true },
         { m: "Top ticket: No Dataflow", u: "tickets", from: 9648, to: 11362, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Nov", from: 21.9, to: 25, d: 1, down: true, suf: "%", fromL: "Nov'25", toL: "Nov'26" },
-        { m: "Net Promoter Score", u: "consumer survey", from: -0.1, to: 4.1, d: 1, down: false, fromL: "Aug'26", toL: "Oct'26", note: "Survey started Aug 2026, no prior year" }] },
-      { g: "Key telemetry", rows: [
-        { m: "Severely degraded fibre", u: "% of HSIA repairs, Sep", from: 15.09, to: 9.96, d: 1, down: true, suf: "%", fromL: "Sep'25", toL: "Sep'26" },
-        { m: "Fibre lines with a connector fault", from: 7.1, to: 7.6, d: 1, down: true, suf: "%", fromL: "Jan'26", toL: "Dec'26" },
-        { m: "Fibre lines with low light (ONT)", from: 0.34, to: 0.38, d: 2, down: true, suf: "%", fromL: "Jan'26", toL: "Dec'26" },
-        { m: "Copper lines stable", from: 97.8, to: 97.3, d: 1, down: false, suf: "%", fromL: "Jan'26", toL: "Dec'26", note: "Fell to 92.7% in July" }] }
+        { m: "Reliability rated fair or poor", u: "B2B survey, Oct", from: 20.3, to: 20.6, d: 1, down: true, suf: "%", fromL: "Oct'25", toL: "Oct'26" }] }
     ] },
     { p: "TV", name: "TV (Optik and TELUS TV+)", base: "1.15M subscribers", groups: [
       { g: "Business outcomes", rows: [
         { m: "Calls offered", from: 66999, to: 58764, d: 0, down: true, pct: true },
         { m: "Calls offered rate", u: "per 100", from: 5.64, to: 5.09, d: 2, down: true },
-        { m: "Ticket rate", u: "per 100", from: 3.55, to: 3.15, d: 2, down: true },
         { m: "Repair / dispatch rate", u: "per 100", from: 0.15, to: 0.14, d: 2, down: true },
-        { m: "Churn rate", u: "per 100", from: 1.35, to: 1.31, d: 2, down: true },
         { m: "Top ticket: Stuck on Initializing", u: "tickets", from: 4354, to: 4649, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Nov", from: 25.1, to: 26, d: 1, down: true, suf: "%", fromL: "Nov'25", toL: "Nov'26" }] },
-      { g: "Key telemetry", note: "Latest snapshot (1 Dec 2026), no history yet", rows: [
-        { m: "OPUS buffering ratio", to: 0.153, d: 3, down: true, suf: "%", toL: "Dec'26" },
-        { m: "OPUS startup errors", u: "per 1,000 viewing hours", to: 6.7, d: 1, down: true, toL: "Dec'26" },
-        { m: "Mediaroom boxes rebooted 10+ times", u: "in 30 days", to: 12.6, d: 1, down: true, suf: "%", toL: "Dec'26" }] }
+        { m: "Reliability rated fair or poor", u: "B2B survey, Sep", from: 20.2, to: 21.5, d: 1, down: true, suf: "%", fromL: "Sep'25", toL: "Sep'26" }] }
     ] },
     { p: "SHS", name: "Smart Home Security", base: "0.93M subscribers", groups: [
       { g: "Business outcomes", rows: [
         { m: "Calls offered", from: 60210, to: 50930, d: 0, down: true, pct: true, note: "November line being confirmed" },
         { m: "Calls offered rate", u: "per 100", from: 6.59, to: 5.50, d: 2, down: true },
-        { m: "Ticket rate", u: "per 100", from: 4.74, to: 3.36, d: 2, down: true },
         { m: "Repair / dispatch rate", u: "per 100", from: 0.51, to: 0.40, d: 2, down: true },
-        { m: "Churn rate", u: "per 100", from: 1.39, to: 1.35, d: 2, down: true },
         { m: "Sensor power issues", u: "tickets", from: 801, to: 1275, d: 0, down: true, pct: true }] },
       { g: "Customer voice", rows: [
-        { m: "Reliability rated fair or poor", u: "B2B survey, Nov", from: 29, to: 29, d: 0, down: true, suf: "%", fromL: "Nov'25", toL: "Nov'26" }] },
-      { g: "Key telemetry", note: "No device reliability telemetry in our reporting yet. This is part of the Pillar 1 gap.", rows: [] }
+        { m: "Reliability rated fair or poor", u: "B2B survey, Oct", from: 32, to: 31, d: 0, down: true, suf: "%", fromL: "Oct'25", toL: "Oct'26" }] }
     ] }
   ],
+  selfServeTitle: "Self Serve Smart Workflows",
   selfServe: [
-    { m: "Self-serve resolution rate (web and app)", from: 56.8, to: 65.2, d: 1, down: false, suf: "%" },
-    { m: "Deactivations saved by self-serve, 2026 to Nov", to: 5396, d: 0, down: false, toL: "2026" }
+    { m: "Self-serve interactions (sessions)", u: "Jan to Oct", to: 782000, d: 0, down: false, toL: "Jan–Oct'26", note: "2026 forecast 929K. No prior-year figure in the source." },
+    { m: "Resolved sessions", u: "Jan to Nov", from: 509787, to: 523047, d: 0, down: false, pct: true, fromL: "Jan–Nov'25", toL: "Jan–Nov'26" },
+    { m: "Resolution rate (web and app)", from: 56.8, to: 65.2, d: 1, down: false, suf: "%" },
+    { m: "Deactivations saved", u: "Jan to Nov", to: 5396, d: 0, down: false, toL: "2026" }
   ],
-  metricNote: "Year on year compares November 2026 with November 2025 unless a row says otherwise. Rates are per 100 subscribers. Green is better for customers and red is worse. HSIA telemetry is compared within 2026 because the source changed basis in May and October 2026, so earlier readings are not like for like. SHS November calls and tickets are still being confirmed with the source teams.",
+  metricNote: "Year on year compares November 2026 with November 2025 unless a row says otherwise. Rates are per 100 subscribers. Green is better for customers and red is worse. SHS November calls are still being confirmed with the source team. Self-serve sessions come from the Sweepr UX KPI results note (October edition). Its November edition repeats October's session figures, so those are left out.",
   priorities: [
-    { n: 1, items: [
-      { name: "Fibre Check: severely degraded lines, then bit errors and critical alarms", p: "HSIA", status: "In flight", when: "Oct 2026, phase 2 on 2027 capital", owner: "Z. Sayhebolay",
-        what: "Adds 24-hour OLT 'severely degraded' status to Fibre Check, then physical bit errors and critical optical alarms.", why: "Turns line telemetry into a diagnosis agents and techs can act on. Chronic drops drive No Dataflow, the top HSIA ticket and up 18% on last year." },
-      { name: "GPONe geographic analysis and infrastructure optimization", p: "HSIA", status: "In flight", when: "Pilot since Jun 2026", owner: "D. Wright, Soheila, Errol",
-        what: "Clusters OLT and fibre hub degradation hotspots to guide preventive outside-plant repairs.", why: "Moves us from fixing one line at a time to fixing the area before customers in it call." },
-      { name: "AI-assisted channel issue deep dive", p: "TV", status: "In flight", when: "Since Sep 2026", owner: "A. Kozyniak",
-        what: "Uses Claude to connect platform telemetry, account provisioning and call data for TELUS TV+ channel tickets.", why: "Joins TV data that is held in separate systems. Channel Not Working tickets are up 61% year on year." }],
-      open: "Smart Home Security device telemetry has no initiative yet. An on-site device health check for pro installs is being explored. We propose making SHS telemetry a 2027 ask." },
-    { n: 2, items: [
-      { name: "T3200M CloudCheck agent rollback and December firmware", p: "TV", status: "In flight", when: "Dec 2026", owner: "P. Panizzon",
-        what: "Rolls T3200M gateways back to the earlier CloudCheck agent, alongside the December firmware changes.", why: "Targets Stuck on Initializing, the top TV ticket. In January we will confirm whether tickets fall." },
-      { name: "DIY revamp: live ONT check", p: "HSIA", status: "In flight", when: "Nov 2026, scaling Jan 2027", owner: "D. Wearmouth",
-        what: "Removes the Quick Connect flag automatically when the ONT has shown no light for 7 days.", why: "Highest-impact HSIA item. Stops self-installs from failing silently, which shows up as No Dataflow and ONT Not Ranged tickets." },
-      { name: "New Smart Home hardware: V516 and IQ5", p: "SHS", status: "In flight", when: "Nov to Dec 2026", owner: "Leroy",
-        what: "IQ5 panel, plus V516 hardware with Bluetooth and a reconnect method when Wi-Fi drops.", why: "Designs out the panel and sensor connectivity faults behind the top SHS tickets." }],
-      open: "HSIA legacy hardware upgrades and Wi-Fi problem-device mitigation are not resourced." },
-    { n: 3, items: [
-      { name: "GPONe fibre degradation proactive campaign", p: "HSIA", status: "In flight", when: "Since Aug 2026", owner: "J. Silva",
-        what: "Revamped outreach to customers whose lines show severe degradation signatures.", why: "Reaches customers with a failing line before they call. Severely degraded fibre fell from 15% to 10% of HSIA repairs year on year." },
-      { name: "Gigabit speed and equipment compatibility campaign", p: "HSIA", status: "In flight", when: "Nov 2026", owner: "A. Broten, B. Weir, J. Silva",
-        what: "Works through the backlog of customers whose plan and equipment cannot deliver 1.5, 3 or 5 gig.", why: "Fixes a known cause of slow-speed complaints before the customer contacts us." },
-      { name: "Smart Home sensor replacement: free shipment", p: "SHS", status: "In flight", when: "Since Sep 2026", owner: "Zaki",
-        what: "Ships replacement devices free to engaged customers most likely to churn.", why: "Targets sensor faults, the largest SHS ticket group. Sensor power tickets are up 59% year on year." }],
-      open: "" },
+    { n: 1, intro: "Simplify and harmonize the context and orchestration layers of the reliability architecture, so every channel works from the same customer data and the same decision.",
+      flow: [
+        { layer: "Orchestration", sub: "decides what to do", from: ["Solvatio HRAIZN", "Jarvis", "Maestro (CloudCheck)", "Cerebro", "Fabric (Sweepr)", "FieldFrame", "Dispatch Guardrails"], fromL: "7 separate tools, each with its own logic",
+          to: "Jarvis as the one troubleshooting AI for customers, agents and techs", toNote: "Maestro, Cerebro and Fabric folded in. Dispatch guardrails and auto truck roll run on it." },
+        { layer: "Context", sub: "knows the customer", from: ["Middleware", "Netcracker", "FIFA", "Wiser (WSIR)", "Remedy tickets", "OneSource", "telus.com/support"], fromL: "7 systems and 2 knowledge bases",
+          to: "One customer, device and diagnostic record, and one knowledge base", toNote: "Reached by channels only through orchestration. No new data lake. Identity stitched across IDs." }
+      ],
+      items: [
+        { name: "One orchestration engine: Jarvis", p: "All", status: "In flight", when: "Agreed Sep 2026", owner: "to be confirmed",
+          what: "Make Jarvis the single troubleshooting AI behind self-serve, agents and technicians, and fold in Maestro, Cerebro and Fabric.", why: "Ends conflicting guidance between channels. Today seven tools decide what to do, each on its own." },
+        { name: "One context layer for customer, device and diagnostics", p: "All", status: "Ideation", when: "Decision in 2027", owner: "T. Mooi (position)",
+          what: "Build one record that joins telemetry, tickets, provisioning and history. Options being evaluated: the SignalStream Observation Store, or the future-state Solvatio HRAIZN.", why: "Turns the data we already have into a view every channel can use, so problems are seen before the customer calls." },
+        { name: "One knowledge base and identity stitching", p: "All", status: "Ideation", when: "2027", owner: "T. Mooi",
+          what: "Choose where the one knowledge base lives so telus.com, the IVR, Sweepr and agents all show it. Stitch each customer across SOD and Enterprise IDs.", why: "The same answer in every channel, kept up to date in one place instead of by hand on telus.com." }],
+      open: "Can the future-state Solvatio HRAIZN be the orchestration or context layer, so we build less that is new? The team still needs to take a position." },
+    { n: 2, intro: "The Friction Free Program removes the product and system defects behind tickets and calls. In 2027 it needs funding, a smaller backlog and tighter controls on benefits.",
+      strip: [["$6.7M", "recurring benefit in 2026, on $5.1M spent"], ["41", "open change requests (20 in January)"], ["359", "open defect tickets (292 in January)"], ["$4.42M to $8M", "2027 capital options"]],
+      items: [
+        { name: "Fund the 2027 Friction Free defect program", p: "All", status: "2027 capital ask", when: "2027 capital", owner: "Friction Free Program",
+          what: "The Priority 1 submission is $4.42M, with options up to $8M. It covers HSIA, wHSIA, Home Phone, SHS and TV fixes ($1.60M), FIFA and NC defects, fallout and profiling ($1.92M), back-office optimization ($0.60M) and GREEN ($0.30M).", why: "Each fix is designed in once. In 2026 the program returned $6.7M recurring benefit from churn saved, calls avoided and billing." },
+        { name: "Clear the change request and defect backlog", p: "All", status: "In flight", when: "Nov 2026 to 2027", owner: "Friction Free Program",
+          what: "Deliver the remaining CRs: DIY Revamp HDDP data pull (ITSS-8049), 1G for Boost Lite in NGM units (ITSS-8277), shorter Custom Home install wait (ITSS-8256) and the right TV tier combo (OF-4761). Then work down 41 open CRs and 359 open tickets.", why: "Stops known defects from creating tickets and calls. The backlog grew through Q3." },
+        { name: "Gate every fix and track the benefit", p: "All", status: "Planned", when: "2027", owner: "Friction Free Program",
+          what: "Every project goes through four steps: Gate 0 (initial ask), Gate 2 (hardened cost and benefit), delivery and report back. Each gets its own P code, with 2 to 3 dedicated people recommended.", why: "Without teams reporting back, benefits are not tracked and do not materialize. The Reliability by Design forum gates firmware and hardware the same way." }],
+      open: "Firmware and gateway changes made after launch can still bypass the gate, as TV Stuck on Initializing showed." },
+    { n: 3, intro: "The Proactive Assurance 2027 strategy has three parts: increase proactive reach, scale proactive outcomes and drive data-informed improvements.",
+      strip: [["1.93M", "proactive messages in 2026 (+64%)"], ["229K", "successful interventions (+91%)"], ["45", "active campaigns (14 in Jan 2025)"], ["30%", "of trouble tickets from customers on a proactive list"]],
+      items: [
+        { name: "Reach customers in real time, in the app first", p: "All", status: "In flight", when: "Real time by end of Q1, app summer 2027", owner: "Proactive Assurance",
+          what: "Move every eligible campaign to near-real-time (Jan to Apr). Make app messaging the first channel: MyTELUS push, then the SH+ app, then SMS and email. Integrate SupportHub (Feb to Jun).", why: "Cuts event-to-notification time from 1 to 2 days to minutes, and reaches customers with no mobile number on file. MyTELUS push is pending funding." },
+        { name: "Fix it with zero customer effort", p: "All", status: "Planned", when: "Jan to Nov 2027", owner: "Proactive Assurance",
+          what: "Decide which issues move to self-care steering (Jan to May). Fix issues with no customer involvement, such as overnight gateway reboots and cable repair without a home visit (Mar to Jul). Connect Voice AI to the Sweepr LLM (Q2 to Q3). Extend French to all channels.", why: "Turns a detected issue into a resolved one before the customer calls. Voice AI already reached 4,488 customers in November, and 32% accepted the fix." },
+        { name: "Close the coverage gaps with data", p: "All", status: "Planned", when: "Jan to Oct 2027", owner: "Proactive Assurance",
+          what: "Gap analysis of call drivers that have data but no campaign (Jan to Mar). Review 21 retired and paused campaigns against ticket root causes. Audit 'no issue' responses, and set success criteria for every campaign.", why: "Raises the 16% of tickets messaged first, and targets customers who actually feel the issue." }],
+      open: "A customer feedback workflow (Q2) and the MyTELUS push channel still need capital confirmed." },
     { n: 4, items: [
-      { name: "Auto test tools on every technician job", p: "HSIA", status: "Ideation", when: "2027 capital", owner: "M. Webber",
-        what: "Runs an automated test on every job to prove quality before the technician leaves.", why: "Highest-impact frontline item. Cuts repeat truck rolls and gives every channel the same test result." },
-      { name: "RouteThis RAVA Wi-Fi diagnostics on TELUS.com", p: "HSIA", status: "In flight", when: "Q4 2026", owner: "A. Broten",
-        what: "Puts AI Wi-Fi diagnostics, including a room-by-room heat map, in the TELUS.com support pages.", why: "Lets customers fix Wi-Fi themselves on the first contact. Wi-Fi is the second most common HSIA cause." },
-      { name: "Video quality metrics in InSight and the agent co-pilot", p: "TV", status: "Ideation", when: "To be scheduled", owner: "Z. Sayhebolay",
-        what: "Feeds Conviva video quality data into InSight and the agent co-pilot.", why: "Gives agents the same playback evidence engineering sees, so video tickets are resolved on the call." }],
-      open: "No shared decision engine connects self-serve, agent and technician tools yet. Agreeing one is a 2027 decision." }
+        { name: "Auto test tools on every technician job", p: "HSIA", status: "Ideation", when: "2027 capital", owner: "M. Webber",
+          what: "Runs an automated test on every job to prove quality before the technician leaves.", why: "Highest-impact frontline item. Cuts repeat truck rolls and gives every channel the same test result." },
+        { name: "RouteThis RAVA Wi-Fi diagnostics on TELUS.com", p: "HSIA", status: "In flight", when: "Q4 2026", owner: "A. Broten",
+          what: "Puts AI Wi-Fi diagnostics, including a room-by-room heat map, in the TELUS.com support pages.", why: "Lets customers fix Wi-Fi themselves on the first contact. Wi-Fi is the second most common HSIA cause." },
+        { name: "Video quality metrics in InSight and the agent co-pilot", p: "TV", status: "Ideation", when: "To be scheduled", owner: "Z. Sayhebolay",
+          what: "Feeds Conviva video quality data into InSight and the agent co-pilot.", why: "Gives agents the same playback evidence engineering sees, so video tickets are resolved on the call." }],
+      open: "A shared decision engine across channels is a Pillar 1 priority (Jarvis)." }
   ]
 };
 
@@ -11703,10 +11701,10 @@ export default function ReliabilityScorecards() {
       return <span style={{ color: flat ? T.textMuted : good ? T.good : T.bad, fontWeight: 700, whiteSpace: "nowrap" }}>{flat ? "" : diff > 0 ? "▲ " : "▼ "}{txt}</span>;
     };
     const statusChip = (s) => {
-      const c = s === "Launched" ? [T.chipLaunched, T.chipLaunchedText] : s === "In flight" ? [T.chipFlight, T.chipFlightText] : [T.chipIdea, T.chipIdeaText];
+      const c = s === "2027 capital ask" || s === "Planned" ? [T.chipIdea, T.heading] : s === "Launched" ? [T.chipLaunched, T.chipLaunchedText] : s === "In flight" ? [T.chipFlight, T.chipFlightText] : [T.chipIdea, T.chipIdeaText];
       return <span style={{ background: c[0], color: c[1], fontSize: 11, fontWeight: 700, borderRadius: 10, padding: "2px 8px", whiteSpace: "nowrap" }}>{s}</span>;
     };
-    const prodChip = (p) => <span style={{ background: colors[p], color: "#fff", fontSize: 11, fontWeight: 700, borderRadius: 10, padding: "2px 8px" }}>{p}</span>;
+    const prodChip = (p) => <span style={{ background: colors[p] || colors.All, color: "#fff", fontSize: 11, fontWeight: 700, borderRadius: 10, padding: "2px 8px" }}>{p}</span>;
     const th = { textAlign: "right", fontSize: 11, fontWeight: 700, color: T.textMuted, padding: "4px 6px", whiteSpace: "nowrap" };
     const td = { textAlign: "right", fontSize: 13, padding: "6px", borderTop: `1px solid ${T.border}`, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
     const metricRow = (r) => (
@@ -11777,7 +11775,7 @@ export default function ReliabilityScorecards() {
 
         {sec("Reliability metrics by product: year on year", "issues", <div>
           <div style={{ fontSize: 13.5, color: T.textSecondary, lineHeight: 1.6, marginBottom: 14, maxWidth: 900 }}>
-            Business outcomes show what customers feel: how often they call, raise a ticket, need a technician or leave. Customer voice comes from surveys. Telemetry shows what the network and equipment report. All three are needed to see reliability clearly.
+            Business outcomes show what customers feel: how often they call, need a technician, and what they call about most. Customer voice comes from surveys. Self Serve Smart Workflows show how many customers fix the issue themselves.
           </div>
           <div style={grid(320)}>
             {J.products.map((P) => (
@@ -11798,7 +11796,7 @@ export default function ReliabilityScorecards() {
             ))}
           </div>
           <div style={{ marginTop: 14, border: `1px solid ${T.border}`, borderRadius: 12, padding: "10px 14px", background: T.surface }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".05em", color: T.heading }}>SELF-SERVE (ALL PRODUCTS)</div>
+            <div style={{ fontSize: 13, fontWeight: 800, color: T.heading }}>{J.selfServeTitle} <span style={{ fontWeight: 400, color: T.textMuted, fontSize: 12 }}>· all products</span></div>
             {metricTable(J.selfServe)}
           </div>
           <div style={{ fontSize: 12, color: T.textFaint, marginTop: 10, lineHeight: 1.55 }}>{J.metricNote}</div>
@@ -11806,7 +11804,7 @@ export default function ReliabilityScorecards() {
 
         {sec("2027 priorities: the top three initiatives for each pillar", "program", <div>
           <div style={{ fontSize: 13.5, color: T.textSecondary, lineHeight: 1.6, marginBottom: 6, maxWidth: 900 }}>
-            We picked these 12 from the 80 initiatives on the dashboard because each one addresses its pillar's top gap directly. Ten are already in flight. Auto test tools and phase 2 of Fibre Check need 2027 capital, and the video quality metrics work has no start date yet. Under some pillars, "Still open" lists the gaps no initiative covers yet.
+            Three priorities per pillar, each aimed at that pillar's top gap. Pillar 1 follows the reliability layered architecture, Pillar 2 the Friction Free Program, Pillar 3 the Proactive Assurance 2027 strategy and Pillar 4 the frontline initiatives on this dashboard. "Still open" names what is not yet funded or decided.
           </div>
           {J.priorities.map((g, i) => {
             const pl = pname(g.n);
@@ -11817,11 +11815,33 @@ export default function ReliabilityScorecards() {
                   <span style={{ fontSize: 15.5, fontWeight: 800, color: T.heading }}>{pl.name}</span>
                   <span style={{ fontSize: 12.5, color: T.textMuted }}>Gap: {pl.gap.toLowerCase()}</span>
                 </div>
+                {g.intro && <div style={{ fontSize: 13, color: T.textSecondary, lineHeight: 1.55, marginTop: 6, maxWidth: 900 }}>{g.intro}</div>}
+                {g.strip && <div style={{ ...grid(170), marginTop: 10 }}>{g.strip.map(([v, l]) => (
+                  <div key={l} style={{ background: T.band, borderRadius: 10, padding: "10px 12px" }}>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: i === 0 ? T.heading : PCOL[i], lineHeight: 1.1 }}>{v}</div>
+                    <div style={{ fontSize: 12, color: T.textMuted, marginTop: 3, lineHeight: 1.4 }}>{l}</div>
+                  </div>))}</div>}
+                {g.flow && <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>{g.flow.map((f) => (
+                  <div key={f.layer} style={{ display: "grid", gridTemplateColumns: "minmax(110px, 140px) minmax(0, 1.4fr) 34px minmax(0, 1fr)", gap: 10, alignItems: "stretch" }}>
+                    <div style={{ background: "#3F4348", color: "#fff", borderRadius: 8, padding: "8px 10px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 800 }}>{f.layer}</div><div style={{ fontSize: 11, color: "#D5D8DC" }}>{f.sub}</div>
+                    </div>
+                    <div style={{ border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "8px 10px" }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: T.bad, letterSpacing: ".04em" }}>TODAY · {f.fromL.toUpperCase()}</div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6 }}>{f.from.map((x) => <span key={x} style={{ fontSize: 11.5, border: `1px solid ${T.borderStrong}`, borderRadius: 9, padding: "1px 7px", color: T.textSecondary }}>{x}</span>)}</div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: PCOL[i], fontWeight: 800 }}>→</div>
+                    <div style={{ background: T.band, border: `2px solid ${PCOL[i]}`, borderRadius: 8, padding: "8px 10px" }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: T.good, letterSpacing: ".04em" }}>2027 TARGET</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 800, color: T.text, marginTop: 3, lineHeight: 1.35 }}>{f.to}</div>
+                      <div style={{ fontSize: 12, color: T.textMuted, marginTop: 3, lineHeight: 1.45 }}>{f.toNote}</div>
+                    </div>
+                  </div>))}</div>}
                 <div style={{ ...grid(250), marginTop: 10 }}>
                   {g.items.map((it, k) => (
                     <div key={it.name} style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px 14px", background: T.surface, display: "flex", flexDirection: "column", gap: 7 }}>
                       <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                        <span style={{ fontSize: 12, fontWeight: 800, color: T.textFaint }}>{g.n}.{k + 1}</span>{prodChip(it.p)}{statusChip(it.status)}
+                        <span style={{ fontSize: 12, fontWeight: 800, color: T.textFaint }}>{g.n}.{k + 1}</span>{prodChip(it.p === "All" ? "All products" : it.p)}{statusChip(it.status)}
                       </div>
                       <div style={{ fontSize: 14, fontWeight: 800, color: T.text, lineHeight: 1.35 }}>{it.name}</div>
                       <div style={{ fontSize: 12.5, color: T.textSecondary, lineHeight: 1.5 }}>{it.what}</div>
