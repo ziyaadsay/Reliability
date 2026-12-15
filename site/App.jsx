@@ -670,18 +670,18 @@ const JR_UPDATE = {
     { h: "What we do in 2027", t: "Simplify the context and orchestration layers, fund the Friction Free defect program, make proactive outreach real time and app first, and give every channel the same tests." }
   ],
   pillars: [
-    { n: 1, name: "Instrument for reliability", means: "Measure the line, the equipment and the home network, and bring that data into one customer view, so we see a problem before the customer reports it.",
-      gap: "We still learn about most problems from the customer", stat: "60%", statL: "of HSIA slow-speed tickets show no poor telemetry",
-      ev: "The data exists but sits in separate systems: seven context systems and two knowledge bases, and seven orchestration tools that each decide what to do on their own. Telemetry is not real time, Smart Home Security devices have no reliability telemetry in our reporting, and TV measures differ by platform." },
-    { n: 2, name: "Reliability by design", means: "Design defects out of our products and systems, and gate every change before it reaches customers, through the Friction Free Program and the Reliability by Design forum.",
-      gap: "Product and system defects reach customers faster than we close them", stat: "20 → 41", statL: "open change requests, January to October 2026",
-      ev: "Open defect tickets rose from 292 to 359 (402 at the Q3 peak). Firmware changes add to this: TV homes where every set-top box is stuck are up 60% on last year, linked to the T3200M gateway's CloudCheck agent. Each fix pays back. Friction Free has returned $6.7M of recurring benefit on $5.1M spent." },
-    { n: 3, name: "Shift to proactive", means: "Find and fix issues, or tell the customer, before they have to contact us.",
-      gap: "We reach too few customers, too late, before they call", stat: "16%", statL: "of residential trouble tickets were messaged proactively first (Oct 2026)",
-      ev: "30% of trouble tickets come from customers already on a proactive list, but only about half of those were messaged. It takes 1 to 2 days on average from an event to a notification. Customers with an issue who don't call us are the least happy: 51% rate reliability fair or poor, against 8% with no issue." },
-    { n: 4, name: "Resolve first time", means: "Give customers, agents and technicians the same tests and answers so the first contact fixes it, without a truck roll.",
-      gap: "Problems take more than one contact and too often end in a truck roll", stat: "55%", statL: "of HSIA customers who contacted support needed more than one contact",
-      ev: "31% of those customers said the issue was still not resolved. A technician dispatch is the most common fix in HSIA notes (27% of classified October tickets). Guidance differs across self-serve, agents and techs because each channel uses its own tools." }
+    { n: 1, name: "Instrument for reliability", means: "Measure what customers actually experience, so we can act before they notice.",
+      gap: "Telemetry doesn't yet reflect what customers experience, so it can't trigger outreach", stat: "60%", statL: "of HSIA slow-speed tickets show no poor telemetry",
+      ev: "Line, device and Wi-Fi data sits in separate systems and isn't real time." },
+    { n: 2, name: "Reliability by design", means: "Design defects out of our products and systems before they reach customers.",
+      gap: "System defects still reach customers. Friction Free fixes them at the source", stat: "41", statL: "open change requests (20 in January) and 359 open defect tickets",
+      ev: "Each fix pays back: $6.7M recurring benefit on $5.1M spent in 2026." },
+    { n: 3, name: "Shift to proactive", means: "Tell customers about issues before they have to contact us.",
+      gap: "Customers aren't told about issues in real time in the SH+ app", stat: "1 to 2 days", statL: "from issue detected to customer notified",
+      ev: "Alerts go by SMS and email today. Real-time alerts in the SH+ app are planned for 2027." },
+    { n: 4, name: "Resolve first time", means: "Fix it on the first contact, in the app or on t.com, with an agent only when needed.",
+      gap: "Self-serve isn't agentic yet, and handoffs to agents aren't seamless", stat: "55%", statL: "of HSIA customers who contacted support needed more than one contact",
+      ev: "Self-serve runs fixed step-by-step flows. Agentic AI in the app and on t.com would pass full context to the agent on transfer." }
   ],
   foundation: "Supported by: weekly VP Deacts call (39 in 2026), Reliability by Design forum (38), Friction Free Program ($6.7M recurring benefit)",
   products: [
@@ -11750,23 +11750,21 @@ export default function ReliabilityScorecards() {
           </div>
           <div style={{ ...grid(220), marginTop: 10 }}>
             {J.pillars.map((pl, i) => (
-              <div key={pl.n} style={{ border: `1px solid ${T.border}`, borderTop: `6px solid ${PCOL[i]}`, borderRadius: 10, background: T.surface, display: "flex", flexDirection: "column" }}>
+              <div key={pl.n} style={{ border: `1px solid ${T.border}`, borderTop: `6px solid ${PCOL[i]}`, borderRadius: 10, background: T.surface, display: "grid", gridRow: "span 5", gridTemplateRows: "subgrid", rowGap: 0 }}>
                 <div style={{ background: PCOL[i], color: "#fff", padding: "10px 14px" }}>
                   <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".05em", opacity: .85 }}>PILLAR {pl.n}</div>
                   <div style={{ fontSize: 15.5, fontWeight: 800, lineHeight: 1.25 }}>{pl.name}</div>
                 </div>
-                <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
-                  <div style={{ fontSize: 12.5, color: T.textMuted, lineHeight: 1.5 }}><b style={{ color: T.textSecondary }}>What it means:</b> {pl.means}</div>
-                  <div style={{ borderTop: `1px dashed ${T.borderStrong}`, paddingTop: 10 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".05em", color: T.bad }}>TOP GAP</div>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: T.text, lineHeight: 1.35, marginTop: 3 }}>{pl.gap}</div>
-                  </div>
-                  <div style={{ background: T.band, borderRadius: 10, padding: "10px 12px" }}>
-                    <div style={{ fontSize: 28, fontWeight: 800, color: PCOL[i] === "#4B286D" ? T.heading : PCOL[i], lineHeight: 1 }}>{pl.stat}</div>
-                    <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 4, lineHeight: 1.4 }}>{pl.statL}</div>
-                  </div>
-                  <div style={{ fontSize: 12.5, color: T.textSecondary, lineHeight: 1.55 }}>{pl.ev}</div>
+                <div style={{ fontSize: 12.5, color: T.textMuted, lineHeight: 1.5, padding: "12px 14px 10px" }}><b style={{ color: T.textSecondary }}>What it means:</b> {pl.means}</div>
+                <div style={{ margin: "0 14px", borderTop: `1px dashed ${T.borderStrong}`, padding: "10px 0" }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".05em", color: T.bad }}>TOP GAP</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: T.text, lineHeight: 1.35, marginTop: 3 }}>{pl.gap}</div>
                 </div>
+                <div style={{ margin: "0 14px", background: T.band, borderRadius: 10, padding: "10px 12px" }}>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: PCOL[i] === "#4B286D" ? T.heading : PCOL[i], lineHeight: 1 }}>{pl.stat}</div>
+                  <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 4, lineHeight: 1.4 }}>{pl.statL}</div>
+                </div>
+                <div style={{ fontSize: 12.5, color: T.textSecondary, lineHeight: 1.55, padding: "10px 14px 14px" }}>{pl.ev}</div>
               </div>
             ))}
           </div>
@@ -11813,7 +11811,7 @@ export default function ReliabilityScorecards() {
                 <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
                   <span style={{ fontSize: 11, fontWeight: 800, color: "#fff", background: PCOL[i], borderRadius: 8, padding: "2px 8px" }}>PILLAR {g.n}</span>
                   <span style={{ fontSize: 15.5, fontWeight: 800, color: T.heading }}>{pl.name}</span>
-                  <span style={{ fontSize: 12.5, color: T.textMuted }}>Gap: {pl.gap.toLowerCase()}</span>
+                  <span style={{ fontSize: 12.5, color: T.textMuted }}>Gap: {pl.gap}</span>
                 </div>
                 {g.intro && <div style={{ fontSize: 13, color: T.textSecondary, lineHeight: 1.55, marginTop: 6, maxWidth: 900 }}>{g.intro}</div>}
                 {g.strip && <div style={{ ...grid(170), marginTop: 10 }}>{g.strip.map(([v, l]) => (
