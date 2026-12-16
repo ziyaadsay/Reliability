@@ -663,7 +663,6 @@ const YEAR_REVIEW = {
 // Layered Architecture (context and orchestration layers). Not recalculated when the date range changes.
 const JR_UPDATE = {
   asOf: "Nov 2026",
-  headline: "TV and Smart Home Security got more reliable in 2026, but HSIA is under pressure, with calls up 12%. Each of our four reliability pillars has one clear gap, and our 2027 priorities are built to close it.",
   exec: [
     { n: 1, gap: "Telemetry doesn't show what customers actually experience.", plan: "Consolidate HSIA CPE telemetry into one harmonized view that can trigger outreach." },
     { n: 2, gap: "System defects still reach customers.", plan: "Fund the Friction Free Program to clear the defect backlog and prove every fix pays back." },
@@ -11739,8 +11738,7 @@ export default function ReliabilityScorecards() {
       <div>
         <div style={{ background: `linear-gradient(135deg, ${T.purple}, #6E3FA3)`, color: "#fff", borderRadius: 16, padding: "24px 28px" }}>
           <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".06em", color: "#E4DAF0" }}>EXECUTIVE RELIABILITY UPDATE · DATA TO {J.asOf.toUpperCase()}</div>
-          <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.35, marginTop: 8, maxWidth: 900 }}>{J.headline}</div>
-          <div style={{ ...grid(230), marginTop: 18, rowGap: 14 }}>
+          <div style={{ ...grid(230), marginTop: 14, rowGap: 14 }}>
             {J.exec.map((k, i) => (
               <div key={k.n} style={{ background: "#fff", color: T.text, borderRadius: 12, overflow: "hidden", display: "grid", gridRow: "span 3", gridTemplateRows: "subgrid", rowGap: 0 }}>
                 <div style={{ background: PCOL[i], color: "#fff", padding: "8px 12px", display: "flex", alignItems: "center", gap: 8 }}>
