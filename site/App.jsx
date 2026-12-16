@@ -663,12 +663,14 @@ const YEAR_REVIEW = {
 // Layered Architecture (context and orchestration layers). Not recalculated when the date range changes.
 const JR_UPDATE = {
   asOf: "Nov 2026",
-  headline: "Reliability improved in TV and Smart Home Security this year. HSIA is the pressure point, with calls up 12% on 2025 so far. Each of our four reliability pillars has one clear gap, and 2027 is planned around closing them.",
-  takeaways: [
-    { h: "Where we are", t: "From January to November, TV and SHS tickets, calls and repairs are all below 2025. HSIA calls (+12%), tickets (+11%) and repairs (+14%) are up." },
-    { h: "What is holding us back", t: "We find most problems only when the customer calls. Our systems are spread across many tools, defects reach customers faster than we close them, and fixes often take more than one contact." },
-    { h: "What we do in 2027", t: "Simplify the context and orchestration layers, fund the Friction Free defect program, make proactive outreach real time and app first, and give every channel the same tests." }
+  headline: "TV and Smart Home Security got more reliable in 2026, but HSIA is under pressure, with calls up 12%. Each of our four reliability pillars has one clear gap, and our 2027 priorities are built to close it.",
+  exec: [
+    { n: 1, gap: "Telemetry doesn't show what customers actually experience.", plan: "Consolidate HSIA CPE telemetry into one harmonized view that can trigger outreach." },
+    { n: 2, gap: "System defects still reach customers.", plan: "Fund the Friction Free Program to clear the defect backlog and prove every fix pays back." },
+    { n: 3, gap: "Customers hear about issues a day or two late.", plan: "Real-time alerts in the SH+ app, and fixes that need no customer effort." },
+    { n: 4, gap: "Self-serve isn't agentic, and handoffs lose context.", plan: "One agentic AI on one customer record, with a seamless handoff to an agent." }
   ],
+  hsiaRed: { title: "Internet (HSIA): what is behind the red metrics", text: "" },
   pillars: [
     { n: 1, name: "Instrument for reliability", means: "Measure what customers actually experience, so we can act before they notice.",
       gap: "Telemetry doesn't yet reflect what customers experience, so it can't trigger outreach", stat: "60%", statL: "of HSIA slow-speed tickets show no poor telemetry",
@@ -11697,7 +11699,8 @@ export default function ReliabilityScorecards() {
   // Overview › James Rooke Update: executive reliability update for the CPO (JR_UPDATE).
   function JamesRookePage() {
     const J = JR_UPDATE;
-    const PCOL = ["#4B286D", "#6E3FA3", "#1F6F8B", "#2B7A3D"];
+    const PCOL = ["#4B286D", "#B03A6B", "#1F6F8B", "#2B7A3D"];
+    const PTINT = ["rgba(75,40,109,.06)", "rgba(176,58,107,.06)", "rgba(31,111,139,.06)", "rgba(43,122,61,.06)"];
     const sec = (() => { let n = 0; return (title, icon, children) => { n += 1; return <Section key={title} num={String(n).padStart(2, "0")} eyebrow="Overview · James Rooke Update" title={title} icon={icon} T={T} collapsible defaultOpen>{children}</Section>; }; })();
     const pname = (n) => J.pillars.find((x) => x.n === n);
     const grid = (min) => ({ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 14 });
@@ -11737,11 +11740,17 @@ export default function ReliabilityScorecards() {
         <div style={{ background: `linear-gradient(135deg, ${T.purple}, #6E3FA3)`, color: "#fff", borderRadius: 16, padding: "24px 28px" }}>
           <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".06em", color: "#E4DAF0" }}>EXECUTIVE RELIABILITY UPDATE · DATA TO {J.asOf.toUpperCase()}</div>
           <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.35, marginTop: 8, maxWidth: 900 }}>{J.headline}</div>
-          <div style={{ ...grid(240), marginTop: 18 }}>
-            {J.takeaways.map((k) => (
-              <div key={k.h} style={{ background: "rgba(255,255,255,.12)", borderRadius: 12, padding: "12px 14px" }}>
-                <div style={{ fontSize: 13, fontWeight: 800 }}>{k.h}</div>
-                <div style={{ fontSize: 13, lineHeight: 1.5, color: "#F1EAF8", marginTop: 4 }}>{k.t}</div>
+          <div style={{ ...grid(230), marginTop: 18, rowGap: 14 }}>
+            {J.exec.map((k, i) => (
+              <div key={k.n} style={{ background: "#fff", color: T.text, borderRadius: 12, overflow: "hidden", display: "grid", gridRow: "span 3", gridTemplateRows: "subgrid", rowGap: 0 }}>
+                <div style={{ background: PCOL[i], color: "#fff", padding: "8px 12px", display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontSize: 20, fontWeight: 800, lineHeight: 1 }}>{k.n}</span>
+                  <span style={{ fontSize: 13.5, fontWeight: 800, lineHeight: 1.2 }}>{pname(k.n).name}</span>
+                </div>
+                  <div style={{ padding: "10px 12px 8px" }}><div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".06em", color: "#B4252F" }}>THE GAP</div>
+                    <div style={{ fontSize: 13, lineHeight: 1.45, color: "#2A2C2E", marginTop: 2 }}>{k.gap}</div></div>
+                  <div style={{ margin: "0 12px", borderTop: "1px dashed #D5D8DC", padding: "8px 0 12px" }}><div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".06em", color: PCOL[i] }}>2027 PRIORITY</div>
+                    <div style={{ fontSize: 13, lineHeight: 1.45, color: "#2A2C2E", fontWeight: 600, marginTop: 2 }}>{k.plan}</div></div>
               </div>
             ))}
           </div>
@@ -11768,7 +11777,7 @@ export default function ReliabilityScorecards() {
                   <div style={{ fontSize: 14, fontWeight: 800, color: T.text, lineHeight: 1.35, marginTop: 3 }}>{pl.gap}</div>
                 </div>
                 <div style={{ margin: "0 14px", background: T.band, borderRadius: 10, padding: "10px 12px" }}>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: PCOL[i] === "#4B286D" ? T.heading : PCOL[i], lineHeight: 1 }}>{pl.stat}</div>
+                  <div style={{ fontSize: 28, fontWeight: 800, color: i === 0 ? T.heading : PCOL[i], lineHeight: 1 }}>{pl.stat}</div>
                   <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 4, lineHeight: 1.4 }}>{pl.statL}</div>
                 </div>
                 <div style={{ fontSize: 12.5, color: T.textSecondary, lineHeight: 1.55, padding: "10px 14px 14px" }}>{pl.ev}</div>
@@ -11800,6 +11809,10 @@ export default function ReliabilityScorecards() {
               </div>
             ))}
           </div>
+          <div style={{ marginTop: 14, border: `1px solid ${T.border}`, borderLeft: `5px solid ${colors.HSIA}`, borderRadius: 12, padding: "10px 14px", background: T.surface }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: T.heading }}>{J.hsiaRed.title}</div>
+            <div style={{ minHeight: 70, fontSize: 13, color: T.textSecondary, lineHeight: 1.55, marginTop: 6 }}>{J.hsiaRed.text}</div>
+          </div>
           <div style={{ marginTop: 14, border: `1px solid ${T.border}`, borderRadius: 12, padding: "10px 14px", background: T.surface }}>
             <div style={{ fontSize: 13, fontWeight: 800, color: T.heading }}>{J.selfServeTitle} <span style={{ fontWeight: 400, color: T.textMuted, fontSize: 12 }}>· all products</span></div>
             {metricTable(J.selfServe)}
@@ -11814,13 +11827,17 @@ export default function ReliabilityScorecards() {
           {J.priorities.map((g, i) => {
             const pl = pname(g.n);
             return (
-              <div key={g.n} style={{ marginTop: 16, borderLeft: `5px solid ${PCOL[i]}`, paddingLeft: 14 }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: "#fff", background: PCOL[i], borderRadius: 8, padding: "2px 8px" }}>PILLAR {g.n}</span>
-                  <span style={{ fontSize: 15.5, fontWeight: 800, color: T.heading }}>{pl.name}</span>
-                  <span style={{ fontSize: 12.5, color: T.textMuted }}>Gap: {pl.gap}</span>
+              <div key={g.n} style={{ marginTop: 22, border: `2px solid ${PCOL[i]}`, borderRadius: 14, overflow: "hidden", background: PTINT[i] }}>
+                <div style={{ background: PCOL[i], color: "#fff", padding: "12px 16px", display: "flex", alignItems: "center", gap: 14 }}>
+                  <span style={{ fontSize: 34, fontWeight: 800, lineHeight: 1, opacity: .95 }}>{g.n}</span>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".06em", opacity: .85 }}>PILLAR {g.n}</div>
+                    <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{pl.name}</div>
+                  </div>
+                  <div style={{ marginLeft: "auto", fontSize: 12.5, lineHeight: 1.4, maxWidth: 460, background: "rgba(255,255,255,.16)", borderRadius: 8, padding: "6px 10px" }}><b>Gap:</b> {pl.gap}</div>
                 </div>
-                {g.intro && <div style={{ fontSize: 13, color: T.textSecondary, lineHeight: 1.55, marginTop: 6, maxWidth: 900 }}>{g.intro}</div>}
+                <div style={{ padding: "12px 16px 16px" }}>
+                {g.intro && <div style={{ fontSize: 13.5, color: T.text, lineHeight: 1.55, maxWidth: 900 }}>{g.intro}</div>}
                 {g.strip && <div style={{ ...grid(170), marginTop: 10 }}>{g.strip.map(([v, l]) => (
                   <div key={l} style={{ background: T.band, borderRadius: 10, padding: "10px 12px" }}>
                     <div style={{ fontSize: 22, fontWeight: 800, color: i === 0 ? T.heading : PCOL[i], lineHeight: 1.1 }}>{v}</div>
@@ -11860,7 +11877,7 @@ export default function ReliabilityScorecards() {
                   </div>))}</div>}
                 <div style={{ ...grid(250), marginTop: 10 }}>
                   {g.items.map((it, k) => (
-                    <div key={it.name} style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px 14px", background: T.surface, display: "flex", flexDirection: "column", gap: 7 }}>
+                    <div key={it.name} style={{ border: `1px solid ${T.border}`, borderTop: `4px solid ${PCOL[i]}`, borderRadius: 10, padding: "12px 14px", background: T.surface, display: "flex", flexDirection: "column", gap: 7 }}>
                       <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
                         {prodChip(it.p === "All" ? "All products" : it.p)}{statusChip(it.status)}
                       </div>
@@ -11872,6 +11889,7 @@ export default function ReliabilityScorecards() {
                   ))}
                 </div>
                 {g.open && <div style={{ fontSize: 12.5, color: T.textSecondary, marginTop: 8 }}><b style={{ color: T.bad }}>Still open:</b> {g.open}</div>}
+                </div>
               </div>
             );
           })}
