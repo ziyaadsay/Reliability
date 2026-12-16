@@ -724,49 +724,55 @@ const JR_UPDATE = {
   ],
   metricNote: "Each figure is January to November 2026 unless the row says otherwise. The change column compares it with January to November 2025. Volumes are totals. Rates are per 100 subscribers, averaged over the months. Green is better for customers and red is worse. Top tickets are shown by category because issue-level series (such as No Dataflow) exist only for recent months. SHS November calls are still being confirmed with the source team. Self-serve sessions come from the Sweepr UX KPI results note, which has no 2025 figure.",
   priorities: [
-    { n: 1, intro: "Simplify and harmonize the context and orchestration layers of the reliability architecture, so every channel works from the same customer data and the same decision.",
+    { n: 1, intro: "Consolidate and simplify HSIA CPE telemetry into one harmonized view across the line, the equipment and the home, so the data reflects what customers actually experience.",
+      consolidate: { layers: [
+          { layer: "Line and outside the home", tools: ["GPONe", "DSLe", "AMS network alarms"] },
+          { layer: "CPE and firmware", tools: ["HDM / Motive", "CloudCheck", "USP / TR-181", "HDDP (trial)"] },
+          { layer: "In-home Wi-Fi and devices", tools: ["CloudCheck Wi-Fi QoE", "RouteThis Certify", "RouteThis RAVA (trial)", "CUJO"] }],
+        fromL: "11 sources across 3 layers, not real time",
+        to: "One vendor-neutral view of HSIA CPE health",
+        toNote: "Line, CPE and in-home data joined per customer, on common definitions, and checked against what customers report." },
+      items: [
+        { name: "Consolidate the sources", p: "HSIA", status: "Planned", when: "H1 2027",
+          what: "Map overlapping telemetry across the three layers and pick one source of truth for each measure.", why: "A few trusted signals instead of eleven partial ones." },
+        { name: "Harmonize the data", p: "HSIA", status: "Planned", when: "2027",
+          what: "Put line, CPE and in-home data on one data model (USP / TR-181) and join it per customer.", why: "One picture of each home, from the street to the device." },
+        { name: "Tie telemetry to customer experience", p: "HSIA", status: "Planned", when: "2027",
+          what: "Calibrate signals against tickets and calls, then use them to trigger proactive outreach.", why: "Telemetry that shows what customers feel, before they call." }],
+      open: "" },
+    { n: 2, intro: "The Friction Free Program finds and fixes the system and billing defects that cause tickets and calls. In 2027 it aims to shrink a growing defect backlog and prove that every fix pays back.",
+      items: [
+        { name: "Secure 2027 funding", p: "All", status: "2027 capital ask", when: "2027 capital",
+          what: "Fund defect fixes across HSIA, TV, SHS and the core order and billing systems.", why: "In 2026 the program returned more than it cost." },
+        { name: "Clear the defect backlog", p: "All", status: "In flight", when: "2027",
+          what: "Work down open defects, starting with those that hit the most customers.", why: "Known defects stop reaching customers." },
+        { name: "Prove the benefit of every fix", p: "All", status: "Planned", when: "2027",
+          what: "Gate each fix on cost and benefit, and report the benefit after launch.", why: "Funding follows the fixes that work." }],
+      open: "" },
+    { n: 3, intro: "Make proactive outreach real time and app first, so customers hear about an issue from us, in the SH+ app, before they notice it.",
+      items: [
+        { name: "Real-time alerts in the app", p: "All", status: "In flight", when: "Real time by Q1, app by summer 2027",
+          what: "Move outreach to near real time and make the SH+ app and MyTELUS the first channel.", why: "Customers are told in minutes, not days." },
+        { name: "Fix it with zero customer effort", p: "All", status: "Planned", when: "2027",
+          what: "Resolve detected issues automatically, such as overnight gateway reboots and repairs without a visit.", why: "The issue is fixed before the customer calls." },
+        { name: "Close the coverage gaps", p: "All", status: "Planned", when: "H1 2027",
+          what: "Add outreach where we have the data but no campaign, and retire campaigns customers don't value.", why: "Reach more of the customers who need it." }],
+      open: "MyTELUS push and a customer feedback workflow still need capital confirmed." },
+    { n: 4, intro: "Shift self-serve to agentic AI in the app and on telus.com, built on one decision engine and one customer record, so a transfer to an agent carries the full context.",
       flow: [
-        { layer: "Orchestration", sub: "decides what to do", from: ["Solvatio HRAIZN", "Jarvis", "Maestro (CloudCheck)", "Cerebro", "Fabric (Sweepr)", "FieldFrame", "Dispatch Guardrails"], fromL: "7 separate tools, each with its own logic",
-          to: "Jarvis as the one troubleshooting AI for customers, agents and techs", toNote: "Maestro, Cerebro and Fabric folded in. Dispatch guardrails and auto truck roll run on it." },
-        { layer: "Context", sub: "knows the customer", from: ["Middleware", "Netcracker", "FIFA", "Wiser (WSIR)", "Remedy tickets", "OneSource", "telus.com/support"], fromL: "7 systems and 2 knowledge bases",
-          to: "One customer, device and diagnostic record, and one knowledge base", toNote: "Reached by channels only through orchestration. No new data lake. Identity stitched across IDs." }
+        { layer: "Orchestration", sub: "decides what to do", from: ["Solvatio HRAIZN", "Jarvis", "Maestro (CloudCheck)", "Cerebro", "Fabric (Sweepr)", "FieldFrame", "Dispatch Guardrails"], fromL: "7 separate tools",
+          to: "Jarvis: one agentic AI for customers, agents and techs", toNote: "Maestro, Cerebro and Fabric folded in." },
+        { layer: "Context", sub: "knows the customer", from: ["Middleware", "Netcracker", "FIFA", "Wiser (WSIR)", "Remedy tickets", "OneSource", "telus.com/support"], fromL: "7 systems, 2 knowledge bases",
+          to: "One customer record and one knowledge base", toNote: "Shared by the app, telus.com and the call centre." }
       ],
       items: [
-        { name: "One orchestration engine: Jarvis", p: "All", status: "In flight", when: "Agreed Sep 2026", owner: "to be confirmed",
-          what: "Make Jarvis the single troubleshooting AI behind self-serve, agents and technicians, and fold in Maestro, Cerebro and Fabric.", why: "Ends conflicting guidance between channels. Today seven tools decide what to do, each on its own." },
-        { name: "One context layer for customer, device and diagnostics", p: "All", status: "Ideation", when: "Decision in 2027", owner: "T. Mooi (position)",
-          what: "Build one record that joins telemetry, tickets, provisioning and history. Options being evaluated: the SignalStream Observation Store, or the future-state Solvatio HRAIZN.", why: "Turns the data we already have into a view every channel can use, so problems are seen before the customer calls." },
-        { name: "One knowledge base and identity stitching", p: "All", status: "Ideation", when: "2027", owner: "T. Mooi",
-          what: "Choose where the one knowledge base lives so telus.com, the IVR, Sweepr and agents all show it. Stitch each customer across SOD and Enterprise IDs.", why: "The same answer in every channel, kept up to date in one place instead of by hand on telus.com." }],
-      open: "Can the future-state Solvatio HRAIZN be the orchestration or context layer, so we build less that is new? The team still needs to take a position." },
-    { n: 2, intro: "The Friction Free Program removes the product and system defects behind tickets and calls. In 2027 it needs funding, a smaller backlog and tighter controls on benefits.",
-      strip: [["$6.7M", "recurring benefit in 2026, on $5.1M spent"], ["41", "open change requests (20 in January)"], ["359", "open defect tickets (292 in January)"], ["$4.42M to $8M", "2027 capital options"]],
-      items: [
-        { name: "Fund the 2027 Friction Free defect program", p: "All", status: "2027 capital ask", when: "2027 capital", owner: "Friction Free Program",
-          what: "The Priority 1 submission is $4.42M, with options up to $8M. It covers HSIA, wHSIA, Home Phone, SHS and TV fixes ($1.60M), FIFA and NC defects, fallout and profiling ($1.92M), back-office optimization ($0.60M) and GREEN ($0.30M).", why: "Each fix is designed in once. In 2026 the program returned $6.7M recurring benefit from churn saved, calls avoided and billing." },
-        { name: "Clear the change request and defect backlog", p: "All", status: "In flight", when: "Nov 2026 to 2027", owner: "Friction Free Program",
-          what: "Deliver the remaining CRs: DIY Revamp HDDP data pull (ITSS-8049), 1G for Boost Lite in NGM units (ITSS-8277), shorter Custom Home install wait (ITSS-8256) and the right TV tier combo (OF-4761). Then work down 41 open CRs and 359 open tickets.", why: "Stops known defects from creating tickets and calls. The backlog grew through Q3." },
-        { name: "Gate every fix and track the benefit", p: "All", status: "Planned", when: "2027", owner: "Friction Free Program",
-          what: "Every project goes through four steps: Gate 0 (initial ask), Gate 2 (hardened cost and benefit), delivery and report back. Each gets its own P code, with 2 to 3 dedicated people recommended.", why: "Without teams reporting back, benefits are not tracked and do not materialize. The Reliability by Design forum gates firmware and hardware the same way." }],
-      open: "Firmware and gateway changes made after launch can still bypass the gate, as TV Stuck on Initializing showed." },
-    { n: 3, intro: "The Proactive Assurance 2027 strategy has three parts: increase proactive reach, scale proactive outcomes and drive data-informed improvements.",
-      strip: [["1.93M", "proactive messages in 2026 (+64%)"], ["229K", "successful interventions (+91%)"], ["45", "active campaigns (14 in Jan 2025)"], ["30%", "of trouble tickets from customers on a proactive list"]],
-      items: [
-        { name: "Reach customers in real time, in the app first", p: "All", status: "In flight", when: "Real time by end of Q1, app summer 2027", owner: "Proactive Assurance",
-          what: "Move every eligible campaign to near-real-time (Jan to Apr). Make app messaging the first channel: MyTELUS push, then the SH+ app, then SMS and email. Integrate SupportHub (Feb to Jun).", why: "Cuts event-to-notification time from 1 to 2 days to minutes, and reaches customers with no mobile number on file. MyTELUS push is pending funding." },
-        { name: "Fix it with zero customer effort", p: "All", status: "Planned", when: "Jan to Nov 2027", owner: "Proactive Assurance",
-          what: "Decide which issues move to self-care steering (Jan to May). Fix issues with no customer involvement, such as overnight gateway reboots and cable repair without a home visit (Mar to Jul). Connect Voice AI to the Sweepr LLM (Q2 to Q3). Extend French to all channels.", why: "Turns a detected issue into a resolved one before the customer calls. Voice AI already reached 4,488 customers in November, and 32% accepted the fix." },
-        { name: "Close the coverage gaps with data", p: "All", status: "Planned", when: "Jan to Oct 2027", owner: "Proactive Assurance",
-          what: "Gap analysis of call drivers that have data but no campaign (Jan to Mar). Review 21 retired and paused campaigns against ticket root causes. Audit 'no issue' responses, and set success criteria for every campaign.", why: "Raises the 16% of tickets messaged first, and targets customers who actually feel the issue." }],
-      open: "A customer feedback workflow (Q2) and the MyTELUS push channel still need capital confirmed." },
-    { n: 4, items: [
-        { name: "Auto test tools on every technician job", p: "HSIA", status: "Ideation", when: "2027 capital", owner: "M. Webber",
-          what: "Runs an automated test on every job to prove quality before the technician leaves.", why: "Highest-impact frontline item. Cuts repeat truck rolls and gives every channel the same test result." },
-        { name: "RouteThis RAVA Wi-Fi diagnostics on TELUS.com", p: "HSIA", status: "In flight", when: "Q4 2026", owner: "A. Broten",
-          what: "Puts AI Wi-Fi diagnostics, including a room-by-room heat map, in the TELUS.com support pages.", why: "Lets customers fix Wi-Fi themselves on the first contact. Wi-Fi is the second most common HSIA cause." },
-        { name: "Video quality metrics in InSight and the agent co-pilot", p: "TV", status: "Ideation", when: "To be scheduled", owner: "Z. Sayhebolay",
-          what: "Feeds Conviva video quality data into InSight and the agent co-pilot.", why: "Gives agents the same playback evidence engineering sees, so video tickets are resolved on the call." }],
-      open: "A shared decision engine across channels is a Pillar 1 priority (Jarvis)." }
+        { name: "One agentic AI: Jarvis", p: "All", status: "In flight", when: "Agreed Sep 2026",
+          what: "Make Jarvis the single troubleshooting AI behind the app, telus.com, agents and technicians.", why: "The same answer in every channel." },
+        { name: "One customer record", p: "All", status: "Ideation", when: "Decision in 2027",
+          what: "Join tickets, provisioning, telemetry and history into one record every channel reads.", why: "An agent picks up where the AI left off. The customer never repeats themselves." },
+        { name: "One knowledge base", p: "All", status: "Ideation", when: "2027",
+          what: "Keep one knowledge base that the app, telus.com, the IVR and agents all use.", why: "Answers kept current in one place." }],
+      open: "Whether Solvatio HRAIZN can serve as the orchestration or context layer is still to be decided." }
   ]
 };
 
@@ -11803,7 +11809,7 @@ export default function ReliabilityScorecards() {
 
         {sec("2027 priorities: the top three initiatives for each pillar", "program", <div>
           <div style={{ fontSize: 13.5, color: T.textSecondary, lineHeight: 1.6, marginBottom: 6, maxWidth: 900 }}>
-            Three priorities per pillar, each aimed at that pillar's top gap. Pillar 1 follows the reliability layered architecture, Pillar 2 the Friction Free Program, Pillar 3 the Proactive Assurance 2027 strategy and Pillar 4 the frontline initiatives on this dashboard. "Still open" names what is not yet funded or decided.
+            Three priorities per pillar, each aimed at that pillar's top gap.
           </div>
           {J.priorities.map((g, i) => {
             const pl = pname(g.n);
@@ -11820,6 +11826,22 @@ export default function ReliabilityScorecards() {
                     <div style={{ fontSize: 22, fontWeight: 800, color: i === 0 ? T.heading : PCOL[i], lineHeight: 1.1 }}>{v}</div>
                     <div style={{ fontSize: 12, color: T.textMuted, marginTop: 3, lineHeight: 1.4 }}>{l}</div>
                   </div>))}</div>}
+                {g.consolidate && <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2.1fr) 34px minmax(0, 1fr)", gap: 10, marginTop: 10, alignItems: "stretch" }}>
+                  <div style={{ border: `1px dashed ${T.borderStrong}`, borderRadius: 8, padding: "8px 10px", display: "flex", flexDirection: "column", gap: 7 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: T.bad, letterSpacing: ".04em" }}>TODAY · {g.consolidate.fromL.toUpperCase()}</div>
+                    {g.consolidate.layers.map((l) => (
+                      <div key={l.layer} style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                        <span style={{ background: "#3F4348", color: "#fff", fontSize: 11.5, fontWeight: 700, borderRadius: 6, padding: "3px 8px", minWidth: 160 }}>{l.layer}</span>
+                        {l.tools.map((x) => <span key={x} style={{ fontSize: 11.5, border: `1px solid ${T.borderStrong}`, borderRadius: 9, padding: "1px 7px", color: T.textSecondary }}>{x}</span>)}
+                      </div>))}
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: PCOL[i], fontWeight: 800 }}>→</div>
+                  <div style={{ background: T.band, border: `2px solid ${PCOL[i]}`, borderRadius: 8, padding: "10px 12px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: T.good, letterSpacing: ".04em" }}>2027 TARGET</div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: T.text, marginTop: 3, lineHeight: 1.35 }}>{g.consolidate.to}</div>
+                    <div style={{ fontSize: 12.5, color: T.textMuted, marginTop: 4, lineHeight: 1.45 }}>{g.consolidate.toNote}</div>
+                  </div>
+                </div>}
                 {g.flow && <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>{g.flow.map((f) => (
                   <div key={f.layer} style={{ display: "grid", gridTemplateColumns: "minmax(110px, 140px) minmax(0, 1.4fr) 34px minmax(0, 1fr)", gap: 10, alignItems: "stretch" }}>
                     <div style={{ background: "#3F4348", color: "#fff", borderRadius: 8, padding: "8px 10px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
@@ -11840,12 +11862,12 @@ export default function ReliabilityScorecards() {
                   {g.items.map((it, k) => (
                     <div key={it.name} style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px 14px", background: T.surface, display: "flex", flexDirection: "column", gap: 7 }}>
                       <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                        <span style={{ fontSize: 12, fontWeight: 800, color: T.textFaint }}>{g.n}.{k + 1}</span>{prodChip(it.p === "All" ? "All products" : it.p)}{statusChip(it.status)}
+                        {prodChip(it.p === "All" ? "All products" : it.p)}{statusChip(it.status)}
                       </div>
                       <div style={{ fontSize: 14, fontWeight: 800, color: T.text, lineHeight: 1.35 }}>{it.name}</div>
                       <div style={{ fontSize: 12.5, color: T.textSecondary, lineHeight: 1.5 }}>{it.what}</div>
-                      <div style={{ fontSize: 12.5, color: T.text, lineHeight: 1.5, background: T.band, borderRadius: 8, padding: "7px 9px" }}><b>Closes the gap:</b> {it.why}</div>
-                      <div style={{ fontSize: 11.5, color: T.textMuted, marginTop: "auto" }}>{it.when} · Owner: {it.owner}</div>
+                      <div style={{ fontSize: 12.5, color: T.text, lineHeight: 1.5, background: T.band, borderRadius: 8, padding: "7px 9px" }}><b>Why it matters:</b> {it.why}</div>
+                      <div style={{ fontSize: 11.5, color: T.textMuted, marginTop: "auto" }}>{it.when}{it.owner ? ` · Owner: ${it.owner}` : ""}</div>
                     </div>
                   ))}
                 </div>

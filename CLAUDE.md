@@ -226,7 +226,9 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   01: the four reliability pillars with the top gap in each (roof and four pillars visual, headline stat and evidence per pillar). 02: reliability metrics by product (HSIA, TV, SHS), business outcomes
   (calls offered, calls rate, repair/dispatch rate, top ticket category) and customer voice (B2B reliability fair/poor), January to November 2026 against January to November 2025 (one value column and a YoY change column; volumes are totals, rates are the period volume over summed monthly bases, B2B and self-serve resolution are monthly averages; top tickets are by Looker category because issue-level series exist only for recent months), plus a "Self Serve Smart Workflows"
   table (sessions Jan to Oct 2026 from the "Sweepr UX KPI results comms" Google Doc, October edition, because its November edition repeats October's session figures; resolved sessions Jan to Nov from
-  `SWEEPR`). At the user's request it has no telemetry, NPS, churn rate or ticket rate rows. 03: 2027 priorities, three per pillar: Pillar 1 from the HSIA Reliability Layered Architecture artifact
-  (simplifying the context and orchestration layers, with a today-to-2027 flow visual), Pillar 2 from the Friction Free Product Systems "Director PLT update - November 2026" deck (2027 capital ask,
-  CR and ticket backlog, gates and benefit tracking), Pillar 3 from the "Proactive_Assurance_-_2026_Year_in_Review_TEAM" doc (2027 strategy: reach, outcomes, data), Pillar 4 from `INITIATIVES`.
+  `SWEEPR`). At the user's request it has no telemetry, NPS, churn rate or ticket rate rows. 03: 2027 priorities, three per pillar, written as short executive cards
+  (what and why it matters, no stat tiles or numbering): Pillar 1 from the telemetry layer of the HSIA Reliability Layered Architecture artifact (consolidating and harmonizing HSIA CPE telemetry
+  across line, CPE and in-home into one view, with a sources-to-target visual), Pillar 2 from the Friction Free Product Systems "Director PLT update - November 2026" deck (what the program is and
+  its 2027 aims only), Pillar 3 from the "Proactive_Assurance_-_2026_Year_in_Review_TEAM" doc (real-time, app-first outreach), Pillar 4 the architecture's orchestration and context simplification
+  (agentic AI on one customer record, with the today-to-2027 flow visual).
   It is hand-written: figures are typed into `JR_UPDATE`, so refresh it when sources are restated.
