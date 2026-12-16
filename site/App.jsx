@@ -663,12 +663,6 @@ const YEAR_REVIEW = {
 // Layered Architecture (context and orchestration layers). Not recalculated when the date range changes.
 const JR_UPDATE = {
   asOf: "Nov 2026",
-  exec: [
-    { n: 1, gap: "Telemetry doesn't show what customers actually experience.", plan: "Consolidate HSIA CPE telemetry into one harmonized view that can trigger outreach." },
-    { n: 2, gap: "System defects still reach customers.", plan: "Fund the Friction Free Program to clear the defect backlog and prove every fix pays back." },
-    { n: 3, gap: "Customers hear about issues a day or two late.", plan: "Real-time alerts in the SH+ app, and fixes that need no customer effort." },
-    { n: 4, gap: "Self-serve isn't agentic, and handoffs lose context.", plan: "One agentic AI on one customer record, with a seamless handoff to an agent." }
-  ],
   hsiaRed: { title: "Internet (HSIA): what is behind the red metrics", text: "" },
   pillars: [
     { n: 1, name: "Instrument for reliability", means: "Measure what customers actually experience, so we can act before they notice.",
@@ -11736,24 +11730,6 @@ export default function ReliabilityScorecards() {
 
     return (
       <div>
-        <div style={{ background: `linear-gradient(135deg, ${T.purple}, #6E3FA3)`, color: "#fff", borderRadius: 16, padding: "24px 28px" }}>
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".06em", color: "#E4DAF0" }}>EXECUTIVE RELIABILITY UPDATE · DATA TO {J.asOf.toUpperCase()}</div>
-          <div style={{ ...grid(230), marginTop: 14, rowGap: 14 }}>
-            {J.exec.map((k, i) => (
-              <div key={k.n} style={{ background: "#fff", color: T.text, borderRadius: 12, overflow: "hidden", display: "grid", gridRow: "span 3", gridTemplateRows: "subgrid", rowGap: 0 }}>
-                <div style={{ background: PCOL[i], color: "#fff", padding: "8px 12px", display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 20, fontWeight: 800, lineHeight: 1 }}>{k.n}</span>
-                  <span style={{ fontSize: 13.5, fontWeight: 800, lineHeight: 1.2 }}>{pname(k.n).name}</span>
-                </div>
-                  <div style={{ padding: "10px 12px 8px" }}><div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".06em", color: "#B4252F" }}>THE GAP</div>
-                    <div style={{ fontSize: 13, lineHeight: 1.45, color: "#2A2C2E", marginTop: 2 }}>{k.gap}</div></div>
-                  <div style={{ margin: "0 12px", borderTop: "1px dashed #D5D8DC", padding: "8px 0 12px" }}><div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: ".06em", color: PCOL[i] }}>2027 PRIORITY</div>
-                    <div style={{ fontSize: 13, lineHeight: 1.45, color: "#2A2C2E", fontWeight: 600, marginTop: 2 }}>{k.plan}</div></div>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {sec("The four reliability pillars and the top gap in each", "overview", <div>
           <div style={{ fontSize: 13.5, color: T.textSecondary, lineHeight: 1.6, marginBottom: 14, maxWidth: 900 }}>
             The reliability program has four pillars. Each one answers a different question. Do we see the problem? Did we design it out? Did we act before the customer called? Did we fix it the first time? Below each pillar is the one gap that matters most today, with the evidence for it.
