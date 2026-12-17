@@ -2556,11 +2556,12 @@ function TeleChart({ prior, ...rest }) {
   // (grey for a single series, the series colour otherwise).
   const canYoy = Array.isArray(prior) && prior.some((p) => p && p.filter((v) => v != null).length >= 3);
   const props = (() => {
-    if (!(canYoy && yoy)) return rest;
+    // notes flagged y25 describe a 2025 event: hidden on the 2026 axis, drawn at the same month in the 2025 vs 2026 overlay
+    if (!(canYoy && yoy)) return { ...rest, notes: (rest.notes || []).filter((n) => !n.y25) };
     const ds = Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(2026, m + 1, 0)).toISOString().slice(0, 10));
     const cur = rest.series.map((s) => ({ ...s, data: [...s.data, ...Array(12 - s.data.length).fill(null)] }));
     const prev = rest.series.map((s, i) => (prior[i] ? { label: `${s.label} 2025`, data: prior[i], color: rest.series.length === 1 ? PRIOR_GREY : s.color, dash: "2 4", faint: true } : null)).filter(Boolean);
-    return { ...rest, dates: ds, series: [...cur, ...prev], monthOnly: true };
+    return { ...rest, dates: ds, series: [...cur, ...prev], monthOnly: true, notes: (rest.notes || []).map((n) => (n.y25 ? { ...n, d: "2026" + n.d.slice(4) } : n)) };
   })();
   useEffect(() => {
     if (!zoom) return undefined;
@@ -5662,13 +5663,14 @@ export default function ReliabilityScorecards() {
     const note = { fontSize: 12, color: T.textFaint, margin: "8px 2px 0", lineHeight: 1.6 };
     const chart = (title, series, fmt, n, lowBands, prior) => (
       <ChartCard key={title} title={title} T={T} note={n}>
-        <TeleChart prior={prior} title={title} dates={dates} series={series} yFmt={fmt} T={T} notes={V_NOTES} />
+        <TeleChart prior={prior} title={title} dates={dates} series={series} yFmt={fmt} T={T} notes={lowBands ? V_NOTES_01 : V_NOTES} />
       </ChartCard>
     );
     const V_NOTES = [
       { d: "2026-01-29", to: "2026-02-08", t: "The number of lines in the class falls from about 124,000 to about 50,000 for ten days, then returns: a source gap, not a change in customer experience." },
       { d: "2026-10-30", t: "The class population steps up from about 121,000 to about 136,000 lines (the 31 Oct definition change in the source), so volumes and the ratio after it are not directly comparable with before." },
     ];
+    const V_NOTES_01 = [...V_NOTES, { d: "2025-08-31", y25: true, exact: true, label: ["GPONe model update Aug 2025", "fix enabled reading negative card/shelf or 0 values"], t: "GPONe model update Aug 2025 - fix enabled reading negative card/shelf or 0 values (shown in the 2025 vs 2026 view, after August)" }];
     const end = (k) => tot(k)[10];
     const lastRatio = ratio()[10];
     const grid = (c) => <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(400px,1fr))", gap: 14 }}>{c}</div>;
@@ -5699,8 +5701,8 @@ export default function ReliabilityScorecards() {
 
         <Section num="01" eyebrow="HSIA · Telemetry Degraded fibre" title="Customers with the signal (severely degraded fibre)" icon="hsia" T={T} collapsible defaultOpen>
           {grid([
-            chart("Fibre lines severely degraded, month end", S("c", "cust_end"), fmtBig, undefined, false, PS("cust_end")),
-            chart("Share of HSIA West + TQ ILEC base", [{ label: "Severely degraded fibre", data: ratio(), color: col }, ...bands.map(([b, label, color]) => ({ label, data: ratio(b), color, dash: true }))], p2, "Customers with the signal divided by HSIA West (copper and fibre) plus TQ ILEC subscribers, month end.", false, [PR(), null]),
+            chart("Fibre lines severely degraded, month end", S("c", "cust_end"), fmtBig, undefined, true, PS("cust_end")),
+            chart("Share of HSIA West + TQ ILEC base", [{ label: "Severely degraded fibre", data: ratio(), color: col }, ...bands.map(([b, label, color]) => ({ label, data: ratio(b), color, dash: true }))], p2, "Customers with the signal divided by HSIA West (copper and fibre) plus TQ ILEC subscribers, month end.", true, [PR(), null]),
           ])}
           {table("Customers with the signal · month end", "cust_end", f0)}
           <div style={{ overflowX: "auto", marginTop: 12 }}>
