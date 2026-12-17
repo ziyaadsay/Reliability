@@ -5524,7 +5524,7 @@ export default function ReliabilityScorecards() {
       { d: "2026-08-03", t: "Populations step up and move again (3 and 14 Aug, 2 and 13 Sep), as the source widens its outage coverage." },
       { d: "2026-04-30", exact: true, label: ["Cloudcheck Model update", "removed false positives when CC agent was down"], t: "Cloudcheck Model update - removed false positives when CC agent was down (end of April)" },
     ];
-    const V_NOTES_LO = [...V_NOTES, { d: "2026-08-11", exact: true, label: ["Cloudcheck minor server upgrade Aug 11-14", "LSU time, logged as out of service"], t: "Cloudcheck minor server upgrade Aug 11-14 LSU time, logged as out of service" }];
+    const V_NOTES_LO = [...V_NOTES, { d: "2026-08-11", exact: true, label: ["Cloudcheck minor server upgrade Aug 11-14", "LSU time, logged as out of service", "117K showing in the under 15 min bucket"], t: "Cloudcheck minor server upgrade Aug 11-14 LSU time, logged as out of service: 117K are showing in the less than 15 mins internet downtime bucket" }];
     const end = (k) => tot(k)[10];
     const lastRatio = ratio()[10];
     const grid = (c) => <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(400px,1fr))", gap: 14 }}>{c}</div>;
