@@ -182,11 +182,7 @@ Changes that touch neither `site/` nor `mcp/` (docs, this file) don't need a dep
   has no date filter, MoM or YoY; playback metrics exist for OPUS only and reboots for Mediaroom only, so the platforms are not compared on one
   scale. Refresh with the queries in `analysis/tv/usage/README.md`, update `tv_usage_raw.json` and run `gen_tv_usage_block.py --write` (save each month's pull if a
   monthly series is wanted).
-- HSIA › Telemetry (`hsiatelemetry`, `HsiaTelemetryPage`, `HSIA_TELE`, `TeleChart` in `site/App.jsx`; MCP page `telemetry`) sits below Cross Analysis. It comes from the CPR Data connector's "Internet product instance" datasource
-  (daily snapshots since Dec 2024, about 2.35M lines each, rolling 7/15/30/60 day measures), Jan to Dec 2026: fibre optics, link quality and faults, fibre link stability, copper DSL, Wi-Fi, outages and reboots,
-  equipment, access and region (latest snapshot), and base movement. Series are weekly samples with month-end tables; the page has no date filter. The notes in `HSIA_TELE.notes` mark where the source changed
-  (collection gap and change of basis 29 Apr to 30 May, link quality coverage 1 Sep, definition change 31 Oct); charts draw them and the page lists them, so keep them when refreshing. Refresh with the queries in
-  `analysis/hsia/telemetry/README.md` and `gen_hsia_telemetry_block.py`. Long query results are saved to files by the connector when they are big; pad a query with extra measures if its output would otherwise print inline.
+- HSIA › Telemetry (`hsiatelemetry`) was removed from the menu, pages and MCP on 17 Dec 2026 at the user's request; `HsiaTelemetryPage` and `HSIA_TELE` remain in the source but are not reachable. The Telemetry Internet Downtime and Degraded fibre tabs stay.
 - The call summaries have far more rows than classified calls, but the unclassified rows are mostly repeated copies: in October, 231,500 unclassified rows held only
   6,061 distinct `Call Summary` texts (about 38 copies each, each with its own `Uuid`), many of them mobility, transfers or very short calls, and some repeat calls that
   are classified. A text search of the unclassified summaries therefore adds almost no sample (October "slow": 6 distinct summaries beyond the classified calls). Do not

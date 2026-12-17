@@ -41,7 +41,7 @@ const LATEST_IDX = MONTHS.length - 1;
 const PAGE_LABEL = { telemetry: "Telemetry", executive: "Executive Summary", yearreview: "2026 Year in Review", overview: "Overview", platforms: "By Platform", notes: "Notes Analysis", calls: "Call Analysis", sentiment: "Customer Sentiment Analysis", cross: "Cross Analysis", review: "Review", octreview: "Oct Review", soireview: "Stuck on Initializing Review", selfserve: "Self-serve", ffps: "Friction Free Program", governance: "Reliability Program Governance", rbd: "Reliability by Design" };
 const PAGE_HASH = {
   "All|executive": "execsummary", "All|yearreview": "yearreview", "All|overview": "home", "All|selfserve": "selfserve", "All|ffps": "ffps", "All|governance": "governance", "All|rbd": "rbd",
-  "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|calls": "hsiacalls", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|telemetry": "hsiatelemetry", "HSIA|review": "hsiabrief",
+  "HSIA|overview": "HSIA", "HSIA|notes": "hsiatickets", "HSIA|calls": "hsiacalls", "HSIA|sentiment": "hsiasentiment", "HSIA|cross": "hsiacross", "HSIA|review": "hsiabrief",
   "TV|overview": "TV", "TV|platforms": "tvplatforms", "TV|notes": "tvtickets", "TV|calls": "tvcalls", "TV|sentiment": "tvsentiment", "TV|cross": "tvcross", "TV|telemetry": "tvtelemetry", "TV|review": "tvbrief", "TV|octreview": "tvoctreview", "TV|soireview": "tvsoireview",
   "SHS|overview": "SHS", "SH+|overview": "SH+"
 };
@@ -54,7 +54,6 @@ const PAGES = [
   { product: "HSIA", id: "calls", nav: "HSIA › Call Analysis" },
   { product: "HSIA", id: "sentiment", nav: "HSIA › Customer Sentiment Analysis" },
   { product: "HSIA", id: "cross", nav: "HSIA › Cross Analysis" },
-  { product: "HSIA", id: "telemetry", nav: "HSIA › Telemetry" },
   { product: "TV", id: "overview", nav: "TV" },
   { product: "TV", id: "platforms", nav: "TV › By Platform" },
   { product: "TV", id: "notes", nav: "TV › Notes Analysis" },
@@ -1500,7 +1499,7 @@ function buildPage(product, id, a, b) {
     case "yearreview": return yearReviewPage();
     case "platforms": return platformsPage(a, b);
     case "notes": return notesPage(product);
-    case "telemetry": return product === "HSIA" ? hsiaTelemetryPage() : tvTelemetryPage();
+    case "telemetry": return tvTelemetryPage();
     case "calls": return callsPage(product);
     case "sentiment": return product === "HSIA" ? hsiaSentimentPage() : tvSentimentPage();
     case "cross": return crossPage(product);

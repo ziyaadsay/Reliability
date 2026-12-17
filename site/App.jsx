@@ -3545,11 +3545,11 @@ const INIT_FILTER_KEYS = ["theme", "status", "timeline", "prime"];
 
 // TV sub-pages (nested under TV in the nav, collapsed by default)
 // Sub-menu pages nested under a product in the left nav (collapsed by default)
-const CHILD_PAGES = { home: ["execsummary", "yearreview", "jamesrooke"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry", "hsiatelemetryv2", "hsiatelemetryv3"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch", "hsiaoctreview", "tvoctreview"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvtelemetry", "tvsoireview"] };
+const CHILD_PAGES = { home: ["execsummary", "yearreview", "jamesrooke"], HSIA: ["hsiawest", "hsiatq", "hsiapfe", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetryv2", "hsiatelemetryv3"], "SH+": ["shplustickets"], archive: ["hsiabrief", "tvbrief", "hsiaarch", "hsiaoctreview", "tvoctreview"], hsiaarch: ["hsiaarchdeck"], TV: ["tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvtelemetry", "tvsoireview"] };
 const CHILD_LABEL = {
   execsummary: "Executive Summary", yearreview: "2026 Year in Review", jamesrooke: "James Rooke Update",
   shplustickets: "Notes Analysis",
-  hsiaoctreview: "HSIA Oct Review", hsiatelemetry: "Telemetry", hsiatelemetryv2: "Telemetry Internet Downtime", hsiatelemetryv3: "Telemetry Degraded fibre", tvtelemetry: "Telemetry", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
+  hsiaoctreview: "HSIA Oct Review", hsiatelemetryv2: "Telemetry Internet Downtime", hsiatelemetryv3: "Telemetry Degraded fibre", tvtelemetry: "Telemetry", hsiatickets: "Notes Analysis", hsiacalls: "Call Analysis", hsiasentiment: "Customer Sentiment Analysis", hsiacross: "Cross Analysis", hsiawest: "HSIA West", hsiatq: "TQ ILEC", hsiapfe: "PFE (PureFibre East)", hsiaarch: "Architecture", hsiaarchdeck: "Supporting deck", hsiabrief: "HSIA Review",
   tvplatforms: "By Platform", tvtickets: "Notes Analysis", tvcalls: "Call Analysis", tvsentiment: "Customer Sentiment Analysis", tvcross: "Cross Analysis", tvbrief: "TV Review (Sep 2026)", tvoctreview: "TV Oct Review", tvsoireview: "Stuck on Initializing Review"
 };
 const CHILD_PARENT = Object.fromEntries(Object.entries(CHILD_PAGES).flatMap(([parent, ids]) => ids.map((id) => [id, parent])));
@@ -3933,7 +3933,7 @@ function printDeck(deck) {
 export default function ReliabilityScorecards() {
   // Pages are addressable by URL hash (#HSIA, #hsiabrief, #execsummary ...), so links
   // from the MCP server's list_pages open the right page.
-  const PAGE_IDS = ["home", "execsummary", "yearreview", "jamesrooke", "HSIA", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetry", "hsiatelemetryv2", "hsiatelemetryv3", "tvtelemetry", "hsiaoctreview", "hsiawest", "hsiatq", "hsiapfe", "hsiaarch", "hsiaarchdeck", "TV", "tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvoctreview", "tvsoireview", "SHS", "SH+", "shplustickets", "selfserve", "ffps", "rbd", "governance", "archive", "hsiabrief", "tvbrief"];
+  const PAGE_IDS = ["home", "execsummary", "yearreview", "jamesrooke", "HSIA", "hsiatickets", "hsiacalls", "hsiasentiment", "hsiacross", "hsiatelemetryv2", "hsiatelemetryv3", "tvtelemetry", "hsiaoctreview", "hsiawest", "hsiatq", "hsiapfe", "hsiaarch", "hsiaarchdeck", "TV", "tvplatforms", "tvtickets", "tvcalls", "tvsentiment", "tvcross", "tvoctreview", "tvsoireview", "SHS", "SH+", "shplustickets", "selfserve", "ffps", "rbd", "governance", "archive", "hsiabrief", "tvbrief"];
   // A page hash may carry a slide number (#tvbrief/3) to open that page's presentation
   // mode (Deck) on a given slide.
   const parseHash = () => {
@@ -4053,7 +4053,6 @@ export default function ReliabilityScorecards() {
     { id: "hsiacalls", label: "Call Analysis", icon: "calls", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiasentiment", label: "Customer Sentiment Analysis", icon: "sentiment", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiacross", label: "Cross Analysis", icon: "cross", color: colors.HSIA, child: true, parent: "HSIA" },
-    { id: "hsiatelemetry", label: "Telemetry", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiatelemetryv2", label: "Telemetry Internet Downtime", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "hsiatelemetryv3", label: "Telemetry Degraded fibre", icon: "issues", color: colors.HSIA, child: true, parent: "HSIA" },
     { id: "TV", label: "TV", icon: "tv", color: colors.TV },
@@ -12203,8 +12202,6 @@ export default function ReliabilityScorecards() {
       ? "SH+ notes analysis"
     : page === "hsiatickets"
       ? "HSIA notes analysis"
-    : page === "hsiatelemetry"
-      ? "HSIA telemetry"
     : page === "hsiatelemetryv2"
       ? "HSIA telemetry · Internet downtime · internet downtime"
     : page === "hsiatelemetryv3"
@@ -12422,8 +12419,6 @@ export default function ReliabilityScorecards() {
               ? `SH+ notes analysis · ${SHPA.months[2]} vs ${SHPA.months[1]} · Assure ticket notes: top issues, movers, resolutions and warranty swaps, agent note themes, recommendations`
               : page === "hsiatickets"
               ? `HSIA notes analysis · ${HSA.months[HSA.months.length - 1]} vs ${HSA.months[HSA.months.length - 2]} · agent and technician notes: top issues, movers, categorisation divergence, recommendations`
-              : page === "hsiatelemetry"
-              ? `HSIA telemetry · ${new Date(HSIA_TELE.weeks[0] + "T00:00:00").toLocaleDateString("en-CA", { day: "numeric", month: "short" })} to ${new Date(HSIA_TELE.snapshot + "T00:00:00").toLocaleDateString("en-CA", { day: "numeric", month: "short", year: "numeric" })} · fibre optics and link quality, copper, Wi-Fi, outages and reboots, equipment and base movement`
               : page === "hsiatelemetryv2"
               ? "Internet downtime · total outage minutes in the last 30 days: 15 min to 5 h, 5 to 10 h and over 10 h · tickets, repairs, deacts and customers with the signal, Jan to Nov 2026"
               : page === "hsiatelemetryv3"
@@ -12465,7 +12460,7 @@ export default function ReliabilityScorecards() {
                       : page === "SH+" || (page === "home" && scope === "SH+")
                   ? "SH+: calls, tickets, repairs/dispatches, base"
                   : `${page === "home" ? (scope === "All" ? "All products" : scope) : page}: calls, tickets, repairs/dispatches, churn, base, initiatives${page === "HSIA" || (page === "home" && scope === "HSIA") ? " · Includes HSIA West & TQ ILEC - HSIA" : ""}`}</span>
-            {!ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>{CHILD_PARENT[page] === "archive" || page === "archive" ? "Archived" : "Reviewing"}</b> · {page === "hsiabrief" ? `final, data to ${HSIA_REVIEW_LATEST}` : page === "tvbrief" ? `final, dashboard KPIs to ${TV_REVIEW_LATEST}` : page === "hsiaoctreview" || page === "tvoctreview" ? "final, data to Oct 2026" : page === "hsiatelemetry" ? `daily snapshots to ${HSIA_TELE.snapshot}` : page === "tvtelemetry" ? `snapshot of ${TV_USAGE.snapshot}` : page === "archive" ? "not refreshed monthly" : latestLabel}</span>}
+            {!ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>{CHILD_PARENT[page] === "archive" || page === "archive" ? "Archived" : "Reviewing"}</b> · {page === "hsiabrief" ? `final, data to ${HSIA_REVIEW_LATEST}` : page === "tvbrief" ? `final, dashboard KPIs to ${TV_REVIEW_LATEST}` : page === "hsiaoctreview" || page === "tvoctreview" ? "final, data to Oct 2026" : page === "tvtelemetry" ? `snapshot of ${TV_USAGE.snapshot}` : page === "archive" ? "not refreshed monthly" : latestLabel}</span>}
             {page !== "archive" && CHILD_PARENT[page] !== "archive" && !ARCH_PAGE && <span><b style={{ color: T.textSecondary }}>Operational thru</b> · {MONTHS[MONTHS.length - 1]} (churn: {CHURN_THRU})</span>}
           </div>}
           {(page === "governance" || page === "rbd" || page === "yearreview" || page === "jamesrooke") && <div style={{ borderBottom: `1px solid ${T.border}`, marginBottom: 6 }} />}
@@ -12518,7 +12513,6 @@ export default function ReliabilityScorecards() {
             : page === "hsiabrief" ? HsiaBriefPage()
             : page === "shplustickets" ? ShPlusTicketAnalysisPage()
             : page === "hsiatickets" ? HsiaTicketAnalysisPage()
-            : page === "hsiatelemetry" ? HsiaTelemetryPage()
             : page === "hsiatelemetryv2" ? HsiaTelemetryV2Page()
             : page === "hsiatelemetryv3" ? HsiaTelemetryV3Page()
             : page === "tvtelemetry" ? TvTelemetryPage()
