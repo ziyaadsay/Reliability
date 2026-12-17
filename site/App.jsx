@@ -2489,6 +2489,25 @@ function TeleChartBody({ dates, series, yFmt, T, notes = [], yMin, yMax, height 
           })}
           {dates.map((d, i) => (i % step === 0 ? <text key={d} x={x(i)} y={height - 6} fontSize="10" fill={T.textMuted} textAnchor="middle">{short(d)}</text> : null))}
           {notes.map((n, k) => {
+            if (n.exact) {
+              let xe = x(dates.length - 1);
+              for (let q = 0; q < dates.length; q++) {
+                if (n.d <= dates[q]) {
+                  if (q === 0) { xe = x(0); } else {
+                    const t0 = new Date(dates[q - 1] + "T00:00:00").getTime(), t1 = new Date(dates[q] + "T00:00:00").getTime(), tn = new Date(n.d + "T00:00:00").getTime();
+                    xe = x(q - 1) + ((tn - t0) / (t1 - t0 || 1)) * (x(q) - x(q - 1));
+                  }
+                  break;
+                }
+              }
+              const rightSide = xe > left + plotW * 0.6;
+              return (
+                <g key={k}>
+                  <line x1={xe} x2={xe} y1={top} y2={top + plotH} stroke={T.heading} strokeWidth="1.3" strokeDasharray="5 3" opacity="0.7"><title>{n.t}</title></line>
+                  {(n.label || []).map((ln, li) => <text key={li} x={rightSide ? xe - 5 : xe + 5} y={top + 11 + li * 11} fontSize="9.5" fontWeight={li === 0 ? 700 : 400} fill={T.textSecondary} textAnchor={rightSide ? "end" : "start"}>{ln}</text>)}
+                </g>
+              );
+            }
             const a = idxOf(n.d), b = n.to ? idxOf(n.to) : a;
             return b > a
               ? <rect key={k} x={x(a)} y={top} width={Math.max(2, x(b) - x(a))} height={plotH} fill={T.heading} opacity="0.08"><title>{n.t}</title></rect>
@@ -5495,15 +5514,17 @@ export default function ReliabilityScorecards() {
     const S = (key, k) => bands.map(([b, label, color]) => ({ label, data: V[b][k], color }));
     const f0 = (x) => fmtNum(Math.round(x)), p2 = (x) => x.toFixed(2) + "%";
     const note = { fontSize: 12, color: T.textFaint, margin: "8px 2px 0", lineHeight: 1.6 };
-    const chart = (title, series, fmt, n) => (
+    const chart = (title, series, fmt, n, lowBands) => (
       <ChartCard key={title} title={title} T={T} note={n}>
-        <TeleChart title={title} dates={dates} series={series} yFmt={fmt} T={T} notes={V_NOTES} />
+        <TeleChart title={title} dates={dates} series={series} yFmt={fmt} T={T} notes={lowBands ? V_NOTES_LO : V_NOTES} />
       </ChartCard>
     );
     const V_NOTES = [
       { d: "2026-04-29", to: "2026-05-30", t: "Collection gap and change of basis: the number of lines with a 30 day outage reading collapses (about 71,000 in the 15 min to 5 h band at the end of April, 9,500 at the end of May), so the populations and volumes drop for the source, not for customers." },
       { d: "2026-08-03", t: "Populations step up and move again (3 and 14 Aug, 2 and 13 Sep), as the source widens its outage coverage." },
+      { d: "2026-04-30", exact: true, label: ["Cloudcheck Model update", "removed false positives when CC agent was down"], t: "Cloudcheck Model update - removed false positives when CC agent was down (end of April)" },
     ];
+    const V_NOTES_LO = [...V_NOTES, { d: "2026-08-11", exact: true, label: ["Cloudcheck minor server upgrade Aug 11-14", "LSU time, logged as out of service"], t: "Cloudcheck minor server upgrade Aug 11-14 LSU time, logged as out of service" }];
     const end = (k) => tot(k)[10];
     const lastRatio = ratio()[10];
     const grid = (c) => <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(400px,1fr))", gap: 14 }}>{c}</div>;
@@ -5574,8 +5595,8 @@ export default function ReliabilityScorecards() {
             return (
               <>
                 {grid([
-                  chart("Lines with no downtime or under 15 min, month end", LS("cust_end"), fmtBig),
-                  chart("Share of HSIA West + TQ ILEC base", lo.map(([b, label, color]) => ({ label, data: LR(b), color })), p2, "Lines in the band divided by HSIA West (copper and fibre) plus TQ ILEC subscribers, month end."),
+                  chart("Lines with no downtime or under 15 min, month end", LS("cust_end"), fmtBig, undefined, true),
+                  chart("Share of HSIA West + TQ ILEC base", lo.map(([b, label, color]) => ({ label, data: LR(b), color })), p2, "Lines in the band divided by HSIA West (copper and fibre) plus TQ ILEC subscribers, month end.", true),
                 ])}
                 {ltable("Lines · month end", "cust_end", f0)}
                 <div style={{ overflowX: "auto", marginTop: 12 }}>
@@ -5585,9 +5606,9 @@ export default function ReliabilityScorecards() {
                   </table>
                 </div>
                 {grid([
-                  chart("Tickets created, no downtime and under 15 min", LS("tickets"), f0),
-                  chart("Repair dispatches initiated", LS("dispatch"), f0, "Repair volume is the snapshot's Dispatch Initiated count."),
-                  chart("Net deactivations", LS("deacts"), f0),
+                  chart("Tickets created, no downtime and under 15 min", LS("tickets"), f0, undefined, true),
+                  chart("Repair dispatches initiated", LS("dispatch"), f0, "Repair volume is the snapshot's Dispatch Initiated count.", true),
+                  chart("Net deactivations", LS("deacts"), f0, undefined, true),
                 ])}
                 {ltable("Tickets · per month", "tickets", f0)}
                 {ltable("Repair dispatches · per month", "dispatch", f0)}
